@@ -1,0 +1,50 @@
+# Python & entornos
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Secretos y configuración local
+.env
+.env.*
+!.env.example
+_local/
+.DS_Store
+
+# Datos masivos, rasters batimétricos y artefactos de entrenamiento
+data/raw/
+data/interim/
+data/processed/
+data/restricted/
+*.tif
+*.tiff
+*.bag
+*.gpkg
+*.nc
+*.hdf5
+*.h5
+*.parquet
+*.pmtiles
+*.fgb
+*.shp
+*.shx
+*.dbf
+*.prj
+*.cpg
+*.zip
+*.tar.gz
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+
+# Web / Node
+web/node_modules/
+web/dist/
+web/.next/
+web/.wrangler/
