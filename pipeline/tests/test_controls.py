@@ -58,6 +58,25 @@ class Controls(TestCase):
                 validate(invalid, t)
 
 
+class ReaderReceipts(TestCase):
+    def test_retry_is_once_and_only_for_rejections(self):
+        from pipeline.llm import RETRY_PROMPT, REV, VERSION, key
+        from pipeline.reader_audit import check_response
+
+        first = dict(revision=REV, prompt=VERSION, rejected="schema")
+        retry = dict(first, retry=key(RETRY_PROMPT))
+        check_response(first, "", None)
+        check_response(retry, "", first)
+        for row, previous in [
+            (retry, None),
+            (retry, retry),
+            (first, first),
+            (dict(first, prompt="wrong"), None),
+        ]:
+            with self.assertRaises(ValueError):
+                check_response(row, "", previous)
+
+
 class TextRegression(TestCase):
     @staticmethod
     def parse(text):
@@ -85,6 +104,33 @@ class TextRegression(TestCase):
             self.assertIsNone(self.parse(t)["lives_lost"])
         self.assertEqual(self.parse("3 MEN LOST.")["lives_lost"], 3)
         self.assertEqual(self.parse("ALL HANDS SAVED.")["lives_lost"], 0)
+
+    def test_disjoint_evidence(self):
+        r = self.parse(
+            "BUILT IN 1912 BY HALL, RUSSELL & CO LTD, ABERDEEN. OWNED AT TIME OF LOSS BY CROWN LTD, LONDON."
+        )
+        self.assertEqual(
+            (r["shipyard"], r["build_city"], r["owner"]),
+            ("HALL, RUSSELL & CO LTD", "ABERDEEN", "CROWN LTD"),
+        )
+        self.assertIsNone(
+            self.parse("BUILT 1905 AND SUNK BY A GERMAN E-BOAT, WHILST EN ROUTE.")[
+                "shipyard"
+            ]
+        )
+        self.assertIsNone(
+            self.parse("PASSAGE PORTSMOUTH AND DOVER FOR BREST.")["origin_port"]
+        )
+        self.assertEqual(
+            self.parse("MASTER, 16 CREW AND 1 PASSENGER LOST.")["lives_lost"], 18
+        )
+        self.assertEqual(self.parse("MASTER AND TWO CREW LOST.")["lives_lost"], 3)
+        self.assertIsNone(self.parse("COLLISION WITH A TANKER.")["ppw_risk_proxy"])
+        self.assertEqual(
+            self.parse("NO. 85; TANKER, 4820 GT; SUNK.")["ppw_risk_proxy"],
+            "oil_cargo_or_tanker",
+        )
+        self.assertEqual(self.parse("M/V MERCURY.")["propulsion_type"], "motor")
 
     def test_shipyard_boundaries(self):
         r = self.parse(

@@ -49,9 +49,42 @@ BAD_PORT = re.compile(
     r"\b(?:UNKNOWN|UNSPECIFIED|SEA|OFF|GROUND[S]?|FISHING|TRIALS|ORDER[S]?|HOME|WATER[S]?|DESTINATION|ANOTHER|PORTS|PATROL|TRAINING|DUTY|SHIP|SHE|THAT|THIS|AGAIN|CREW|PORT OF DEPARTURE|REPAIRS?|SAFETY|TOW|RETURN|RESCUE|BALLAST|POSITION|WRECK|CARGO|HARBOUR ENTRANCE|NORTH ATLANTIC)\b"
 )
 BUILD = re.compile(r"\bBUILT\b[^.;]{0,85}?\b((?:1[2-9]|20)\d{2})\b")
+# A last comma may delimit a city. Earlier commas belong to the builder
+# unless the legal designator already ended the name.
 YARD = re.compile(
-    r"\bBUILT\b[^.;]{0,38}?\bBY +([A-ZÀ-Ž0-9'’&. /\-]{2,68}?)(?:, +| +(?:OF|AT|IN) +)([A-ZÀ-Ž'’ \-]{2,46}?)(?=[,.(;]|$| +(?:FOR|IN |AND |WITH|BY |DURING))"
+    r"\bBUILT\b(?:(?!\b(?:SUNK|TAKEN|CAPTURED|HIT|LOST|BOUGHT|ATTACKED|OWNED|SOLD|ACQUIRED|RAMMED|TORPEDOED)\b)[^.;]){0,38}?\bBY +([A-ZÀ-Ž0-9'’&() /\-,]{2,104}?)(?=[.;]|$| +(?:FOR |FITTED |POWERED |OWNED |DELIVERED |LAUNCHED |REBUILT |SOLD |WITH |BY |DURING |AS |IN \d))"
 )
+COMPANY_END = re.compile(
+    r"\b(?:LTD|LIMITED|CO|CORP|INC|SONS?|BROS?|COMPANY|SHIPBUILDERS?|YARD|WORKS|SHIPBUILDING|WOLFF|GEMMELL?)$"
+)
+NON_CITY = re.compile(
+    r"\b(?:TIME|OWNED|LOSS|LTD|LIMITED|CO|COMPANY|CORP|INC|SONS?|BROS?|ENGINE|BOILER|SHAFT|STEEL|IRON|CREW|TWO|HULL OF|STEAM|WORKS|TAKEN|OVER|SOLD|FITTED|LAUNCHED|HER|SINGLE|DOUBLE|ORIGINALLY|REBUILT|REPAIRED|LATER|MASTER|CAPTAIN|RENAMED|PROPULSION|SPEED|TONS|SCREW|POWERED|VESSEL|TRIPLE|ONE|THREE|FOUR|PASSAGE|MOTOR|DIESEL|HAD|WAS|HAS|WITH|AND|FOR|OF WHICH|COMPLETED|ORDER|BOUGHT|ENGINES|BOILERS|COMPOUND|DELIVERED|CONVERTED|WHILE|WHILST|OFF|TORPEDOED|AS|TO|IN|FROM|BAY OF|CARGO|SANK|ROUTE|SUNK|GROUND|COLLISION|WEATHER)\b"
+)
+
+
+def builder(raw):
+    parts = [
+        v.strip() for v in re.split(r",\s*| +AT +| +IN +", raw.strip(" ,")) if v.strip()
+    ]
+    if not parts:
+        return None, None
+    stop = next((i + 1 for i, t in enumerate(parts) if COMPANY_END.search(t)), None)
+    if stop is None:
+        if len(parts) == 1:
+            return None, None
+        stop = len(parts) - 1
+    company = ", ".join(parts[:stop])
+    if re.search(
+        r"\b(?:OWNED|VESSEL|ENGINE|FITTED|SOLD|REBUILT|MACHINERY|LATER|WHILST|CAPTURED|STRUCK|ABANDONED|SHIFTED|WAS|SUNK|TORPEDOED|E-BOAT|SANK|CARGO|SPEED|BOARD)\b",
+        company,
+    ):
+        return None, None
+    city = parts[stop] if stop < len(parts) else ""
+    if not re.fullmatch(r"[A-ZÀ-Ž'’ \-]{3,46}", city) or NON_CITY.search(city):
+        city = None
+    return company, city
+
+
 OWNER = re.compile(
     r"\bOWNED (?:AT (?:THE )?TIME OF (?:HER )?LOSS )?BY ([^;()]{2,90}?)(?=\.(?: |$)|, (?:CAPTAIN|AND |BUILT)|$)"
 )
@@ -122,6 +155,7 @@ def port(s):
         t.upper() in {"NA", "N/A", "NIL", "NOT APPLICABLE", "UNK", "N K", "N.K."}
         or len(t) < 2
         or BAD_PORT.search(t)
+        or re.search(r" (?:AND|&) ", t.upper())
         or t.startswith(("FOR ", "TO "))
     ):
         return None
@@ -155,33 +189,29 @@ def extract(r, reader=None):
     )[0]
     yard = YARD.search(construction)
     if yard:
-        put("shipyard", yard[1].rstrip("."), yard[0])
-        if (
-            not re.search(
-                r"\b(?:TIME|OWNED|LOSS|LTD|LIMITED|CO|COMPANY|CORP|INC|SONS?|ENGINE|BOILER|SHAFT|STEEL|IRON|CREW|TWO|HULL OF|STEAM|WORKS|TAKEN|OVER|SOLD|FITTED|LAUNCHED|HER|SINGLE|DOUBLE|ORIGINALLY|REBUILT|REPAIRED|LATER|MASTER|CAPTAIN|RENAMED|PROPULSION)\b",
-                yard[2],
-            )
-            and len(yard[2]) >= 3
-        ):
-            put("build_city", yard[2], yard[0])
-    else:
-        yard_only = re.search(
-            r"\bBUILT\b[^.;]{0,38}?\bBY +([A-ZÀ-Ž0-9’'&. /-]{2,64}?)(?=\.(?: |$)|$)",
-            construction,
-        )
-        if yard_only and re.search(
-            r"(?:LTD|LIMITED|CO|SONS?|BROS?|COMPANY|SHIPBUILDERS?|YARD|WORKS|SHIPBUILDING|WOLFF)$",
-            yard_only[1],
-        ):
-            put("shipyard", yard_only[1], yard_only[0])
+        company, city = builder(yard[1])
+        put("shipyard", company, yard[0])
+        put("build_city", city, yard[0])
     owner = OWNER.search(text)
     if owner:
-        put("owner", owner[1].strip(), owner[0])
+        org = owner[1].strip().rstrip(".")
+        # Drop a comma-separated address only after the organisation has
+        # an explicit legal ending. Keep commas inside the name.
+        org = re.split(
+            r"(?<= LTD), |(?<= LIMITED), |(?<= CO), |(?<= INC), |(?<= CORP), ", org
+        )[0]
+        if len(org) >= 3:
+            put("owner", org, owner[0])
     hp = HP.search(text)
     if hp:
         put("engine_hp", int(hp[1].replace(",", "")), hp[0])
         put("engine_hp_unit", hp[2], hp[0])
     prop, span = matches(text, PROPULSION)
+    if not prop:
+        designation = re.search(r"(?:^|[;:]\s*)(S/S|M/V|S/V) (?=[0-9,A-Z]|\x22)", text)
+        if designation:
+            prop = {"S/S": "steam", "M/V": "motor", "S/V": "sail"}[designation[1]]
+            span = designation[1]
     if not prop:
         prop, span = matches((clean(r.ship_type) or "").upper(), PROPULSION)
         if prop:
@@ -233,7 +263,37 @@ def extract(r, reader=None):
         r"\b(?:NO (?:LOSS OF LIFE|LIVES LOST|CASUALTIES)|ALL (?:HANDS |CREW )?(?:SAVED|SURVIVED|RESCUED))\b",
         text,
     )
-    if lost:
+    # Avoid silently counting only the last component of a casualty list.
+    total = re.search(
+        r"\b(?P<master>(?:THE )?MASTER(?:, | AND | & ))?(?P<crew>\d{1,3}|"
+        + "|".join(QUANTITIES)
+        + ") (?:CREW(?: MEMBERS)?|MEN)"
+        r"(?P<extra>(?:, | AND | & )\d{1,3} (?:PASSENGERS?|GUNNERS?|OFFICERS?|SAILORS?)){0,1}"
+        r" (?:WERE )?(?:LOST|KILLED|DROWNED|DIED|PERISHED)\b",
+        text,
+    )
+    if (
+        total
+        and (total["master"] or total["extra"])
+        and (not lost or total.start() <= lost.start())
+    ):
+        put(
+            "lives_lost",
+            (
+                int(total["crew"])
+                if total["crew"].isdigit()
+                else QUANTITIES[total["crew"]]
+            )
+            + int(bool(total["master"]))
+            + (int(re.search(r"\d+", total["extra"])[0]) if total["extra"] else 0),
+            total[0],
+        )
+    elif lost and re.search(
+        r"\b(?:MASTER|CREW|GUNNERS?|OFFICERS?|MEN|PASSENGERS?) *(?:AND|&|,) *$",
+        text[: lost.start()],
+    ):
+        pass
+    elif lost:
         put(
             "lives_lost",
             int(lost[1]) if lost[1].isdigit() else QUANTITIES[lost[1]],
@@ -250,6 +310,10 @@ def extract(r, reader=None):
     )
     put("cargo_category", typ, ("cargo:" if cargo else "") + str(span))
     is_tanker = "TANKER" in (clean(r.ship_type) or "").upper()
+    manifest_tanker = re.search(
+        r"(?:^|[;:]\s*|\bNO\.?\s*\d+[, ]+)(?:OIL |STEAM |MOTOR )?TANKER[,; ]+\d[\d,]*\s*(?:GRT|GT|NT)\b",
+        text,
+    )
     large = (
         not pd.isna(r.tonnage)
         and r.tonnage >= 400
@@ -257,6 +321,8 @@ def extract(r, reader=None):
     )
     if typ == "petroleum" or is_tanker:
         put("ppw_risk_proxy", "oil_cargo_or_tanker", "cargo_category|ship_type")
+    elif manifest_tanker:
+        put("ppw_risk_proxy", "oil_cargo_or_tanker", manifest_tanker[0])
     elif (
         large
         and prop in ("motor", "steam", "turbine")

@@ -360,7 +360,11 @@ def build():
     model["sources_csv"] = model.cluster_id.map(
         hydro.agg(lambda v: ",".join(sorted(set(v))))
     )
-    save(model, WORK / "model_points.parquet")
+    # Editorial tier changes must never reorder the point process input.
+    save(
+        model.sort_values("cluster_id", kind="stable").reset_index(drop=True),
+        WORK / "model_points.parquet",
+    )
     obs = pd.read_parquet(WORK / "observations.parquet")
     # Retired chart entries can document a loss but cannot locate surviving remains.
     archive = obs[obs.exclusion.eq("no_position") & obs.source.isin(APPROVED)].copy()
