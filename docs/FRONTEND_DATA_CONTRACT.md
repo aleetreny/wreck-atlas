@@ -1,360 +1,177 @@
-# Contrato de datos de WreckAtlas
+# Contrato de datos · GlobalWrecks · fase 1B
 
-## Versión y frontera de publicación
+Raíz local `data/processed/`. Esquema `wreck-atlas/1b.1`. Entrega estática de 46.736 objetos y 2.863.635.354 bytes. SHA-256 de `manifest.json`
+`c52db8d08d95a6655a082448e989def2d6fc582a59bd867822709df4cf7c8ecb`.
 
-El directorio local de entrega es `data/processed/`. El manifiesto raíz declara `schema = wreck-atlas/0.3`, `release = research_preview`, `public_release_approved = false` y `navigation = false`. Cada clave de `files` es una ruta relativa en UTF-8. Cada valor contiene `bytes` y `sha256` hexadecimal. En Parquet añade `rows`, `fields` con tipos Arrow y `statistics` con recuentos de nulos y extremos numéricos cuando el escritor los proporciona. Las huellas se calculan sobre bytes sin transformaciones HTTP. El índice no se incluye a sí mismo. La huella de ese índice y las dimensiones de esta entrega figuran al final.
+La lista `SHA256SUMS` ocupa 4.964.765 bytes y tiene SHA-256 `8d6bf93d3bd0dcc83eaeef3ac677a3bfc8173dfa4e51e59fa6fab37139d917dc`. Incluye el manifiesto y cada objeto de datos. Desde la raíz del repositorio se comprueba con `(cd data/processed && shasum -a 256 -c SHA256SUMS)`.
 
-Esta versión permite probar consumo estático local. La aprobación de difusión y los límites científicos se registran en la [auditoría final](../research/audits/FINAL_COMPLETENESS_AUDIT.md). No emplear para navegar, identificar objetivos de buceo, inferir nuevas localizaciones o estimar la probabilidad de accidente en un viaje actual. Las capas modeladas son hipótesis sujetas a supuestos y cobertura desigual. Una ficha no garantiza que sobreviva un casco. No existe una capa pública de predicciones puntuales del detector.
+El manifiesto enumera las rutas relativas, bytes y SHA-256 de los objetos de datos. Los dos índices raíz quedan fuera de ese inventario para evitar una dependencia circular. Cada Parquet incluye `rows`, `fields` con tipos Arrow y `statistics` con nulos y extremos numéricos disponibles por columna. Los valores ausentes son desconocidos. Los arrays y binarios anidados se describen con su tipo. Un cambio de hash obliga a invalidar los índices dependientes. Toda consulta debe usar una misma versión.
 
-La futura distribución se limita a las claves expresamente aprobadas del manifiesto, bajo un prefijo inmutable por versión. Nunca sincronizar la raíz de `data/`. Los originales, los emparejamientos experimentales, los pesos y los expedientes quedan fuera. Una ruta que contiene segmentos ascendentes, esquemas externos o enlaces simbólicos no es un recurso del paquete. Resolver cada imagen o perfil de la galería respecto de su campo `directory`. Todas las demás rutas parten de la raíz. Los enlaces documentales externos son referencias y pueden cambiar.
+**Alcance**. Catálogo histórico de fuentes heterogéneas. No apto para navegación, búsqueda de restos o evaluación de peligros individuales. La entrega local no autoriza publicación. Están excluidas todas las propuestas del detector y todas las posiciones corregidas mediante relieve. No exponer directorios de trabajo, colas de revisión, pesos de visión ni historiales de inferencia.
 
-## Catálogo, procedencia y calidad
+## Elegir vista
 
-- `core/globalwrecks.parquet` contiene una fila por entidad inferida. La variante `globalwrecks.geo.parquet` añade geometría Point WKB con metadatos GeoParquet y CRS EPSG:4326. Las coordenadas están en grados decimales, con orden x = longitud e y = latitud. El par de la fuente elegida se conserva íntegro. Los centroides administrativos, puntos aproximados y pérdidas documentales se distinguen de las observaciones hidrográficas.
-- `wreck_id` es la clave textual de la versión. Un cambio en las fuentes o el enlace puede cambiar la entidad. Conservar también `anchor`, que apunta al `rid` del registro elegido. `n_records` y `n_sources` son conteos de observaciones y catálogos. Varios catálogos pueden compartir procedencia. Nunca sumar las filas de ambos niveles como pecios distintos.
-- `kind` admite `hydrographic` (marca en un catálogo hidrográfico), `heritage` (inventario patrimonial), `report` (pérdida o localización sin confirmar) y `generalized` (posición aproximada o representativa). Conservar siempre `source`, `status`, `position_quality` e `identity_qualified`. Estos atributos no expresan permiso de acceso ni certeza arqueológica.
-- `tier` es un entero de 1 a 3. Museo exige registro hidrográfico, nombre sin reservas detectadas, año, eslora, causa, bandera, bajas y dos puertos geocodificados distintos. Documentados exige nombre utilizable y al menos un descriptor entre fechas, dimensiones, tipo y causa. Masa oceánica cubre el resto. Son criterios de disponibilidad, pendientes de revisión curatorial individual.
-- `year_sunk` es distinto de `year_built`, `discovery_year` y de los límites `year_min` y `year_max`. Conservar los intervalos sin imputar su centro. `loss_date` conserva texto original. Nulos significan ausencia, ambigüedad o exclusión. Cero muertes requiere evidencia. Las longitudes y profundidades se dan en metros. El valor de carta puede ser sonda mínima sobre el pecio y su datum depende de la fuente. Interpretar `tonnage` y `engine_hp` solo junto a sus respectivos campos de tipo y unidad.
-- `owner` y los fragmentos de evidencia pueden contener nombres de personas y transcripciones imperfectas. Mantener estos campos en revisión local antes de decidir su difusión. Una licencia de reutilización no acredita por sí sola que sea adecuado mostrar cada dato personal.
-- `lineage` es JSON serializado que asigna el nombre del primer campo de cada grupo a un `rid`. Los grupos definidos en [product.py](../pipeline/product.py) preservan, por ejemplo, ambos extremos del viaje y sus dos códigos juntos. La fila de `core/observations.parquet` aporta procedencia, URL y licencia, así como `evidence` y `crosscheck`, dos objetos JSON serializados y anulables. Las coincidencias entre lectores no certifican veracidad.
-- `core/surveys.parquet` aporta eventos y menciones técnicas del historial UKHO, con hash del texto y enlace por `rid` y `wreck_id`. Una mención no confirma la presencia actual del objeto. `ppw_risk_proxy` es un indicador documental por cargamento, tipo de nave o propulsión y tonelaje. Carece de medición ambiental o estimación de vertido.
-- `sea` y `ne_ocean` emplean polígonos Natural Earth. `basin` y `woa_basin_id` usan el centro marino más cercano de la máscara superficial a 0,25° del [World Ocean Atlas 2023, apéndice 1](https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DOCUMENTATION/WOA23_Product_Documentation.pdf), con límite de 25 km y distancia explícita. El nombre regional prioriza el mar local, luego el océano de Natural Earth y la cuenca de NOAA. `Unassigned` preserva los casos sin cobertura.
-- `core/credits.json` contiene `notice` y `sources`, con crédito, licencia y referencia por código de fuente. Conservar la atribución completa de todas las observaciones contribuyentes, los avisos de modificación y las atribuciones propias de las imágenes y modelos. Las fuentes pueden tener condiciones diferentes.
+| Vista | Observaciones | Entidades | Sitios | Con posición | Museo | Rutas | Viñetas |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `unified/` | 243.293 | 208.094 | 130.463 | 184.170 | 13.512 | 9.886 | 11.659 |
+| `core/` | 159.839 | 145.464 | 98.801 | 122.324 | 11.140 | 5.830 | 10.765 |
 
-## Índices, agrupaciones y rutas
+- Unified permite explorar registros con obligaciones distintas. `license_status` expresa el estado más restrictivo del grupo según el orden `verified_open`, `enrichment_only`, `presumed_open_unlabeled`, `distinct_license_review`, `share_alike`, `nc_nd_restricted`. La presunción indica disponibilidad pública sin etiqueta comprobada. No acredita un permiso comercial. Consultar cada licencia original en `observations`.
+- Core recalcula los valores con los miembros de licencia abierta verificada de cada grupo. Un grupo mixto puede tener una versión Core con menos campos o con otra ancla. Filtrar `core_strict_open` en Unified solo devuelve los grupos íntegramente estrictos. Conservar `source_url`, `license_raw`, `attribution` y `credits.json` con todas las variantes. El ámbito de derechos de cada activo externo es independiente.
+- `analysis/` se calcula sobre Unified. El subdirectorio `analysis/core/` contiene los extractos espaciales ligeros de ese análisis. La base de datos de GlobalWrecks-Core excluye el análisis mixto. `context_by_sa/` conserva en archivos separados el contexto histórico de puertos y trayectos ShareAlike.
 
-`core/wrecks.pmtiles` es un archivo PMTiles v3 con teselas MVT gzip, proyección Web Mercator y extensión 4.096. Conserva en Parquet los registros fuera del límite de ±85,05112878°. Las posiciones en MVT están cuantizadas. La única unión exacta con el catálogo se hace por identificador.
+## Entidades, tiempo y rutas
 
-| Capa | Zoom | Propiedades | Interpretación |
-|---|---|---|---|
-| `clusters` | 0–5 | `h3` texto, `n` entero | Agregados por resolución H3 1, 1, 2, 3, 4 y 5 |
-| `cemeteries` | 4–12 | `h3`, `n` | Celdas r5 con al menos diez marcas hidrográficas o patrimoniales |
-| `tier1`, `tier2`, `tier3` | 6–12 | `wreck_id`, `kind` | Una entidad por marca y nivel de zoom |
+`observations.parquet` tiene una fila por `rid` original y el identificador `wreck_id` del grupo. `globalwrecks.parquet` tiene una fila por grupo. `anchor` apunta a su único `rid` con `is_anchor` verdadero en la misma vista. `wreck_id` tiene estabilidad dentro del corte. Utilizar `rid` para conciliar dos cortes. `globalwrecks.geo.parquet` es la proyección de las filas geolocalizadas con geometría Point en EPSG:4326, orden longitud y latitud en grados. `h3_5` es texto hexadecimal. No convertir identificadores en números de JavaScript.
 
-`core/clusters.parquet` agrega únicamente `hydrographic` y `heritage`. Las posiciones son centros H3. La densidad usa el área total del hexágono, incluida la porción terrestre. Los llamados cementerios son concentraciones descriptivas. Todas las claves H3 se tratan como texto hexadecimal para conservar precisión.
+- `record_kind` separa `wreck_site`, `documentary`, `historical_event`, `unlocated` y `hulk`. Para contar sitios usar el primero. Para mapas de precisión exigir además `has_exact_coords`. El indicador expresa la categoría del registro original. `chart_polygon`, `polygon_centroid`, `approximate` y `named_location` son posiciones representativas. Una referencia documental de NMHR puede apuntar a una localidad compartida. `as_ingested_exact` registra el estado previo al control de polígonos.
+- `year_for_filter` excluye discrepancias e incompatibilidad con intervalos. Años a. C. negativos, sin año cero. `year_sunk` conserva el año seleccionado y `reported_year_sunk` el de origen en observaciones. No fechar el naufragio con `discovery_year` ni con `source_year` de LINZ. `depth_m` y `length_m` se expresan en metros. Consultar `tonnage_type` y `engine_hp_unit` antes de comparar magnitudes.
+- `lineage` es una cadena JSON de excepciones por grupo de atributos. Si falta una entrada, consultar el ancla. Para los demás campos el nombre de la clave coincide con el del atributo. `evidence` y `crosscheck` son cadenas JSON en observaciones. `model_fields` lista aportes del modelo. `quote` identifica un fragmento literal. `confidence` es autodeclarada. `concise_summary_en` es una síntesis automática sujeta a revisión. Tratar la prosa como texto sin formato.
+- `routes` enlaza por `wreck_id` y por `origin_id` y `destination_id` con `ports.port_id`. Cada viaje tiene dos extremos diferentes de una misma observación. Las escalas son menciones de paso previstas, sin garantía de que el buque llegara a ellas. En observaciones, `route_review_reason` identifica los pares retirados por ambigüedad. Sus nombres se conservan para revisión sin otorgarles una ruta. Si diferentes miembros de una entidad sostienen pares de puertos distintos, `has_route_conflict=true` y se retiran los extremos de la entidad. Cada vista calcula los conflictos sólo con sus observaciones. `origin_km` y `destination_km` miden distancias elipsoidales al punto registrado. No representan derrotas navegadas. Unified contiene 4.290 rutas con sitio exacto y 3.342 documentales. Filtrar por clase y precisión. Los puertos históricos pueden representar núcleos urbanos o complejos portuarios. Las puntuaciones de los métodos son heurísticas.
+- `coverage` da denominadores y completitud por región, siglo, clase, nivel y fuente del ancla. No sumar dimensiones. `summary.json` ofrece totales por vista. Las dos vistas y sus conjuntos de rutas y viñetas se solapan.
 
-`core/ports` y `core/routes` se entregan en Parquet y como arrays de objetos JSON. La ruta usa `origin_id → wreck_id → destination_id`. Los dos identificadores de puerto apuntan a `port_id`. El prefijo `wpi_` designa el World Port Index y `gn_` identifica registros H.HBR o L.PRT de [GeoNames](https://www.geonames.org/export/) bajo CC BY 4.0. El diccionario contiene las 3.804 entradas WPI y 9.885 de GeoNames, aunque no estén en una ruta. Su composición es independiente de las tablas satélite. Conservar `gazetteer`, `feature` y `license`. La coincidencia geográfica entre fuentes da prioridad al WPI. El país declarado puede resolver homónimos. Nunca se deduce del lugar del hundimiento. Los topónimos ambiguos pueden quedar como texto sin vínculo. Una ruta describe extremos documentados y una posición de referencia. El trazado preciso y las escalas son desconocidos. Los puertos modernos solo representan equivalencias aproximadas de nombres históricos.
+| Clave en lineage | Atributos de una misma observación |
+|---|---|
+| `tonnage` | `tonnage`, `tonnage_type` |
+| `loss_date` | `loss_date`, `year_sunk` |
+| `year_min` | `year_min`, `year_max`, `period` |
+| `discovery_year` | `discovery_year`, `sensor` |
+| `origin_port` | `origin_port`, `destination_port`, `origin_id`, `destination_id`, `intermediate_ports`, `origin_method`, `destination_method`, `origin_confidence`, `destination_confidence` |
+| `shipyard` | `shipyard`, `build_city` |
+| `engine_hp` | `engine_hp`, `engine_hp_unit` |
+| `cause_primary` | `cause_primary`, `cause_secondary`, `attacking_vessel` |
+| `lives_lost` | `lives_lost`, `survivors`, `crew_count` |
+| `cargo_category` | `cargo_category`, `cargo_detail`, `cargo` |
+| `narrative` | `narrative`, `concise_summary_en`, `confidence`, `text_hash` |
 
-## Columna abisal y patrimonio digital
+## Niveles e índices de mapa
 
-`abyss/column` tiene una fila por metro de 0 a 6.895, inclusive. La presión absoluta se aproxima mediante `101325 + 1025 × 9,80665 × depth_m` Pa y se divide entre 101.325 para atmósferas. Las transiciones convencionales de luz se sitúan a 200 y 1.000 m. Las zonas oceánicas añaden 4.000 y 6.000 m. Las condiciones reales dependen de la hidrografía local.
+`richness_score` suma hasta 100 puntos por nombre (12), año (9) o intervalo acotado (4), texto (hasta 16), causa (5), tipo (4), ruta (13), multihaz con soporte (10), foto (4), modelo (5), atributos técnicos e históricos (2 por campo, hasta 20) y varias fuentes (2). Mide documentación. Los campos `has_narrative` (80 caracteres), `has_mbes_vignette`, `mbes_supported`, `has_bathymetry`, `has_photo`, `has_3d_model`, `has_complete_route`, `has_exact_coords`, `core_strict_open` e `is_flagship_complete` permiten filtros independientes.
 
-`abyss/ships.json` contiene un array con nombre, profundidad, eslora, manga, referencias, indicación de récord y `schematic_outline_m`, anillo cerrado de pares longitudinales y transversales en metros. Las siluetas son esquemáticas. La escala alcanza 6.895 m. Para USS Samuel B. Roberts se usa la [profundidad documentada de 6.865 m](https://www.guinnessworldrecords.com/world-records/deepest-shipwreck). `abyss/models` enlaza obras CC BY 4.0. Atribuir creador y editor, mostrar fuente y licencia. `method = unspecified` significa que la ficha no confirma fotogrametría.
+El nivel 1 exige siempre un sitio con nombre y posición. Además debe cumplir al menos una de estas condiciones. Se admite un relato de 180 caracteres con fecha o periodo y 38 puntos, multihaz con soporte y fecha o contenido adicional, ruta completa con fecha o relato, un mínimo de 55 puntos o una ficha completa. Las fichas completas reúnen nombre, año, ruta, eslora, bandera, causa y víctimas. El nivel 2 cubre registros documentados y el 3 los básicos. El 0 aísla los hulks.
 
-## Galería multihaz
+`wrecks.pmtiles` contiene MVT en Web Mercator, extensión 4096 y zoom 0–12. Las filas fuera de ±85,051129° o sin geometría permanecen en Parquet. Los niveles 0–5 muestran la capa `clusters` con resoluciones H3 1, 1, 2, 3, 4, 5. En 4–12 se suma `cemeteries`. Las dos capas contienen `h3` y `n`. `clusters.parquet` cuenta solo sitios exactos, informa de posiciones distintas y aplica el umbral editorial de diez posiciones distintas en r5. En 6–12 las capas `tier1`, `tier2` y `tier3` contienen `wreck_id` y `kind`. No sumar distintas escalas.
 
-`core/gallery.parquet` enlaza cada viñeta con una entidad y un registro oficial. Una entidad puede tener varias. El índice conjunto `core/gallery.json` incluye `directory`, que vale `gallery` en el lote original y británico, `gallery_fl` para la prueba de Florida o `gallery_extra` para el resto de mediciones. Los índices de cada carpeta (`index.json`) conservan los nombres relativos a su propia carpeta. La clave compuesta es `(source, source_id)`. Cada objeto incluye producto, campaña, fuente, créditos, `raster_sha256`, tamaños de píxel en metros, fracción de cobertura, el indicador obligatorio `chart_context_only = true` y tres nombres relativos con sus SHA-256.
+## Batimetría, columna y medios
 
-- `cog` designa un GeoTIFF optimizado para lectura parcial, banda de elevación `float32` en metros y huecos NaN. Obtener CRS, transformación y resolución del fichero. Los datums cambian entre campañas. Los mosaicos británicos de Environment Agency están referidos a ODN.
-- `png` designa el sombreado relativo RGBA con huecos transparentes. No estimar profundidad a partir del color.
-- `profile` contiene `west_east` y `north_south`. Cada eje guarda `step_m`, `elevation_m` y `relative_m`. El centro es el índice entero medio. La distancia firmada es la diferencia de índices multiplicada por el paso. Semiancho nominal de 144 m, valores redondeados a milímetros y huecos JSON nulos. El relieve relativo resta la media local válida en una ventana de unos 110 m.
+`gallery.parquet` y `gallery.json` indexan un recorte por observación. `primary` marca el preferido por entidad y `gallery_rid` lo referencia. Resolver `cog`, `png`, `profile` y `mesh` bajo la raíz compartida `gallery/`. Unified contiene 11.659 juegos, 9.377 COG distintos y 8.104 entidades. La modalidad multihaz reúne 8.434 recortes para 6.071 entidades. En 5.537 entidades se midió al menos la mitad de los píxeles de un recorte multihaz. En 4.890 se cumple también la condición de posición exacta en la observación de origen. El centro de la viñeta se asocia a `rid` y puede diferir del ancla de la entidad. `source_kind` separa las modalidades y `partial_coverage` indica menos del 50 %. Un centro de catálogo con relieve medido no confirma un casco visible.
 
-Para la selección predeterminada usar `WHERE NOT partial_coverage`. La bandera equivale a `coverage < 0.5`. Una medición aislada puede proporcionar un perfil muy incompleto. No prolongar transectos, rellenar huecos ni inferir el contorno de un casco en zonas sin medición. El lote adicional incluye observaciones de Wreck Inventory of Ireland, Florida Keys National Marine Sanctuary y AUCHD. Solo se admite AUCHD con estado oficial localizado y dato cartográfico del mapa federal. Los mosaicos de AusSeabed llevan su atribución por campaña.
+| Modalidad de la superficie | Recortes |
+|---|---:|
+| `blended_mbes_lidar_voidfilled` | 810 |
+| `multibeam` | 8.434 |
+| `multibeam_lidar` | 2.378 |
+| `topobathy_lidar` | 37 |
 
-La posición de referencia es el píxel de la carta original. Los ajustes automáticos de centro se excluyen del paquete y una forma del relieve no constituye identificación.
+En los análisis exclusivos de multihaz, exigir `source_kind = 'multibeam'` y `partial_coverage = false`. Los dos productos mixtos y el LiDAR quedan aparte. Para contar sitios, agrupar por `wreck_id` después de filtrar por soporte. Si se quiere además un centro preciso, filtrar por `has_exact_coords` en la fila de la galería antes de agrupar.
 
-## Capas independientes
+Cada COG conserva las elevaciones float32 en metros, NoData NaN, un CRS proyectado y el espaciado del recorte. En 2.399 recortes BAG que declaraban una transformación explícita a WGS84, el perfil JSON guarda `source_grid.wkt` y los seis coeficientes de `source_grid.affine` de la entrada. Con esos coeficientes en orden a, b, c, d, e, f, la esquina de columna i y fila j es (a·i + b·j + c, d·i + e·j + f). Para centros añadir 0,5 a ambos índices. El COG utiliza su propia georreferencia EPSG. Se ajustó únicamente el origen de 25 ventanas para conservar la posición geodésica al convertir el CRS. La verificación de todos sus centros de píxel y esquinas exige menos de 1 mm de diferencia en WGS84. No aplicar una segunda corrección al representar el COG. Esta tolerancia de conversión no determina la exactitud del levantamiento ni la posición del casco.
 
-Los recursos de `satellites/` no se incorporan al archivo DuckDB principal ni se usan para rellenar atributos del núcleo.
+Consultar `datum`, `reprojected` y `credit` por activo. El datum puede ser desconocido y los lagos pueden tener cotas positivas. El PNG de relieve es RGBA con transparencia en lagunas. El JSON de perfil contiene `west_east` y `north_south`, paso `step_m`, `elevation_m` y `relative_m`, con valores ausentes nulos. Para `mesh` leer `rows × cols` enteros de 16 bits con signo, little endian, desde la esquina noroeste, por filas. Descartar −32768 antes de calcular `offset_m + scale_m × código`. Tomar dimensiones y escala de `profile.mesh`. Usar `dx_m` y `dy_m` para espaciar centros. No interpolar lagunas como cero.
 
-- `mass_by_sa.parquet` y `shom_by_sa.parquet` mantienen separadas las adaptaciones de [MaSS](https://mass.cultureelerfgoed.nl/en/credits) y [Shom](https://doi.org/10.17183/EPAVES_OBSTRUCTIONS) bajo [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Conservar atribución, enlace y cambios, respetando la licencia de la adaptación. Se omiten posiciones.
-- `norway_nlod.parquet` conserva las fichas del registro noruego Riksantikvaren y su crédito bajo [NLOD 1.0](https://data.norge.no/nlod/en/1.0), sin localizaciones ni registros retirados.
-- `wikidata.parquet` relaciona enlaces de Wikidata con `wreck_id` por coincidencia no ambigua de nombre y proximidad. La licencia del enlace no cubre el texto de Wikipedia ni las imágenes de Commons. Consultar sus condiciones antes de reproducirlos.
-- `retired_ukho.parquet` conserva antecedentes documentales retirados con nombre y fecha. `unlocated.parquet` reúne fichas admitidas por derechos que carecen de coordenadas válidas. Ambas omiten posiciones. No sumar estas filas al total de entidades. El archivo sin posición añade `loss_date`, las 15 variables históricas y los identificadores opcionales de puerto `origin_id` y `destination_id`. Estos se consultan por `port_id` en `core/ports.parquet`. Pueden existir puertos documentados sin lugar de hundimiento. Nunca dibujar el viaje como si hubiera un tercer punto. Las filas de Irlanda con `source = 'WIID'` en este archivo proceden del [CSV del inventario nacional](https://data.gov.ie/dataset/national-monuments-service-wreck-inventory-of-ireland) y se identifican mediante `source_id`. La normalización elimina la posición centinela y las descripciones sin publicar. Crédito a National Monuments Service, Government of Ireland, CC BY 4.0. Las referencias con geometría se consultan por separado en el núcleo.
-
-- `alaska_events.parquet` reúne **sucesos**, incluso accidentes de buques que se recuperaron. La unidad es una fila lógica de [BOEM, Alaska Shipwreck Table](https://www.boem.gov/regions/alaska-ocs-region/alaska-shipwrecks-1729-2000), edición de abril de 2011, dominio público de EE. UU. `source_url` abre el PDF en la primera página. `page`, `row_on_page` (desde 1, sin cabecera, contando continuaciones) y `end_page` conservan el tramo físico. `date_as_reported` es texto original, que puede incluir fechas convencionales. Para agrupar usar `event_year`. `recovery_mentioned` registra una mención léxica de recuperación o reparación, sin confirmar el desenlace. Los años de construcción contradictorios se devuelven nulos. Los demás campos extraídos requieren contraste con la ficha. Se omiten posición, lugar del incidente, texto íntegro, indicador PPW e identificador de pecio. Los puertos opcionales usan las mismas claves de `core/ports.parquet`. No agregar a pérdidas, rutas cartografiadas ni recuentos de restos.
-
-- Los índices `documents_*.parquet` tienen una fila por documento o ficha y no contienen coordenadas, texto histórico ni asignaciones a pecios. Se consultan por separado según la licencia indicada en `license`. Los sufijos `by3`, `by4`, `cc0`, `pd_us` y `ogl_ca` corresponden a CC BY 3.0, CC BY 4.0, CC0 1.0, publicaciones federales estadounidenses y licencia abierta de Canadá. Mostrar `credit`, `title`, `source_url` y `terms`. Para las fichas canadienses consultar `register_id` en el recurso enlazado. `doc_id` deriva de la URL y, en Canadá, del número de registro. `text_sha256` y `characters` describen el texto consultado durante la extracción local. Un título puede referirse a varios barcos. El índice bibliográfico no concede derechos sobre imágenes ni documentos adjuntos.
-
-Los GeoParquet de `context_by_sa/` pertenecen a la [colección histórica del UK Data Service](https://reshare.ukdataservice.ac.uk/853711/) de Alvarez-Palau y colaboradores, 2019. La adaptación conserva [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) y queda fuera de la base principal y de los modelos. Mostrar el crédito de `credit`, el DOI de `source` y la licencia de `license_url`. La geometría usa EPSG:4326, WKB y orden longitud, latitud.
-
-- `ports.geo.parquet` reúne puntos históricos de Inglaterra y Gales. `Name` es el nombre del archivo original. Los campos fechados indican presencia en una fuente concreta, sin suponer funcionamiento continuo entre cortes.
-- `routes.geo.parquet` contiene tramos LineString y MultiLineString con su clase original `Type` y longitud original `Length`. Son reconstrucciones de la red de navegación, sin relación individual demostrada con los naufragios. En ambos ficheros `row_id` corresponde a la posición original desde 1 y solo es único dentro de su tabla.
+`abyss/column` contiene 6.896 filas desde 0 hasta 6.895 m, con zonas de luz y profundidad. Presión absoluta idealizada en Pa igual a 101325 + 1025 × 9,80665 × profundidad. `ships.json` conserva referencias y perfiles ilustrativos. `abyss/models` contiene enlaces CC BY 4.0 con autor, editor y método. En `media`, `verified` indica disponibilidad comprobada del enlace. `asset_terms_known` informa de metadatos de licencia. Para NOAA, unir `media.asset_id` con `models.id`. `association` distingue enlace de origen, inserción oficial y título idéntico dentro de la colección geográfica de NOAA. En Unified, de 251 asociaciones verificadas a modelos, 17 cuentan con información de licencia. Son 17 URL distintas con CC BY 4.0. Las demás requieren comprobación individual antes de reutilizar contenido. Ningún archivo multimedia de terceros se redistribuye. `satellites/` conserva documentos por licencia y referencias de Alaska.
 
 ## El Océano Invisible
 
-<!-- OCEAN -->
-El estado estadístico y la interpretación de cada capa se rigen por la [auditoría espacial](../research/audits/AUDIT_WAVE_2.md). Las agrupaciones observadas del catálogo y las intensidades estimadas del modelo utilizan poblaciones y denominadores distintos.
+Unir `analysis/core/ocean_r2…r5.parquet` por `h3` con `h3_index` del mismo nivel en `analysis/ocean/ocean_h3_*_lgcp.parquet`. Las resoluciones 2 y 3 agregan r4. La r5 costera es parcial. Los huecos de cobertura no equivalen a cero. `observed_count` cuenta anclas hidrográficas seleccionadas. `observed_density` y `true_risk_lambda` se miden por 1.000 km² de agua. La segunda es una intensidad latente condicional al modelo. `detect_prob` es una probabilidad de detección modelada entre 0 y 1. `uncertainty` es la anchura q95−q05 de la intensidad. `blindspot_score` es un percentil 0–100 por resolución del q05 del recuento latente pendiente. Las contribuciones dominantes de peligro y esfuerzo tienen signo y se expresan en escala log y logit.
 
+Las tablas de época por sitios r2 y por anclas r4 distinguen Antigüedad hasta 500, Vela hasta 1849, Vapor hasta 1913, guerras de 1914–1945 y era moderna hasta 2026. PPW indica señales documentales de contaminación potencial. En r4 la composición descriptiva de épocas se calibra al total de cada época con un resto sin fecha. PPW se calibra aparte y se solapa con las épocas. Sus medias quedan bajo el techo del total hidrográfico de la celda. Los intervalos condicionan en la composición estimada sin propagar su error. Las predicciones sin soporte son nulas. En r2 se normaliza cada época al total de sitios de esa época. El diagnóstico bruto y la traza de optimización se resumen en `scenarios.json`. Los resultados de prueba no se recalibran con los totales de evaluación. `causes.parquet` exige seleccionar una resolución y población antes de agrupar. Consultar `populations.json` para denominadores y `scenarios.json` para sensibilidad. Los resultados fuera de muestra llevan el sufijo `_oof`. Los retrospectivos tienen su propio dominio. Ver [diccionario espacial](../pipeline/ocean_v2/README.md).
 
-La ruta de lectura ligera es `core/ocean_rN.parquet`, con N entre 2 y 5, o la tabla DuckDB homónima. Las resoluciones 2 y 3 agregan hijos r4 por jerarquía H3. La resolución 4 es global sobre la máscara oceánica. La 5 vuelve a evaluar las covariables en la franja costera y de plataforma, con el campo espacial de su padre. Es una capa de detalle parcial. No sumar resoluciones ni asumir que los hijos r5 cubren por completo la celda r4.
+## Consulta sin servidor de inferencia
 
-| Campo | Interpretación |
-|---|---|
-| `h3` | Clave hexadecimal que corresponde a `h3_index` en los archivos analíticos |
-| `observed_count` | Número de entidades con referencia hidrográfica en la malla |
-| `ocean_area_km2` | Área de la parte de la celda clasificada como agua |
-| `observed_density` | Recuento por 1.000 km² de agua |
-| `true_risk_lambda` | Media posterior de la intensidad latente por 1.000 km², acumulada sobre el periodo del catálogo. El nombre no implica que el riesgo sea conocido |
-| `detect_prob` | Media posterior de la probabilidad modelada de aparición en el catálogo, entre cero y uno. Incluye sesgo de archivo |
-| `blindspot_score` | Rango percentil del cuantil 5 % del recuento latente sin observar dentro de esa resolución. Un percentil alto no implica una localización confirmada |
-| `uncertainty` | Ancho del intervalo entre cuantiles 5 % y 95 % del recuento latente, normalizado por 1.000 km² de agua |
-| `hazard_feature`, `hazard_contribution` | Covariable de mayor término absoluto y su contribución firmada a la logintensidad |
-| `effort_feature`, `effort_contribution` | Covariable de mayor término absoluto y su contribución firmada al logit de detección |
-
-### Referencia de inventario observado
-
-`core/observed_reference_r4.parquet` y la tabla DuckDB `observed_reference_r4` se unen por `h3` con `ocean_r4`. Cada fila conserva `observed_count` y el bloque de validación `fold` de 0 a 4. Los prefijos `naive_` y `both_` identifican XGBoost Poisson con exposición y entorno, y la misma arquitectura añadiendo covariables del sondeo.
-
-- `expected_oof` es el número esperado de anclas de catálogo en la celda cuando esta y las celdas a menos de 100 km de cualquier centro reservado se excluyeron del ajuste. `presence_oof` es la probabilidad de que haya al menos un registro en la celda según la predictiva binomial negativa. Usar estas columnas para contrastar predicción y observación.
-- `expected_fitted` es la media ajustada con todo el catálogo. No estima rendimiento fuera de muestra. Las tres columnas describen el proceso de registro. No son probabilidades de encontrar un pecio sin cartografiar. La discrepancia con `observed_count` no constituye un candidato arqueológico.
-- Las medidas en esta tabla son recuentos por celda. Para expresarlas por 1.000 km² se debe dividir el recuento por `ocean_area_km2` y multiplicar por 1.000. No aplicar esta transformación a probabilidades.
-
-### Explicaciones y covariables
-
-Las contribuciones usan el coeficiente medio por el valor normalizado con la escala de entrenamiento de r4. Excluyen intercepto y efecto espacial. En r2 y r3 se calcula la media de cada término ponderada por superficie y después se selecciona el de mayor valor absoluto. Son explicaciones del ajuste lineal, sin interpretación causal.
-
-En las tablas analíticas r4 y r5, `era5_wind10_p99_ms` es el percentil 99 del viento a 10 m en m/s y `era5_wind10_ge17p2_frac` la fracción de instantes con viento de al menos 17,2 m/s. Se interpolaron al centro del hexágono los estadísticos de la malla de 1,5° para 1981–2010 con cuatro observaciones diarias. Cerca de la costa hay mezcla con tierra. El valor describe el clima y no permite inferir el tiempo durante el naufragio. Conservar el crédito modificado de [ERA5](https://doi.org/10.24381/cds.adbb2d47) de `ocean/MANIFEST.json`, incluido el descargo, y la licencia CC BY 4.0. [Validación y sensibilidad](../research/audits/ERA5.md).
-
-Las tablas analíticas r4 y r5 conservan `aca_in_mapped_region`, `aca_mapped_region_frac`, `reef_coverage_status` y `reef_mapped_area_frac`. La última mide la fracción de arrecifes de la superficie cartografiada, de cero a uno. Un nulo queda fuera de cobertura. Los estados de cobertura son `full_mapped_region`, `partial_mapped_region`, `tropical_shallow_unmapped`, `tropical_deep_outside_mapped_region` y `outside_tropical_domain`. Atribuir la adaptación al [Allen Coral Atlas](https://doi.org/10.5281/zenodo.3833242), con los créditos de `ocean/MANIFEST.json` bajo CC BY 4.0. Los arrecifes intervienen en los modelos descriptivos. Las validaciones con cortes históricos los excluyen.
-
-La carpeta `ocean/` permite profundizar en el análisis.
-
-- `ocean_h3_r{2,3,4}_lgcp.parquet` y `ocean_h3_r5_coastal_lgcp.parquet` contienen identificadores, centros, esfuerzo, covariables y predicciones. Los campos con sufijos `q05`, `q50` y `q95` son cuantiles marginales. Para sumar incertidumbre usar las realizaciones conjuntas que dieron lugar a los agregados. `expected_obs_mean` se obtiene promediando el producto de intensidad y detección en cada simulación. Los recuentos `n_obs_raw` de la versión enlazada cuentan observaciones hidrográficas contribuyentes en el ancla de la entidad. Las zonas estadísticas `basin_id` son agrupaciones de validación distintas de la clasificación WOA del catálogo.
-- `ocean_era_models_h3_r4.parquet` describe tres ajustes sobre pérdidas fechadas, antes de 1914, de 1914 a 1945 y desde 1946. Las fechas desconocidas no pertenecen a ninguna era.
-- `lgcp_coefficients` contiene coeficientes de intensidad y esfuerzo de los modelos completo y físico en JSON y Parquet. `ocean_basin_summary.json` agrega resultados globales y por zona. `ocean_top_blind_spots.json` resume celdas de interés estadístico a escala regional.
-- `validation_summary.json` documenta validación espacial, exclusión de regiones, comparación retrospectiva y sensibilidad. `MANIFEST.json` guarda la procedencia de las covariables y la muestra. El análisis adicional con predictores fechados se conserva en la auditoría científica.
-<!-- END OCEAN -->
-
-## Consulta estática y entrega
-
-La base `core/globalwrecks.duckdb` se genera con compatibilidad de almacenamiento `v1.2.0`. Contiene las tablas Parquet de `core` y `abyss` salvo la copia espacial duplicada. Los índices cubren claves de entidad, observación, puerto, ruta, celda, profundidad y modelo. Hay índices adicionales de nombre, año, H3 y enlaces. La alternativa de lectura selectiva emplea los Parquet directamente. El [control de consumo](../pipeline/tests/consumer.cjs) carga los binarios reales en DuckDB-Wasm y comprueba el lector JavaScript de PMTiles sin una interfaz gráfica.
-
-Con los archivos registrados por nombre en el sistema virtual de DuckDB-Wasm se puede consultar la versión de base completa.
+Los nombres siguientes suponen el directorio de una vista. Registrar los objetos remotos con [DuckDB-WASM](https://duckdb.org/docs/clients/wasm/data_ingestion) o abrir la base local en modo solo lectura. La base Unified incluye las tablas ligeras de análisis. El consumidor de prueba está en [consumer.cjs](../pipeline/phase1b/consumer.cjs).
 
 ```sql
-ATTACH 'globalwrecks.duckdb' AS atlas (READ_ONLY);
-SELECT w.wreck_id, w.name, w.year_sunk, o.name AS origin, d.name AS destination
-FROM atlas.globalwrecks w
-JOIN atlas.routes r USING (wreck_id)
-JOIN atlas.ports o ON o.port_id = r.origin_id
-JOIN atlas.ports d ON d.port_id = r.destination_id
-WHERE w.tier = 1 ORDER BY w.year_sunk, w.wreck_id LIMIT 25;
+SELECT wreck_id, name, year_for_filter, richness_score, gallery_rid
+FROM 'globalwrecks.parquet'
+WHERE tier = 1 AND has_exact_coords AND mbes_supported
+ORDER BY richness_score DESC, wreck_id LIMIT 50;
+
+SELECT r.wreck_id, r.origin_km, r.destination_km, a.port_id, b.port_id
+FROM 'routes.parquet' r
+JOIN 'ports.parquet' a ON a.port_id = r.origin_id
+JOIN 'ports.parquet' b ON b.port_id = r.destination_id
+WHERE r.record_kind = 'wreck_site' AND r.has_exact_coords;
 ```
 
-Para lectura selectiva registrar los recursos con sus rutas relativas y pasar parámetros al motor.
+Para un futuro alojamiento estático reservar un prefijo inmutable por versión en R2 y usar Pages solo como consumidor. Limitar CORS a orígenes autorizados con GET, HEAD y Range. Comprobar respuesta 206 y Content-Range, tamaño y ETag estables. Servir PMTiles, GeoTIFF, DuckDB y Parquet byte a byte, sin recompresión HTTP. Publicar únicamente objetos aprobados para el destino y sus créditos. Ver [almacenamiento de PMTiles](https://docs.protomaps.com/pmtiles/cloud-storage). No se ha desplegado esta entrega.
 
-```sql
-SELECT w.name, w.kind, g.rid, g.directory, g.png, g.profile, g.cog
-FROM read_parquet('core/globalwrecks.parquet') w
-JOIN read_parquet('core/gallery.parquet') g USING (wreck_id)
-WHERE w.wreck_id = ? AND NOT g.partial_coverage;
-```
+## Inventario del corte
 
-Servir los objetos pesados por separado de la futura aplicación, respetando los [límites de Pages](https://developers.cloudflare.com/pages/platform/limits/). Configurar [CORS de R2](https://developers.cloudflare.com/r2/buckets/cors/) para el origen previsto, permitir GET y HEAD con Range, exponer Content-Range, Content-Length, Accept-Ranges y ETag. Verificar respuesta 206 y consistencia de ETag antes de activar lectura remota. Para [PMTiles](https://docs.protomaps.com/pmtiles/cloud-storage) y otros binarios con offsets, conservar los bytes y desactivar recompresión o transformación en tránsito. JSON usa UTF-8. Publicar el manifiesto solo cuando todos los objetos estén verificados. La validación local no certifica un despliegue remoto.
-
-<!-- GENERATED -->
-
-## Medidas de la entrega local
-
-El manifiesto contiene 8.968 archivos y 432.833.490 bytes de contenido. El índice raíz ocupa 1.510.800 bytes adicionales. Su SHA-256 es `94fc327ca017b6bdfb4c4acadde703a5da10de8d5f2e22aef0d00151ce7e2a58`.
-
-Los activos de galería se agrupan por formato. El manifiesto especifica cada ruta y huella individual.
-
-| Ruta | Bytes | Filas o activos |
+| Ruta | Bytes | Filas Parquet |
 |---|---:|---:|
 | `abyss/column.json` | 827.769 | — |
 | `abyss/column.parquet` | 149.654 | 6.896 |
 | `abyss/models.json` | 9.386 | — |
 | `abyss/models.parquet` | 7.439 | 26 |
 | `abyss/ships.json` | 8.652 | — |
+| `analysis/core/observed_reference_r4.parquet` | 33.520.230 | 211.667 |
+| `analysis/core/ocean_r2.parquet` | 236.937 | 4.684 |
+| `analysis/core/ocean_r3.parquet` | 1.264.922 | 31.123 |
+| `analysis/core/ocean_r4.parquet` | 8.011.110 | 211.667 |
+| `analysis/core/ocean_r5.parquet` | 14.104.665 | 352.222 |
+| `analysis/ocean/MANIFEST.json` | 32.133 | — |
+| `analysis/ocean/causes.parquet` | 437.640 | 120.979 |
+| `analysis/ocean/hindcast_2015.parquet` | 8.283.470 | 212.058 |
+| `analysis/ocean/hindcast_2020.parquet` | 8.294.514 | 212.058 |
+| `analysis/ocean/lgcp_coefficients.parquet` | 17.224 | 316 |
+| `analysis/ocean/ocean_era_models_h3_r4.parquet` | 55.569.014 | 211.667 |
+| `analysis/ocean/ocean_h3_r2_lgcp.parquet` | 800.060 | 4.684 |
+| `analysis/ocean/ocean_h3_r3_lgcp.parquet` | 4.945.425 | 31.123 |
+| `analysis/ocean/ocean_h3_r4_lgcp.parquet` | 42.040.132 | 211.667 |
+| `analysis/ocean/ocean_h3_r5_coastal_lgcp.parquet` | 62.800.226 | 352.222 |
+| `analysis/ocean/populations.json` | 22.948 | — |
+| `analysis/ocean/scenarios.json` | 6.770 | — |
+| `analysis/ocean/site_era_models_h3_r2.parquet` | 770.160 | 4.684 |
+| `analysis/ocean/temporal.json` | 35.330 | — |
+| `analysis/ocean/validation_summary.json` | 97.591 | — |
 | `context_by_sa/ports.geo.parquet` | 32.617 | 479 |
 | `context_by_sa/routes.geo.parquet` | 1.478.348 | 2.652 |
-| `core/clusters.parquet` | 1.553.800 | 38.274 |
-| `core/credits.json` | 11.491 | — |
-| `core/gallery.json` | 2.990.912 | 2.972 |
-| `core/gallery.parquet` | 189.488 | 2.972 |
-| `core/globalwrecks.duckdb` | 131.084.288 | — |
-| `core/globalwrecks.geo.parquet` | 9.390.410 | 123.676 |
-| `core/globalwrecks.parquet` | 7.746.038 | 123.676 |
-| `core/observations.parquet` | 3.696.544 | 135.933 |
-| `core/observed_reference_r4.parquet` | 8.708.871 | 211.667 |
-| `core/ocean_r2.parquet` | 189.877 | 4.684 |
-| `core/ocean_r3.parquet` | 1.176.591 | 31.123 |
-| `core/ocean_r4.parquet` | 7.777.035 | 211.667 |
-| `core/ocean_r5.parquet` | 13.638.700 | 352.222 |
-| `core/ports.json` | 2.547.718 | — |
-| `core/ports.parquet` | 440.847 | 13.689 |
-| `core/routes.json` | 318.340 | — |
-| `core/routes.parquet` | 72.540 | 2.136 |
-| `core/surveys.parquet` | 2.603.445 | 46.793 |
-| `core/wrecks.pmtiles` | 29.165.718 | — |
-| `gallery/index.json` | 2.040.239 | 2.052 |
-| `gallery_extra/index.json` | 779.583 | 771 |
-| `gallery_fl/index.json` | 147.064 | 149 |
-| `ocean/MANIFEST.json` | 22.779 | — |
-| `ocean/lgcp_coefficients.json` | 21.379 | — |
-| `ocean/lgcp_coefficients.parquet` | 8.642 | 83 |
-| `ocean/ocean_basin_summary.json` | 8.686 | — |
-| `ocean/ocean_era_models_h3_r4.parquet` | 11.012.364 | 211.667 |
-| `ocean/ocean_h3_r2_lgcp.parquet` | 705.444 | 4.684 |
-| `ocean/ocean_h3_r3_lgcp.parquet` | 4.626.040 | 31.123 |
-| `ocean/ocean_h3_r4_lgcp.parquet` | 43.757.211 | 211.667 |
-| `ocean/ocean_h3_r5_coastal_lgcp.parquet` | 42.826.837 | 352.222 |
-| `ocean/ocean_top_blind_spots.json` | 317.452 | — |
-| `ocean/validation_summary.json` | 162.840 | — |
-| `satellites/alaska_events.parquet` | 157.550 | 6.368 |
+| `core/clusters.parquet` | 1.541.872 | 37.560 |
+| `core/coverage.parquet` | 30.787 | 273 |
+| `core/credits.json` | 34.812 | — |
+| `core/gallery.json` | 15.785.479 | — |
+| `core/gallery.parquet` | 2.477.070 | 10.765 |
+| `core/globalwrecks.duckdb` | 162.017.280 | — |
+| `core/globalwrecks.geo.parquet` | 16.739.706 | 122.324 |
+| `core/globalwrecks.parquet` | 17.776.242 | 145.464 |
+| `core/media.parquet` | 49.693 | 825 |
+| `core/observations.parquet` | 19.970.384 | 159.839 |
+| `core/ports.json` | 2.561.823 | — |
+| `core/ports.parquet` | 443.430 | 13.765 |
+| `core/routes.json` | 2.831.798 | — |
+| `core/routes.parquet` | 272.983 | 5.830 |
+| `core/summary.json` | 688 | — |
+| `core/wrecks.pmtiles` | 28.443.384 | — |
+| `satellites/alaska_events.parquet` | 80.792 | 6.368 |
 | `satellites/documents_by3.parquet` | 6.671 | 1 |
 | `satellites/documents_by4.parquet` | 69.227 | 643 |
 | `satellites/documents_cc0.parquet` | 6.991 | 2 |
 | `satellites/documents_ogl_ca.parquet` | 8.264 | 7 |
 | `satellites/documents_pd_us.parquet` | 30.693 | 239 |
-| `satellites/mass_by_sa.parquet` | 79.041 | 2.586 |
-| `satellites/norway_nlod.parquet` | 51.496 | 3.526 |
-| `satellites/retired_ukho.parquet` | 203.151 | 6.131 |
-| `satellites/shom_by_sa.parquet` | 89.077 | 4.787 |
-| `satellites/unlocated.parquet` | 296.627 | 15.900 |
-| `satellites/wikidata.parquet` | 219.375 | 11.848 |
-| `gallery/*.json` | 9.518.608 | 2.052 |
-| `gallery/*.png` | 24.354.696 | 2.052 |
-| `gallery/*.tif` | 42.880.906 | 2.052 |
-| `gallery_extra/*.json` | 3.425.761 | 771 |
-| `gallery_extra/*.png` | 5.237.827 | 771 |
-| `gallery_extra/*.tif` | 10.747.603 | 771 |
-| `gallery_fl/*.json` | 622.200 | 149 |
-| `gallery_fl/*.png` | 1.061.917 | 149 |
-| `gallery_fl/*.tif` | 1.512.731 | 149 |
-
-## Esquemas físicos del corte
-
-Rangos numéricos observados, redondeados a seis cifras significativas. El manifiesto conserva los extremos de los grupos de filas a la precisión recibida y el número de valores nulos. Los nombres de las columnas coinciden con las claves de los arrays JSON equivalentes.
-
-### `abyss/column.parquet`
-
-`depth_m int16` [0, 6895], `pressure_abs_pa double` [101325, 6.94086e+07], `pressure_abs_atm double` [1, 685.01], `light large_string`, `zone large_string`.
-
-### `abyss/models.parquet`
-
-`id large_string`, `name large_string`, `creator large_string`, `publisher large_string`, `source_url large_string`, `license large_string`, `license_url large_string`, `method large_string`.
-
-### `context_by_sa/ports.geo.parquet`
-
-`Name large_string`, `Sac1565 int64` [0, 1], `Wnk1575 int64` [0, 1], `Bog1603 int64` [0, 1], `Cpb1651 int64` [0, 1], `Har1680 int64` [0, 1], `Lan1780 int64` [0, 1], `Ste1826 int64` [0, 1], `Bot1830 int64` [0, 1], `Dan1842 int64` [0, 1], `Hop1903 int64` [0, 1], `Bpp1911 int64` [0, 1], `Bog_Acts int64` [0, 38], `Bog_First int64` [0, 1840], `geometry binary`, `row_id int64` [1, 479], `credit large_string`, `source large_string`, `license_url large_string`.
-
-### `context_by_sa/routes.geo.parquet`
-
-`Type large_string`, `ViNig1690 int32` [0, 1], `ViNig1830 int32` [0, 1], `ViDay int32` [0, 1], `Length double` [0.508421, 94278.4], `geometry binary`, `row_id int64` [1, 2652], `credit large_string`, `source large_string`, `license_url large_string`.
-
-### `core/clusters.parquet`
-
-`h3 large_string`, `n int64` [1, 10648], `named int64` [0, 4990], `first_year int32` [50, 2026], `last_year int32` [50, 2026], `resolution int64` [1, 5], `lat double` [-77.164, 80.3007], `lon double` [-179.942, 179.992], `area_km2 double` [153.766, 729487], `density_km2 double` [1.37083e-06, 1.66302], `cemetery bool`.
-
-### `core/gallery.parquet`
-
-`wreck_id large_string`, `rid large_string`, `directory large_string`, `png large_string`, `profile large_string`, `product large_string`, `dx_m double` [0.5, 4], `dy_m double` [0.5, 4], `coverage double` [0.00319009, 1], `partial_coverage bool`, `chart_context_only bool`, `cog large_string`.
-
-### `core/globalwrecks.geo.parquet`
-
-Mismos campos que `core/globalwrecks.parquet`, con `geometry binary` adicional.
-
-### `core/globalwrecks.parquet`
-
-`wreck_id large_string`, `anchor large_string`, `lat double` [-76.95, 80.0583], `lon double` [-180, 179.983], `source large_string`, `position_quality large_string`, `status large_string`, `kind large_string`, `n_sources int16` [1, 6], `n_records int16` [1, 6], `name large_string`, `ship_type large_string`, `length_m double` [0.5, 400.9], `depth_m double` [0.01, 4741], `tonnage double` [0.1, 400600], `tonnage_type large_string`, `flag large_string`, `year_sunk int32` [50, 2026], `loss_date large_string`, `year_min int32` [-500, 1560], `year_max int32` [-50, 1650], `discovery_year int32` [1576, 2026], `sensor large_string`, `origin_port large_string`, `destination_port large_string`, `origin_id large_string`, `destination_id large_string`, `shipyard large_string`, `build_city large_string`, `cause_primary large_string`, `cause_secondary large_string`, `attacking_vessel large_string`, `engine_hp int32` [3, 144000], `engine_hp_unit large_string`, `year_built int32` [1258, 2012], `owner large_string`, `propulsion_type large_string`, `lives_lost int32` [0, 4386], `cargo_category large_string`, `ppw_risk_proxy large_string`, `lineage large_string`, `identity_qualified bool`, `tier uint8` [1, 3], `ne_ocean large_string`, `sea large_string`, `woa_basin_id uint8` [1, 59], `woa_distance_km float` [-0, 24.9992], `basin large_string`, `region large_string`, `century int16` [1, 21], `h3_5 large_string`.
-
-### `core/observations.parquet`
-
-`wreck_id large_string`, `rid large_string`, `source large_string`, `source_id large_string`, `source_url large_string`, `license large_string`, `provider large_string`, `is_anchor bool`, `status large_string`, `position_quality large_string`, `history_version large_string`, `text_withheld bool`, `evidence large_string`, `crosscheck large_string`.
-
-### `core/observed_reference_r4.parquet`
-
-`h3 large_string`, `fold int16` [0, 4], `observed_count int32` [0, 624], `naive_expected_oof double` [9.61765e-06, 141.537], `naive_presence_oof double` [9.61754e-06, 0.970682], `naive_expected_fitted float` [7.56111e-06, 510.848], `both_expected_oof double` [6.65574e-06, 134.687], `both_presence_oof double` [6.65569e-06, 0.990925], `both_expected_fitted float` [6.01024e-06, 534.24].
-
-### `core/ocean_r2.parquet`
-
-`h3 large_string`, `observed_count int32` [0, 2879], `observed_density double` [-0, 775.348], `true_risk_lambda float` [0.0274356, 253.836], `detect_prob float` [0.0049212, 0.844283], `blindspot_score float` [0.0213493, 100], `uncertainty float` [0.0292405, 365.174], `ocean_area_km2 float` [0.79033, 104598], `hazard_feature large_string`, `hazard_contribution float` [-0.926549, 2.56495], `effort_feature large_string`, `effort_contribution float` [-1.86393, 2.71377].
-
-### `core/ocean_r3.parquet`
-
-`h3 large_string`, `observed_count int32` [0, 1994], `observed_density double` [-0, 1711.29], `true_risk_lambda float` [0.0237812, 2201.45], `detect_prob float` [0.00298801, 0.878773], `blindspot_score float` [0.00321306, 100], `uncertainty float` [0.0297238, 3136.97], `ocean_area_km2 float` [0.589186, 14950.7], `hazard_feature large_string`, `hazard_contribution float` [-0.940839, 2.56495], `effort_feature large_string`, `effort_contribution float` [-1.8888, 3.2426].
-
-### `core/ocean_r4.parquet`
-
-`h3 large_string`, `observed_count int32` [0, 624], `observed_density double` [-0, 90651.4], `true_risk_lambda float` [0.0169705, 11970.3], `detect_prob float` [0.00252123, 0.912314], `blindspot_score float` [0.00047244, 100], `uncertainty float` [0.0319605, 8897.52], `ocean_area_km2 float` [0.560698, 2135.99], `hazard_feature large_string`, `hazard_contribution float` [-1.02259, 2.56495], `effort_feature large_string`, `effort_contribution float` [-1.8888, 3.92987].
-
-### `core/ocean_r5.parquet`
-
-`h3 large_string`, `observed_count int32` [0, 287], `observed_density double` [-0, 18005.8], `true_risk_lambda float` [0.0187061, 6289.48], `detect_prob float` [0.00314405, 0.941612], `blindspot_score float` [0.000283912, 100], `uncertainty float` [0.0414779, 11314.7], `ocean_area_km2 float` [0.500661, 305.144], `hazard_feature large_string`, `hazard_contribution float` [-1.04815, 2.56495], `effort_feature large_string`, `effort_contribution float` [-1.8888, 3.93422].
-
-### `core/ports.parquet`
-
-`port_id large_string`, `wpi int64` [40, 63130], `name large_string`, `country large_string`, `locode large_string`, `lat double` [-77.85, 82.8521], `lon double` [-177.367, 179.75], `gazetteer large_string`, `license large_string`, `feature large_string`.
-
-### `core/routes.parquet`
-
-`wreck_id large_string`, `origin_id large_string`, `destination_id large_string`, `lat double` [-54.971, 74.15], `lon double` [-174.548, 177.45], `year_sunk int32` [1526, 2011].
-
-### `core/surveys.parquet`
-
-`rid large_string`, `wreck_id large_string`, `chars int64` [0, 11204], `survey_sha256 large_string`, `original_sensor large_string`, `last_sensor large_string`, `original_year int32` [1806, 2026], `last_year int32` [1910, 2026], `least_depth_quality large_string`, `vertical_datum large_string`, `water_depth_m double` [1, 7100], `sonar_length_m double` [3.7, 444], `sonar_width_m double` [0.9, 117], `shadow_height_m double` [0.1, 90], `multibeam bool`, `side_scan bool`, `wire_sweep bool`, `diver bool`, `magnetic bool`, `not_found bool`, `dispersal bool`, `burial bool`, `debris bool`, `intact bool`.
-
-### `ocean/lgcp_coefficients.parquet`
-
-`component large_string`, `feature large_string`, `sign_constraint int64` [-1, 1], `mean double` [-3.27086, 1.20338], `sd double` [0.0150052, 0.689265], `q05 double` [-3.97692, 0.695179], `q95 double` [-2.63681, 2.5319], `model large_string`.
-
-### `ocean/ocean_era_models_h3_r4.parquet`
-
-`h3_index large_string`, `pre1914_sail_steam_obs int32` [0, 67], `pre1914_sail_steam_expected_true_mean float` [8.3366e-07, 66.0867], `pre1914_sail_steam_expected_unfound_mean float` [5.95368e-07, 50.6945], `pre1914_sail_steam_p_detect_mean float` [0.0107756, 0.440838], `world_wars_1914_1945_obs int32` [0, 107], `world_wars_1914_1945_expected_true_mean float` [2.00809e-06, 21.7468], `world_wars_1914_1945_expected_unfound_mean float` [1.14428e-06, 15.0042], `world_wars_1914_1945_p_detect_mean float` [0.0141967, 0.690452], `modern_1946_plus_obs int32` [0, 36], `modern_1946_plus_expected_true_mean float` [1.576e-05, 3.13991], `modern_1946_plus_expected_unfound_mean float` [2.76463e-06, 1.33289], `modern_1946_plus_p_detect_mean float` [0.0107788, 0.92497].
-
-### `ocean/ocean_h3_r2_lgcp.parquet`
-
-`h3_index large_string`, `h3_res int8` [2, 2], `lat float` [-79.6497, 89.2415], `lon float` [-179.975, 179.939], `ocean_area_km2 float` [0.79033, 104598], `n_r4_children int16` [1, 49], `basin_id large_string`, `nearest_iso3 large_string`, `n_obs_dedup int32` [0, 2879], `n_obs_raw int32` [0, 3204], `n_obs_ukho int32` [0, 2879], `depth_mean_m float` [1, 6301.26], `dist_coast_km float` [-0, 2455.27], `ww3_swh_p99 float` [0.12, 10.7128], `tid26_direct_frac float` [-0, 1], `tid26_mbes_frac float` [-0, 1], `tid19_direct_frac float` [-0, 0.999992], `tid_new_direct_19_26_frac float` [-0, 1], `dcdb_mbes_km_all float` [-0, 206289], `expected_true_mean float` [0.00123465, 3683.64], `expected_true_sd float` [0.000711408, 2847.03], `expected_true_q05 float` [0.000220665, 1230.59], `expected_true_q50 float` [0.00101985, 3253.78], `expected_true_q95 float` [0.0025167, 7582.4], `lambda_true_per_1000km2_mean float` [0.0274356, 253.836], `p_detect_mean float` [0.0049212, 0.844283], `p_detect_sd float` [0.00346262, 0.317467], `p_detect_q05 float` [0.00155124, 0.467962], `p_detect_q95 float` [0.012705, 0.999313], `expected_obs_mean float` [0.000105237, 2845.35], `expected_unfound_mean float` [0.000703517, 973.716], `expected_unfound_sd float` [0.000564647, 2171.89], `expected_unfound_q05 float` [2.46052e-05, 162.805], `expected_unfound_q50 float` [0.000567867, 505.209], `expected_unfound_q95 float` [0.00178673, 4094.15], `blind_spot_score float` [0.0213493, 100], `blind_spot_tier large_string`.
-
-### `ocean/ocean_h3_r3_lgcp.parquet`
-
-`h3_index large_string`, `h3_res int8` [3, 3], `lat float` [-79.1867, 89.619], `lon float` [-179.996, 179.998], `ocean_area_km2 float` [0.589186, 14950.7], `n_r4_children int16` [1, 7], `basin_id large_string`, `nearest_iso3 large_string`, `n_obs_dedup int32` [0, 1994], `n_obs_raw int32` [0, 2262], `n_obs_ukho int32` [0, 805], `depth_mean_m float` [1, 7505.87], `dist_coast_km float` [-0, 2505.7], `ww3_swh_p99 float` [0.12, 11.0152], `tid26_direct_frac float` [-0, 1], `tid26_mbes_frac float` [-0, 1], `tid19_direct_frac float` [-0, 1], `tid_new_direct_19_26_frac float` [-0, 1], `dcdb_mbes_km_all float` [-0, 56765.5], `expected_true_mean float` [0.00101021, 2553.61], `expected_true_sd float` [0.000711408, 1729.05], `expected_true_q05 float` [0.000220665, 844.082], `expected_true_q50 float` [0.000768904, 2259.64], `expected_true_q95 float` [0.0025167, 5340.09], `lambda_true_per_1000km2_mean float` [0.0237812, 2201.45], `p_detect_mean float` [0.00298801, 0.878773], `p_detect_sd float` [0.00257859, 0.324405], `p_detect_q05 float` [0.000724179, 0.523909], `p_detect_q95 float` [0.00868989, 0.999827], `expected_obs_mean float` [4.29567e-05, 2027.42], `expected_unfound_mean float` [0.000560702, 526.195], `expected_unfound_sd float` [0.000564647, 1139.17], `expected_unfound_q05 float` [4.27385e-06, 42.4865], `expected_unfound_q50 float` [0.000373282, 334.467], `expected_unfound_q95 float` [0.00170104, 2028.07], `blind_spot_score float` [0.00321306, 100], `blind_spot_tier large_string`.
-
-### `ocean/ocean_h3_r4_lgcp.parquet`
-
-`h3_index large_string`, `h3_res int8` [4, 4], `h3_r3_parent large_string`, `h3_r2_parent large_string`, `lat float` [-78.886, 89.9586], `lon float` [-179.998, 179.999], `ocean_area_km2 float` [0.560698, 2135.99], `basin_id large_string`, `nearest_iso3 large_string`, `n_obs_dedup int32` [0, 624], `n_obs_raw int32` [0, 688], `n_obs_ukho int32` [0, 317], `n_era_sail_pre1850 int32` [0, 9], `n_era_steam_1850_1913 int32` [0, 67], `n_era_ww_1914_1945 int32` [0, 107], `n_era_modern_1946p int32` [0, 36], `depth_mean_m float` [1, 8939.49], `depth_min_m float` [1, 7448], `dist_coast_km float` [-0, 2535.82], `ww3_swh_p99 float` [0.12, 11.137], `tid26_direct_frac float` [-0, 1], `tid26_mbes_frac float` [-0, 1], `tid19_direct_frac float` [-0, 1], `tid_new_direct_19_26_frac float` [-0, 1], `dcdb_mbes_km_all float` [-0, 28891.1], `cliwoc_corridor_density float` [-0, 131.125], `icoads_nobs_hist_pre1946 float` [-0, 191268], `lambda_true_per_1000km2_mean float` [0.0169705, 11970.3], `lambda_true_per_1000km2_q05 float` [0.00462316, 5722.84], `lambda_true_per_1000km2_q95 float` [0.040729, 13359.7], `expected_true_mean float` [0.000243513, 770.042], `expected_true_sd float` [0.000199359, 509.518], `expected_true_q05 float` [4.85991e-05, 254.493], `expected_true_q50 float` [0.000178274, 709.709], `expected_true_q95 float` [0.000637394, 1594.02], `expected_true_cov_mean float` [0.000227668, 139.366], `p_detect_mean float` [0.00252123, 0.912314], `p_detect_sd float` [0.00230292, 0.329316], `p_detect_q05 float` [0.000530722, 0.590096], `p_detect_q95 float` [0.00759882, 0.999928], `expected_obs_mean float` [1.28912e-05, 650.094], `expected_unfound_mean float` [0.000128158, 163.317], `expected_unfound_sd float` [0.000147145, 327.704], `expected_unfound_q05 float` [2.40212e-07, 17.865], `expected_unfound_q50 float` [5.55203e-05, 124.117], `expected_unfound_q95 float` [0.000477701, 649.932], `u_spatial_mean float` [-2.31026, 5.77938], `u_spatial_sd float` [0.0605601, 0.472435], `blind_spot_score float` [0.00047244, 100], `blind_spot_tier large_string`, `phys_expected_true_mean float` [0.000203325, 813.936], `phys_p_detect_mean float` [0.00366436, 0.845006], `phys_expected_unfound_mean float` [0.000161339, 249.337], `aca_in_mapped_region bool`, `reef_mapped_area_frac float` [-0, 1], `aca_mapped_region_frac float` [-0, 1], `reef_coverage_status large_string`, `era5_wind10_p99_ms float` [1.49007, 26.455], `era5_wind10_ge17p2_frac float` [-0, 0.110184].
-
-### `ocean/ocean_h3_r5_coastal_lgcp.parquet`
-
-`h3_index large_string`, `h3_res int8` [5, 5], `h3_r4_parent large_string`, `lat float` [-78.8558, 86.0481], `lon float` [-179.999, 179.999], `ocean_area_km2 float` [0.500661, 305.144], `basin_id large_string`, `nearest_iso3 large_string`, `n_obs_dedup int32` [0, 287], `depth_mean_m float` [1, 9894.4], `depth_min_m float` [1, 9153], `dist_coast_km float` [-0, 2290.66], `ww3_swh_p99 float` [0.12, 10.4807], `tid26_direct_frac float` [-0, 1], `tid26_mbes_frac float` [-0, 1], `dcdb_mbes_km_all float` [-0, 9776.07], `lambda_true_per_1000km2_mean float` [0.0187061, 6289.48], `expected_true_mean float` [0.000187549, 268.647], `expected_true_q05 float` [4.75837e-05, 76.5903], `expected_true_q50 float` [0.000158592, 222.699], `expected_true_q95 float` [0.00041537, 521.292], `p_detect_mean float` [0.00314405, 0.941612], `p_detect_q05 float` [0.000568545, 0.665826], `p_detect_q95 float` [0.0092125, 0.999955], `expected_obs_mean float` [3.65089e-06, 215.008], `expected_unfound_mean float` [8.10438e-05, 53.6387], `expected_unfound_q05 float` [5.29284e-08, 3.80521], `expected_unfound_q50 float` [3.51625e-05, 22.9653], `expected_unfound_q95 float` [0.000275837, 309.464], `blind_spot_score float` [0.000283912, 100], `blind_spot_tier large_string`, `aca_in_mapped_region bool`, `reef_mapped_area_frac float` [-0, 1], `aca_mapped_region_frac float` [-0, 1], `reef_coverage_status large_string`, `era5_wind10_p99_ms float` [1.49007, 26.611], `era5_wind10_ge17p2_frac float` [-0, 0.111918].
-
-### `satellites/alaska_events.parquet`
-
-`rid large_string`, `source large_string`, `source_id large_string`, `license large_string`, `source_url large_string`, `name large_string`, `ship_type large_string`, `page int16` [1, 609], `end_page int16` [1, 609], `row_on_page int16` [1, 29], `date_as_reported large_string`, `event_year int16` [1729, 2000], `recovery_mentioned bool`, `origin_port large_string`, `destination_port large_string`, `year_built int32` [1794, 1996], `shipyard large_string`, `build_city large_string`, `owner large_string`, `propulsion_type large_string`, `engine_hp int32` [85, 2500], `engine_hp_unit large_string`, `cause_primary large_string`, `cause_secondary large_string`, `attacking_vessel large_string` (sin valores), `lives_lost int32` [0, 200], `cargo_category large_string`, `origin_id large_string`, `destination_id large_string`.
-
-### `satellites/documents_by3.parquet`
-
-`doc_id large_string`, `collection large_string`, `title large_string`, `credit large_string`, `source_url large_string`, `license large_string`, `terms large_string`, `text_sha256 large_string`, `characters int64` [1556, 1556].
-
-### `satellites/documents_by4.parquet`
-
-`doc_id large_string`, `collection large_string`, `title large_string`, `credit large_string`, `source_url large_string`, `license large_string`, `terms large_string`, `text_sha256 large_string`, `characters int64` [38, 6707].
-
-### `satellites/documents_cc0.parquet`
-
-`doc_id large_string`, `collection large_string`, `title large_string`, `credit large_string`, `source_url large_string`, `license large_string`, `terms large_string`, `text_sha256 large_string`, `characters int64` [592, 2015].
-
-### `satellites/documents_ogl_ca.parquet`
-
-`doc_id large_string`, `collection large_string`, `title large_string`, `credit large_string`, `source_url large_string`, `license large_string`, `terms large_string`, `text_sha256 large_string`, `characters int64` [1719, 4118], `register_id large_string`.
-
-### `satellites/documents_pd_us.parquet`
-
-`doc_id large_string`, `collection large_string`, `title large_string`, `credit large_string`, `source_url large_string`, `license large_string`, `terms large_string`, `text_sha256 large_string`, `characters int64` [144, 23332].
-
-### `satellites/mass_by_sa.parquet`
-
-`rid large_string`, `source_url large_string`, `author large_string`, `name large_string`, `year_min int32` [-7510, 2000], `year_max int32` [-2500, 2000], `license large_string`, `origin_port large_string`, `destination_port large_string`, `year_built int32` [1296, 2000], `shipyard large_string`, `build_city large_string`, `owner large_string`, `propulsion_type large_string`, `engine_hp int32` [12, 72000], `engine_hp_unit large_string`, `cause_primary large_string`, `cause_secondary large_string`, `attacking_vessel large_string`, `lives_lost int32` [0, 5620], `cargo_category large_string`, `ppw_risk_proxy large_string`, `origin_id large_string`, `destination_id large_string`.
-
-### `satellites/norway_nlod.parquet`
-
-`rid large_string`, `name large_string`, `ship_type large_string`, `status large_string`, `source_url large_string`, `license large_string`, `license_url large_string`, `credit large_string`.
-
-### `satellites/retired_ukho.parquet`
-
-`rid large_string`, `name large_string`, `ship_type large_string`, `year_sunk int32` [1526, 2026], `loss_date large_string`, `flag large_string`, `status large_string`, `source_url large_string`, `license large_string`, `origin_port large_string`, `destination_port large_string`, `year_built int32` [1727, 2007], `shipyard large_string`, `build_city large_string`, `owner large_string`, `propulsion_type large_string`, `engine_hp int32` [6, 152000], `engine_hp_unit large_string`, `cause_primary large_string`, `cause_secondary large_string`, `attacking_vessel large_string`, `lives_lost int32` [0, 5620], `cargo_category large_string`, `ppw_risk_proxy large_string`.
-
-### `satellites/shom_by_sa.parquet`
-
-`rid large_string`, `source_id large_string`, `source_url large_string`, `license large_string`, `name large_string`, `ship_type large_string`, `attribution large_string`, `terms large_string`, `origin_port large_string` (sin valores), `destination_port large_string` (sin valores), `year_built int32` (sin valores), `shipyard large_string` (sin valores), `build_city large_string` (sin valores), `owner large_string` (sin valores), `propulsion_type large_string`, `engine_hp int32` [155, 900], `engine_hp_unit large_string`, `cause_primary large_string`, `cause_secondary large_string`, `attacking_vessel large_string` (sin valores), `lives_lost int32` (sin valores), `cargo_category large_string`, `ppw_risk_proxy large_string`, `origin_id large_string` (sin valores), `destination_id large_string` (sin valores).
-
-### `satellites/unlocated.parquet`
-
-`rid large_string`, `name large_string`, `ship_type large_string`, `year_sunk int32` [690, 2013], `source large_string`, `source_id large_string`, `source_url large_string`, `license large_string`, `status large_string`, `loss_date large_string`, `origin_port large_string`, `destination_port large_string`, `year_built int32` [1564, 2002], `shipyard large_string`, `build_city large_string`, `owner large_string`, `propulsion_type large_string`, `engine_hp int32` [4, 200], `engine_hp_unit large_string`, `cause_primary large_string`, `cause_secondary large_string`, `attacking_vessel large_string`, `lives_lost int32` [0, 380], `cargo_category large_string`, `ppw_risk_proxy large_string`, `origin_id large_string`, `destination_id large_string`.
-
-### `satellites/wikidata.parquet`
-
-`wreck_id large_string`, `qid large_string`, `wiki_url large_string`, `photo_url large_string`.
+| `unified/clusters.parquet` | 1.598.714 | 38.824 |
+| `unified/coverage.parquet` | 32.058 | 296 |
+| `unified/credits.json` | 53.501 | — |
+| `unified/gallery.json` | 17.182.059 | — |
+| `unified/gallery.parquet` | 2.620.903 | 11.659 |
+| `unified/globalwrecks.duckdb` | 340.799.488 | — |
+| `unified/globalwrecks.geo.parquet` | 28.765.596 | 184.170 |
+| `unified/globalwrecks.parquet` | 29.476.488 | 208.094 |
+| `unified/media.parquet` | 126.116 | 1.993 |
+| `unified/observations.parquet` | 35.774.977 | 243.293 |
+| `unified/ports.json` | 2.561.823 | — |
+| `unified/ports.parquet` | 443.430 | 13.765 |
+| `unified/routes.json` | 4.881.963 | — |
+| `unified/routes.parquet` | 425.736 | 9.886 |
+| `unified/summary.json` | 758 | — |
+| `unified/wrecks.pmtiles` | 37.654.891 | — |
+
+| Serie | Ficheros | Bytes totales | Bytes por objeto |
+|---|---:|---:|---:|
+| .i16 | 11.659 | 625.846.826 | 10.658–665.858 |
+| .json | 11.659 | 56.619.961 | 1.691–15.385 |
+| .png | 11.659 | 357.724.395 | 236–465.225 |
+| .tif | 11.659 | 765.854.840 | 1.063–802.934 |
+| pesos espaciales | 33 | 28.864.235 | 448–2.015.803 |
+
+Cada elemento individual de las series figura en el manifiesto con su ruta, tamaño y suma de comprobación. El propio manifiesto ocupa 6.377.396 bytes.

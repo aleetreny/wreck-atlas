@@ -1,0 +1,48 @@
+{
+  "academic_human_gold_certified": "pending_human_review",
+  "automatic_detection_approved": false,
+  "contract": "5b735f87435c1b3a299d01b1fa10e2b8a6fac0c90b65db3ad42e25ca772c5d2d",
+  "daytona_estimated_usd": "1.050734",
+  "evidence": {
+    "challenge": "610652169c505e867b76c39a5ef7776ff192a8eda3d9748eb2a252a8b31ef06e",
+    "compute": "4c987cb48b64ef81261d0854dd11fe1b7d47413046b34bdd16c3e7e731ed78f5",
+    "corpus": "708ca63d407f0eddc22c7167668edd47215f9aa8cf9cf1dc72c85720981b00e0",
+    "coverage": "10694ccafef1b569d3b115b9053e55e83933a31044f0d49c75c73c0fb2eba9ce",
+    "daytona": "603b4288cbe11bde6eab59646cca8d75ced6eaf0d738bb6aa8b3bfc686a1b74a",
+    "inference": "63d0270d251498091571868171d44c01cb211fc493c8d7166e74ead82d17d413",
+    "language": "b078817214c01ce88e6e2b9f4fa054b397cf527cc9a5724c922412ccec481b88",
+    "linkage": "49688453c13980b44742329c8c97dbc39cacc6189ccdad271a664c1c826c1be5",
+    "privacy": "1e3e4d8613950b71573e58847dae59d55311caaba7132b825dea92bd32bf0b3a",
+    "release": "65a3b8d0e91448e6e3797a79ea9f020f182627e5b3c096cd87af403a68c72dc8",
+    "spatial": "0f30be18e5990d877d95b6d506a2874ef103af6d9b5d68372509f4de83301c37",
+    "surface": "e5c899414dfa5145e8dc67b0bd90153ee6ec62b79b88dbeae83c6f5adea126d5",
+    "vision": "c7c1f454e43eb509c0439ed720c478f1e855ef0d3beda9817a6eac70b8db7e08"
+  },
+  "manifest": "c52db8d08d95a6655a082448e989def2d6fc582a59bd867822709df4cf7c8ecb",
+  "modal_usd": "32.50678777",
+  "product_backend_ready": true,
+  "public_release_approved": false,
+  "tests": 196,
+  "vision": {
+    "lobo_sha256": "1c9dbb18d3558ef8887611ade70f07e2fcdfb9b91517f40c4c61f42ef4eee8eb",
+    "supported": [
+      [
+        "australia",
+        "mbes"
+      ],
+      [
+        "ireland",
+        "mbes"
+      ],
+      [
+        "nz",
+        "lidar"
+      ],
+      [
+        "uk",
+        "mbes"
+      ]
+    ],
+    "surface_sha256": "75d718fa0d88ec318ce4db2e9f732bcf39f9086380ae8ccba5e997c43e7bafb3"
+  }
+}

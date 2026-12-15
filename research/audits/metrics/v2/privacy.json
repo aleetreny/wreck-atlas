@@ -1,0 +1,12 @@
+{
+  "buffer_m": 525,
+  "disclosure": false,
+  "distances": 5128948,
+  "eligible": 22,
+  "files_checked": 47125,
+  "leaks": 0,
+  "observations": "e641b14889db0c067f5a960912679f476ea1dcc8dc4196b5a8b4bcc3a0ab49f6",
+  "permissions": true,
+  "ports": "4bda503b56231fc7510388dd8e034c7311819292d017fca2a4280fe71d0c5d32",
+  "quarantine": 0
+}

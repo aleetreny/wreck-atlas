@@ -1,5 +1,33 @@
 # Oleada 4 · Verificación del paquete estático
 
+## Corte 1B · Verificación de la entrega instalada
+
+| Vista | Observaciones | Entidades | Sitios | Museo | Rutas | Viñetas |
+|---|---:|---:|---:|---:|---:|---:|
+| Unified | 243.293 | 208.094 | 130.463 | 13.512 | 9.886 | 11.659 |
+| Core | 159.839 | 145.464 | 98.801 | 11.140 | 5.830 | 10.765 |
+
+El paquete de `data/processed/` contiene 46.736 archivos y 2.863.635.354 bytes, incluidos los dos índices raíz.
+
+| Índice | SHA-256 |
+|---|---|
+| `manifest.json` | `c52db8d08d95a6655a082448e989def2d6fc582a59bd867822709df4cf7c8ecb` |
+| `SHA256SUMS` | `8d6bf93d3bd0dcc83eaeef3ac677a3bfc8173dfa4e51e59fa6fab37139d917dc` |
+
+El [recibo de la verificación](metrics/v2/release.json) identifica el corte y los recuentos. Se contrastó el directorio preparado y se volvió a ejecutar el [verificador](../../pipeline/phase1b/verify.py) tras el intercambio atómico local. Se conservó la versión predecesora. Los índices y los scripts futuros deben resolver todas las rutas a partir del mismo manifiesto. El [contrato](../../docs/FRONTEND_DATA_CONTRACT.md) se genera con las cifras y huellas de la entrega instalada.
+
+- Se contrastaron las dos vistas con las observaciones de origen, incluidas las fechas en conflicto, las licencias, los campos procedentes de otros miembros y los identificadores de ancla. Core conserva 159.839 observaciones de 35 fuentes. La marca estricta en Unified corresponde a 126.390 grupos íntegramente abiertos. El recálculo de Core recupera también la parte estricta de los grupos mixtos.
+- Los niveles 1, 2 y 3 de Unified reúnen 13.512, 71.907 y 122.505 entidades. Los 170 cascos permanecen en nivel 0. El nivel 1 exige sitio, nombre y posición. Incluye 961 fichas completas. De los 9.886 viajes, 4.290 tienen un sitio exacto, 3.342 un ancla documental y el resto otra precisión. No dibujar un lugar nominal como posición de casco.
+- Se decodificaron 206.751 teselas PMTiles con 2.249.685 elementos entre las dos vistas y sus distintos niveles de zoom. Se verificaron claves, proyección, índices, GeoParquet y consultas reales de [DuckDB-WASM](../../pipeline/phase1b/consumer.cjs). La comparación multiconjunto de tablas con Parquet se complementa con el [control por clave](../../pipeline/phase1b/lineage.py) de JSON, geometrías y centros H3. Las capas de análisis se conservan fuera de la base Core.
+- Los 11.659 conjuntos de galería corresponden a 8.104 entidades y 9.377 COG distintos por contenido. Los 8.434 conjuntos multihaz corresponden a 6.071 entidades. De ellas, 5.537 tienen al menos la mitad de píxeles válidos en algún recorte multihaz y 4.890 cumplen también el criterio de posición exacta en ese registro. Las superficies mixtas y LiDAR conservan su modalidad. Hay 803 recortes parciales en el total. Cada COG coincide con la matriz medida y cada PNG con el relieve recalculado. Se compararon ambos perfiles y las máscaras de las mallas. El error vertical máximo de la cuantización es 0,001182 m.
+- La primera preparación se rechazó al detectar diferencias de CRS entre BAG y COG. El control reveló 41 discrepancias de representación y una transformación explícita que se perdía en otros BAG aun cuando el código EPSG coincidía. En el paquete instalado se conserva la referencia de origen de 2.399 ventanas BAG en el JSON de perfil y se ajustó el origen de 25 COG hasta un máximo de 1,1842 m, sin interpolar elevaciones ni mover puntos del catálogo. La distancia geodésica máxima entre las posiciones de entrada y salida, comprobada en todos sus centros de píxel y esquinas, fue de 0,0892 mm. Esta cota solo mide la conversión.
+- Las 251 asociaciones verificadas a modelos 3D incluyen 17 URL distintas con CC BY 4.0. Las asociaciones sin licencia de activo acreditada son referencias externas. La Columna Abisal cubre los 6.896 niveles de 0 a 6.895 m.
+- La [auditoría privada](metrics/v2/privacy.json) añade el cotejo por distancias geodésicas y la revisión de los archivos de consumo y de Git. El [cierre](metrics/v2/completion.json) exige que pruebas, manifiesto, contrato, modelos, costes y controles de privacidad concuerden.
+
+---
+
+## Archivo de la fase 1A
+
 El directorio `data/processed/` se destina exclusivamente a pruebas locales de consumo. La versión `wreck-atlas/0.3` tiene estado `research_preview`, sin autorización de publicación ni uso para navegación. El [contrato](../../docs/FRONTEND_DATA_CONTRACT.md) contiene los tamaños, esquemas, rangos, claves, unidades, atribuciones, ejemplos de consulta y límites de lectura. El [recibo del corte](metrics/release.json) identifica el manifiesto raíz por SHA-256, registra los artefactos de la reconstrucción y resume las pruebas del paquete. Los ficheros grandes se conservan fuera de Git.
 
 ## Criterios de aceptación técnica

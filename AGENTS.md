@@ -43,6 +43,28 @@ Lee los documentos en este orden antes de proponer arquitectura, descargar datos
 
 ---
 
+## Entrega 1B · 15 de diciembre de 2026
+
+| Vista | Observaciones | Entidades | Sitios | Museo | Rutas | Viñetas |
+|---|---:|---:|---:|---:|---:|---:|
+| Unified | 243.293 | 208.094 | 130.463 | 13.512 | 9.886 | 11.659 |
+| Core | 159.839 | 145.464 | 98.801 | 11.140 | 5.830 | 10.765 |
+
+La galería compartida cubre 8.104 entidades. 8.434 viñetas proceden exclusivamente de multihaz. Core se reconstruye con las observaciones de licencia abierta verificada. Hay grupos con miembros de varias licencias. Las dos vistas se solapan.
+
+El paquete de `data/processed/` contiene 46.736 archivos y 2.863.635.354 bytes, incluidos los dos índices raíz.
+
+| Índice | SHA-256 |
+|---|---|
+| `manifest.json` | `c52db8d08d95a6655a082448e989def2d6fc582a59bd867822709df4cf7c8ecb` |
+| `SHA256SUMS` | `8d6bf93d3bd0dcc83eaeef3ac677a3bfc8173dfa4e51e59fa6fab37139d917dc` |
+
+Consultar [el contrato](docs/FRONTEND_DATA_CONTRACT.md), [la auditoría](research/audits/FINAL_COMPLETENESS_AUDIT.md) y [los comandos de comprobación](pipeline/phase1b/README.md). Git conserva los programas y las evidencias agregadas. Los datos, los pesos y los paquetes de anotación se conservan en la copia local. La preparación del backend no autoriza publicar el catálogo mixto ni realizar prospección automática.
+
+Para una fase web autorizada por Alejandro, empezar por el contrato, validar los archivos locales y leer las vistas de consumo. No ejecutar de nuevo la ingestión, el entrenamiento, el generador de 1A ni la promoción para consultar los datos. Modal tiene 32,50678777 USD conciliados y cero reservas. El cortafuegos impide nuevos trabajos GPU. Los recursos temporales de Modal y Daytona se eliminaron. La interfaz queda fuera de la fase 1B.
+
+---
+
 ## 3. Mandato Operativo Actual (Fase 1 · Backend, Datos y Modelos 100 % Completos)
 
 - **Alcance estricto de esta fase:**
