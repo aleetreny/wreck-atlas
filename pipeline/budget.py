@@ -103,6 +103,9 @@ Gasto conciliado de {used} USD, reservas de {pending} USD y saldo disponible de 
             )
             + " |\n"
         )
+    for j in jobs:
+        if "runtime_s" in j:
+            md += f"\n{j['job']} consumió {j['runtime_s']} segundos de aplicación. {j['result']}\n"
     if not jobs:
         md += "\nSin trabajos de cómputo en Modal.\n"
     md += """

@@ -2,8 +2,67 @@
   "profile": "alejandrotreny100",
   "limit_usd": "35.00",
   "gpu_cutoff_usd": "32.00",
-  "spent_usd": "0.00",
+  "spent_usd": "0.00297023",
   "pending_usd": "0.00",
-  "available_usd": "35.00",
-  "jobs": []
+  "available_usd": "34.99702977",
+  "jobs": [
+    {
+      "job": "wreck-atlas-blue-pilot",
+      "hardware": "CPU",
+      "max_seconds": 150,
+      "estimated_usd": "0.003",
+      "reserved_usd": "0.25",
+      "actual_usd": "0.00",
+      "started": "2026-12-15T01:30:28.177794+00:00",
+      "billing_ref": "ap-bW1LVUryDC89JUdKQDnILM FunctionCreate rejected us-east-1, 0 tasks, stopped at creation",
+      "ended": "2026-12-15T01:30:52.556937+00:00",
+      "remaining_usd": "35.00",
+      "runtime_s": 0,
+      "result": "Rechazado antes de iniciar el contenedor."
+    },
+    {
+      "job": "wreck-atlas-blue-pilot-east",
+      "hardware": "CPU",
+      "max_seconds": 150,
+      "estimated_usd": "0.005",
+      "reserved_usd": "0.25",
+      "actual_usd": "0.00",
+      "started": "2026-12-15T01:30:52.635010+00:00",
+      "billing_ref": "ap-crwZq91DcvgkpHmdzSlqIx FunctionCreate rejected cloud pin, 0 tasks, stopped at creation",
+      "ended": "2026-12-15T01:31:13.790494+00:00",
+      "remaining_usd": "35.00",
+      "runtime_s": 0,
+      "result": "Rechazado antes de iniciar el contenedor."
+    },
+    {
+      "job": "wreck-atlas-blue-pilot-useast",
+      "hardware": "CPU",
+      "max_seconds": 150,
+      "estimated_usd": "0.005",
+      "reserved_usd": "0.25",
+      "actual_usd": "0.00005702",
+      "started": "2026-12-15T01:31:13.863235+00:00",
+      "runtime_s": 5,
+      "app_id": "ap-nrPAxzMCQgcy2dVj6wkwUH",
+      "result": "64 tablas verificadas con SHA-256 en us-east.",
+      "billing_ref": "ap-nrPAxzMCQgcy2dVj6wkwUH modal billing report --resolution h 2026-12-15T01:00:00",
+      "ended": "2026-12-15T01:37:12.267736+00:00",
+      "remaining_usd": "34.99994298"
+    },
+    {
+      "job": "wreck-atlas-blue-inventory-useast",
+      "hardware": "CPU",
+      "max_seconds": 900,
+      "estimated_usd": "0.030",
+      "reserved_usd": "0.50",
+      "actual_usd": "0.00291321",
+      "started": "2026-12-15T01:37:12.426603+00:00",
+      "runtime_s": 86,
+      "app_id": "ap-qHKmSYhkSEP3jyS7P4qihC",
+      "result": "10.803 tablas adicionales verificadas con SHA-256 en us-east.",
+      "billing_ref": "ap-qHKmSYhkSEP3jyS7P4qihC modal billing report --resolution h 2026-12-15T01:00:00",
+      "ended": "2026-12-15T01:39:39.870864+00:00",
+      "remaining_usd": "34.99702977"
+    }
+  ]
 }

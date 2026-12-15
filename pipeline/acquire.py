@@ -178,6 +178,33 @@ def photos(name):
         page += 1
 
 
+def supplemental():
+    # A frozen mirror of the individual federal KMZ areas, used to restore untruncated histories.
+    base = "https://raw.githubusercontent.com/jalbertbowden/AWOIS-data/1cc28dc31907b9bf9b710b850419298ba6f0b8a9/AWOIS/"
+    with ThreadPoolExecutor(3) as pool:
+        list(
+            pool.map(
+                lambda c: fetch(
+                    "aw_kmz/" + c + ".zip", base + "AWOIS_" + c + "-Wrecks.kmz"
+                ),
+                "ABCDEFGHIJKLMNOPQRTVWXYZ",
+            )
+        )
+    for key in [
+        "bf7e1fd46d2e44de9516bab32cf590eb",
+        "876f3b8bcd09402cb04630ddceb9874e",
+        "7e6f3045663a4d4991cf5b6b63e849fa",
+    ]:
+        page = 0
+        url = "https://api.sketchfab.com/v3/collections/" + key + "/models"
+        while url:
+            if not url.startswith("https://api.sketchfab.com/v3/collections/"):
+                raise ValueError("Offsite collection")
+            obj = fetch(f"collections/{key}-{page}.json", url)
+            url = obj["next"]
+            page += 1
+
+
 def collect():
     tasks = {
         "ukho": lambda: fetch("ukho.zip", UK + "60c0908526b844a68494c038a457e1a7/data"),
@@ -199,9 +226,14 @@ def collect():
         "heritage": lambda: wfs("heritageshipwrecks"),
         "ww": lambda: wfs("wwshipwrecks"),
         "wd": wikidata,
+        "extra": supplemental,
         "hes": lambda: fetch("scotland.zip", HES),
         "wales": lambda: arc("wales", NMRW, "site_type LIKE '%WRECK%'"),
         "wiid": lambda: arc("wiid", WIID),
+        "marine": lambda: fetch(
+            "marine.geojson",
+            "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_geography_marine_polys.geojson",
+        ),
         "ports": lambda: arc("ports", WPI),
     }
     for scale in ["approach", "harbour", "coastal", "berthing", "general", "overview"]:

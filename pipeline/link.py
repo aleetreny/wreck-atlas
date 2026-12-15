@@ -1,0 +1,229 @@
+"""Probabilistic linkage followed by conservative, source-constrained clustering."""
+
+import hashlib
+import json
+import re
+import unicodedata
+
+import duckdb
+import numpy as np
+import pandas as pd
+import splink.comparison_library as cl
+from splink import DuckDBAPI, Linker, SettingsCreator, block_on
+
+from pipeline.normalize import WORK
+
+SEED = 260315
+PRIORITY = [
+    "UKHO",
+    "INFOMAR",
+    "AWOIS",
+    "WIID",
+    "HERITAGE",
+    "NRHE",
+    "NMRW",
+    "DARMC",
+    "ENC",
+]
+GENERIC = r"^(?:UNKNOWN|UNIDENTIFIED|UNNAMED|NAME UNKNOWN|WRECK|NOT KNOWN|UNIDENTIFIED WRECK|UNNAMED WRECK|OBSTRUCTION|CRAFT|VESSEL|BARGE|SHIPWRECK|UNIDENTIFIED CRAFT|STEAMSHIP|UNIDENTIFIED VESSEL)(?: \d+)?$"
+
+
+def canonical(value):
+    if pd.isna(value):
+        return None
+    s = unicodedata.normalize("NFKD", value).encode("ascii", "ignore").decode().upper()
+    s = re.sub(r"\([^)]*\)", " ", s)
+    s = re.sub(r"^(?:HMS|HMT|SS|S\.S\.|MV|M/V|USS|RMS|FV|SMS|HMAS|HMS/M)\s+", "", s)
+    s = " ".join(re.sub("[^A-Z0-9]+", " ", s).split())
+    if re.fullmatch(GENERIC, s) or len(s) < 3:
+        return None
+    return re.sub(r"^U (\d+)$", r"U\1", s)
+
+
+def feature_table(d):
+    x = pd.DataFrame(
+        dict(
+            unique_id=d.rid,
+            nm=d.name.map(canonical),
+            yr=d.year_sunk,
+            lat=d.lat,
+            lon=d.lon,
+            dep=d.depth_m.round(0),
+            src=d.source,
+        )
+    )
+    enc = x.src.eq("ENC")
+    x.loc[enc, "src"] = d.loc[enc, "source_id"].str.split("_").str[0]
+    for i, (a, b) in enumerate([(0, 0), (0, 0.5), (0.5, 0), (0.5, 0.5)]):
+        x["area" + str(i)] = np.floor(x.lat * 20 + a).astype(
+            "int64"
+        ) * 20000 + np.floor(x.lon * 10 + b).astype("int64")
+    return x.reset_index(drop=True)
+
+
+def score(x, held):
+    db = duckdb.connect(config={"threads": 4, "memory_limit": "6GB"})
+    api = DuckDBAPI(connection=db)
+    # Calibrate m on geographic and lexical blocks. Initialise rare bins before EM.
+    settings = SettingsCreator(
+        link_type="dedupe_only",
+        probability_two_random_records_match=2e-6,
+        comparisons=[
+            cl.JaroWinklerAtThresholds("nm", [0.95, 0.86]).configure(
+                m_probabilities=[0.75, 0.08, 0.07, 0.1],
+                u_probabilities=[0.0002, 0.0002, 0.002, 0.9976],
+            ),
+            cl.ExactMatch("yr").configure(
+                m_probabilities=[0.92, 0.08], u_probabilities=[0.025, 0.975]
+            ),
+            cl.ExactMatch("dep").configure(
+                m_probabilities=[0.55, 0.45], u_probabilities=[0.025, 0.975]
+            ),
+            cl.DistanceInKMAtThresholds(
+                "lat", "lon", [0.012, 0.05, 0.15, 0.5, 2]
+            ).configure(
+                m_probabilities=[0.35, 0.24, 0.16, 0.12, 0.08, 0.05],
+                u_probabilities=[2e-7, 8e-7, 3e-6, 1e-5, 4e-5, 0.999946],
+            ),
+        ],
+        blocking_rules_to_generate_predictions=[
+            f"l.area{i} = r.area{i} AND l.src <> r.src" for i in range(4)
+        ]
+        + [
+            "l.nm = r.nm AND abs(l.lat-r.lat)<0.12 AND abs(l.lon-r.lon)<0.25 AND l.src <> r.src"
+        ],
+        additional_columns_to_retain=["src"],
+        max_iterations=100,
+        retain_intermediate_calculation_columns=True,
+    )
+    link = Linker(
+        api.register(
+            x[~held & ~x.src.isin(["NRHE", "NMRW", "DARMC"])].copy(),
+            dataset_display_name="fit",
+        ),
+        settings,
+    )
+    link.training.estimate_u_using_random_sampling(
+        max_pairs=30_000_000, seed=SEED, min_count_per_level=50
+    )
+    link.training.estimate_parameters_using_expectation_maximisation(
+        block_on("nm", "yr")
+    )
+    link.training.estimate_parameters_using_expectation_maximisation(
+        block_on("lat", "lon")
+    )
+    link.misc.save_model_to_json(str(WORK / "splink.json"), overwrite=True)
+    fitted = json.loads((WORK / "splink.json").read_text())
+    # Smooth sparse bins and normalise because EM sessions can observe only a subset of levels.
+    for comp in fitted["comparisons"]:
+        levs = [r for r in comp["comparison_levels"] if not r.get("is_null_level")]
+        for k in ["m_probability", "u_probability"]:
+            vals = [max(1e-10, r[k]) for r in levs]
+            for rec, v in zip(levs, vals):
+                rec[k] = v / sum(vals)
+    fitted.pop("linker_uid", None)
+    fitted["linker_uid"] = "atlas_links"
+    (WORK / "splink.json").write_text(json.dumps(fitted, indent=2) + "\n")
+    link = Linker(api.register(x, dataset_display_name="predict"), fitted)
+    pairs = link.inference.predict().as_pandas_dataframe()
+    db.close()
+    return pairs
+
+
+def distance(lat1, lon1, lat2, lon2):
+    a, b, c, d = map(np.radians, (lat1, lon1, lat2, lon2))
+    return 12742008.8 * np.arcsin(
+        np.sqrt(
+            np.minimum(
+                1,
+                np.sin((c - a) / 2) ** 2
+                + np.cos(a) * np.cos(c) * np.sin((d - b) / 2) ** 2,
+            )
+        )
+    )
+
+
+def cluster(x, p):
+    p = p.copy()
+    p["metres"] = distance(p.lat_l, p.lon_l, p.lat_r, p.lon_r)
+    p["named"] = p.nm_l.notna() & p.nm_r.notna()
+    same = p.nm_l.eq(p.nm_r).fillna(False)
+    date_conflict = (p.yr_l - p.yr_r).abs().gt(1).fillna(False)
+    place_only = p.src_l.isin(["NRHE", "NMRW", "DARMC"]) | p.src_r.isin(
+        ["NRHE", "NMRW", "DARMC"]
+    )
+    depth_agree = (p.dep_l - p.dep_r).abs().le(1).fillna(False)
+    # Adjacent scales of the same chart often repeat unnamed features.
+    colocated = (
+        ~place_only & ~p.named & ((p.metres <= 4) | ((p.metres <= 20) & depth_agree))
+    )
+    strong = (
+        (p.match_probability >= 0.95) & p.named & (p.gamma_nm >= 1) & (p.metres <= 2000)
+    )
+    p["rule"] = np.select(
+        [date_conflict, strong, colocated, same & (p.metres < 100)],
+        ["conflict", "splink", "chart", "name"],
+        default="unresolved",
+    )
+    candidates = p[p.rule.isin(["splink", "chart", "name"])].sort_values(
+        ["match_probability", "metres", "unique_id_l", "unique_id_r"],
+        ascending=[False, True, True, True],
+    )
+    groups = {uid: {uid} for uid in x.unique_id}
+    attrs = x.set_index("unique_id").to_dict(orient="index")
+    p["merged"] = False
+    for r in candidates.itertuples():
+        a, b = groups[r.unique_id_l], groups[r.unique_id_r]
+        if a == b:
+            continue
+        merged = a | b
+        if len({attrs[i]["src"] for i in merged}) != len(merged):
+            continue
+        years = [attrs[i]["yr"] for i in merged if pd.notna(attrs[i]["yr"])]
+        if years and max(years) - min(years) > 1:
+            continue
+        names = {attrs[i]["nm"] for i in merged if pd.notna(attrs[i]["nm"])}
+        if len(names) > 1 and r.rule == "chart":
+            continue
+        if any(
+            distance(attrs[i]["lat"], attrs[i]["lon"], attrs[j]["lat"], attrs[j]["lon"])
+            > 2000
+            for i in a
+            for j in b
+        ):
+            continue
+        for uid in merged:
+            groups[uid] = merged
+        p.at[r.Index, "merged"] = True
+
+    def rank(key):
+        src = key.partition(":")[0]
+        return (PRIORITY.index(src) if src in PRIORITY else len(PRIORITY), key)
+
+    roots = {uid: min(ids, key=rank) for uid, ids in groups.items()}
+    p["same_cluster"] = p.unique_id_l.map(roots) == p.unique_id_r.map(roots)
+    return roots, p
+
+
+def run():
+    records = pd.read_parquet(WORK / "observations.parquet")
+    d = records[records.exclusion.isna()].sort_values("rid").reset_index(drop=True)
+    x = feature_table(d)
+    # Reserve both copies of the known Irish crosswalk before estimating parameters.
+    held = d.source.eq("WIID") | (
+        d.source.eq("HERITAGE") & d.original_id.str.fullmatch("W[0-9]+", na=False)
+    )
+    p = score(x, held)
+    roots, p = cluster(x, p)
+    d["anchor"] = d.rid.map(roots)
+    d["wreck_id"] = d.anchor.map(
+        lambda s: "gw_" + hashlib.sha256(s.encode()).hexdigest()[:20]
+    )
+    d["is_anchor"] = d.rid == d.anchor
+    p.to_parquet(WORK / "pairs.parquet", index=False, compression="zstd")
+    d.to_parquet(WORK / "linked.parquet", index=False, compression="zstd")
+    print(p.groupby(["rule", "merged"]).size(), len(d), d.wreck_id.nunique())
+
+
+if __name__ == "__main__":
+    run()
