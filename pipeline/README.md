@@ -100,7 +100,11 @@ done
 "$p" -m pipeline.reference
 "$p" -m pipeline.redteam_spatial.distance
 "$p" -m pipeline.redteam_spatial.campaigns
+"$p" -m pipeline.redteam_spatial.dating
+"$p" -m pipeline.redteam_spatial.dating --verify
 ```
+
+El [análisis de fechas ausentes](redteam_spatial/DATING.md) usa las predicciones guardadas y las trazas fechadas de DCDB. Genera `data/interim/redteam_spatial/dating.json` con límites agregados y contrasta cada extremo por enumeración directa. La opción `--verify` reproduce el cálculo y exige coincidencia byte a byte. La auditoría de entrega repite ese control y conserva la huella en `metrics/gates.json`. Si aparecen pérdidas anteriores documentadas en el soporte estricto, el análisis se detiene para que se revise su definición.
 
 La orden `run_all` verifica las huellas antes de reutilizar la rejilla. Repetir el cruce de [arrecifes](reefs/README.md) si cambia la base de celdas. La validación ejecuta internamente `relief` y las dos configuraciones de `temporal`. La agregación nativa requiere compilador C++17 con la API H3 de la versión fijada. El control temporal con relieve usa la edición antigua ETOPO1 a propósito. En el ajuste espacial, una parte de PyTorch puede ejecutarse sobre Metal. Conviene comparar resultados y tolerancias en otra plataforma antes de asumir identidad numérica. Los parámetros se guardan en `data/interim/spatial/weights/` y `data/interim/temporal/weights/`, se recargan sin pickle y se repiten predicciones en una muestra antes de exportar.
 

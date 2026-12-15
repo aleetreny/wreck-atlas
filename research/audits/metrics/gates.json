@@ -284,6 +284,27 @@
         }
       }
     ],
+    "missing_dates_sensitivity": {
+      "checks": [
+        {
+          "blocks": 3,
+          "cut": 2015,
+          "dates_unknown": 58,
+          "max_effective_blocks": 3.0,
+          "occupied_cells": 9,
+          "support_cells": 11915
+        },
+        {
+          "blocks": 1,
+          "cut": 2020,
+          "dates_unknown": 36,
+          "max_effective_blocks": 1.0,
+          "occupied_cells": 3,
+          "support_cells": 3236
+        }
+      ],
+      "sha256": "baf9b3f42ba8c4780e41d21b40872382e1ac953a0a3d26e0738689d0bc7d6c3c"
+    },
     "out_of_fold_observed": {
       "thinned_lgcp_full": {
         "nb2_ll": -0.21331,

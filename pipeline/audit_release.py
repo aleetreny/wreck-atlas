@@ -11,7 +11,7 @@ import pandas as pd
 from pipeline import budget, contract, gates, link_transfer, reader_audit, source_audit
 from pipeline.acquire import atomic, sha
 from pipeline.product import CORE, OUT, WORK
-from pipeline.redteam_spatial import campaigns, distance
+from pipeline.redteam_spatial import campaigns, dating, distance
 from pipeline.spatial.integrity import grid_receipts
 from pipeline.verify import check, verify
 
@@ -56,6 +56,7 @@ def run():
     grid_receipts()
     geo = json.loads(campaigns.PATH.read_bytes())
     check(geo["inputs_sha256"] == campaigns.signature(), "Outdated campaign holdouts")
+    sensitivity = dating.run(verify=True)
     buffer = json.loads(distance.PATH.read_bytes())
     check(buffer["grid_sha256"] == sha(distance.INPUT), "Outdated split audit")
     check(
@@ -164,40 +165,41 @@ def run():
     )
     archive(WORK / "hydro_summary.json")
     archive(WORK / "redteam_spatial/native.json", "native_grid_check.json")
+    archive(dating.PATH)
     archive(OUT / "ocean/validation_summary.json")
     archive(WORK / "spatial/weights/observed/receipt.json", "observed_reference.json")
     archive(WORK / "spatial/prepared_points_summary.json")
     data = pd.read_parquet(CORE / "globalwrecks.parquet")
     chart = pd.read_parquet(CORE / "gallery.parquet")
-    report = dict(
-        schema=manifest["schema"],
-        release=manifest["release"],
-        navigation=manifest["navigation"],
-        public_release_approved=manifest["public_release_approved"],
-        content_bytes=sum(i["bytes"] for i in manifest["files"].values()),
-        files=len(manifest["files"]),
-        manifest_sha256=sha(contract.MANIFEST),
-        modal_spend_usd=str(used),
-        details=sizes,
-        survey_products=chart["product"].value_counts().to_dict(),
-        gallery_rows=len(chart),
-        gallery_entities=chart.wreck_id.nunique(),
-        partial=int(chart.partial_coverage.sum()),
-        tier=data.tier.value_counts().to_dict(),
-        kind=data.kind.value_counts().to_dict(),
-        verified_sources_in_catalogue=totals["sources"],
-        human_review={
+    report = {
+        "schema": manifest["schema"],
+        "release": manifest["release"],
+        "navigation": manifest["navigation"],
+        "public_release_approved": manifest["public_release_approved"],
+        "content_bytes": sum(i["bytes"] for i in manifest["files"].values()),
+        "files": len(manifest["files"]),
+        "manifest_sha256": sha(contract.MANIFEST),
+        "modal_spend_usd": str(used),
+        "details": sizes,
+        "survey_products": chart["product"].value_counts().to_dict(),
+        "gallery_rows": len(chart),
+        "gallery_entities": chart.wreck_id.nunique(),
+        "partial": int(chart.partial_coverage.sum()),
+        "tier": data.tier.value_counts().to_dict(),
+        "kind": data.kind.value_counts().to_dict(),
+        "verified_sources_in_catalogue": totals["sources"],
+        "human_review": {
             k: v["reviewed"] if v.get("read_twice") else 0
             for k, v in totals["review"].items()
         },
-        named=int(data.name.notna().sum()),
-        with_loss_year=int(data.year_sunk.notna().sum()),
-        weights_sha256={
+        "named": int(data.name.notna().sum()),
+        "with_loss_year": int(data.year_sunk.notna().sum()),
+        "weights_sha256": {
             str(p.relative_to(WORK)): sha(p)
             for group in ("spatial", "temporal")
             for p in sorted((WORK / group / "weights").glob("*.npz"))
         },
-    )
+    }
     atomic(
         METRICS / "release.json",
         json.dumps(report, sort_keys=True, indent=2, allow_nan=False).encode(),
@@ -209,6 +211,24 @@ def run():
         json.loads((OUT / "ocean/validation_summary.json").read_bytes()),
         geo,
     )
+    # Hypothetical allocations never count as observed historical losses.
+    evidence["spatial"]["missing_dates_sensitivity"] = {
+        "sha256": sha(METRICS / dating.PATH.name),
+        "checks": [
+            {
+                "cut": item["cut"],
+                "dates_unknown": item["dates_unknown"],
+                "support_cells": item["support"],
+                "occupied_cells": item["positive_cells"],
+                "blocks": item["holdout_relief"]["blocks"],
+                "max_effective_blocks": max(
+                    r["max_effective_blocks"]
+                    for r in item["holdout_relief"]["by_number_of_prior_losses"]
+                ),
+            }
+            for item in sensitivity["checks"]
+        ],
+    }
     atomic(
         METRICS / "gates.json",
         (
