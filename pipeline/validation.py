@@ -213,6 +213,10 @@ def reviewed(label, packet, p):
         return {"status": "missing", "reviewed": 0}
     with path.open() as f:
         rows = [json.loads(row) for row in f]
+    if not rows:
+        return {"status": "missing", "reviewed": 0}
+    if any(not isinstance(r.get("reviewer"), str) for r in rows):
+        raise ValueError("Expected an attributed review")
     if len({r["sample_id"] for r in rows}) != len(rows):
         raise ValueError("Duplicate review")
     if any(
@@ -225,11 +229,19 @@ def reviewed(label, packet, p):
     if len(ref) != len(rows):
         raise ValueError("Review does not match packet")
     if label == "pairs":
+        if any(
+            "match" not in r or (r["match"] is not None and type(r["match"]) != bool)
+            for r in rows
+        ):
+            raise ValueError("Every match must be a boolean or null")
         ref = ref[ref.match.notna()].merge(
             p, on=["unique_id_l", "unique_id_r"], validate="1:1"
         )
         if not all(type(r) == bool for r in ref.match):
             raise ValueError("Expected boolean gold")
+
+        ref["match"] = ref.match.astype(bool)
+        strata = ref.groupby("family").size().to_dict()
 
         def binary(hit):
             return metrics(
@@ -252,9 +264,13 @@ def reviewed(label, packet, p):
         if not all(set(FIELDS) <= set(r) for r in rows):
             raise ValueError("Use an explicit null for missing fields")
         scores = compare(ref, estimates, FIELDS)
+        strata = ref.rid.str.split(":").str[0].value_counts().to_dict()
     return dict(
         status="sufficient_n" if len(ref) >= 300 else "insufficient_n",
         reviewed=len(ref),
+        unevaluable=len(rows) - len(ref),
+        reviewed_by_source=strata,
+        review_sha256=sha(path),
         metrics=scores,
     )
 
