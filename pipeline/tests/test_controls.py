@@ -155,7 +155,7 @@ class ReleaseChecks(TestCase):
         from pipeline.normalize import row
         from pipeline.product import approved
 
-        base = row("NMRW", "a", 40, -2, status="Wreck")
+        base = row("NMRW", "a", 40, -2, status="Wreck", provider=None)
         self.assertEqual(base["status"], "Wreck")
         obs = pd.DataFrame(
             [dict(base, rid="NMRW:a", anchor="NMRW:a", wreck_id="one", is_anchor=True)]
@@ -167,6 +167,8 @@ class ReleaseChecks(TestCase):
             ("source", "MASS"),
             ("source", "candidate"),
             ("exclusion", "third_party"),
+            ("provider", "www.uboat.net"),
+            ("narrative", "Cited Wikipedia.org"),
             ("lat", 91),
             ("is_anchor", False),
         ]:

@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from pipeline import budget, contract, link_transfer, reader_audit, source_audit
+from pipeline import budget, contract, gates, link_transfer, reader_audit, source_audit
 from pipeline.acquire import atomic, sha
 from pipeline.product import CORE, OUT, WORK
 from pipeline.redteam_spatial import campaigns, distance
@@ -201,6 +201,19 @@ def run():
     atomic(
         METRICS / "release.json",
         json.dumps(report, sort_keys=True, indent=2, allow_nan=False).encode(),
+    )
+    evidence = gates.summarize(
+        report["manifest_sha256"],
+        totals,
+        transfer,
+        json.loads((OUT / "ocean/validation_summary.json").read_bytes()),
+        geo,
+    )
+    atomic(
+        METRICS / "gates.json",
+        (
+            json.dumps(evidence, sort_keys=True, indent=2, allow_nan=False) + "\n"
+        ).encode(),
     )
     print(sizes)
 

@@ -62,6 +62,8 @@ Los recursos de `satellites/` no se incorporan al archivo DuckDB principal ni se
 - `wikidata.parquet` relaciona enlaces de Wikidata con `wreck_id` por coincidencia no ambigua de nombre y proximidad. La licencia del enlace no cubre el texto de Wikipedia ni las imágenes de Commons. Consultar sus condiciones antes de reproducirlos.
 - `retired_ukho.parquet` conserva antecedentes documentales retirados con nombre y fecha. `unlocated.parquet` reúne fichas admitidas por derechos que carecen de coordenadas válidas. Ambas omiten posiciones. No sumar estas filas al total de entidades. El archivo sin posición añade `loss_date`, las 15 variables históricas y los identificadores opcionales de puerto `origin_id` y `destination_id`. Estos se consultan por `port_id` en `core/ports.parquet`. Pueden existir puertos documentados sin lugar de hundimiento. Nunca dibujar el viaje como si hubiera un tercer punto. Las filas de Irlanda con `source = 'WIID'` en este archivo proceden del [CSV del inventario nacional](https://data.gov.ie/dataset/national-monuments-service-wreck-inventory-of-ireland) y se identifican mediante `source_id`. La normalización elimina la posición centinela y las descripciones sin publicar. Crédito a National Monuments Service, Government of Ireland, CC BY 4.0. Las referencias con geometría se consultan por separado en el núcleo.
 
+- `alaska_events.parquet` reúne **sucesos**, incluso accidentes de buques que se recuperaron. La unidad es una fila lógica de [BOEM, Alaska Shipwreck Table](https://www.boem.gov/regions/alaska-ocs-region/alaska-shipwrecks-1729-2000), edición de abril de 2011, dominio público de EE. UU. `source_url` abre el PDF en la primera página. `page`, `row_on_page` (desde 1, sin cabecera, contando continuaciones) y `end_page` conservan el tramo físico. `date_as_reported` es texto original, que puede incluir fechas convencionales. Para agrupar usar `event_year`. `recovery_mentioned` registra una mención léxica de recuperación o reparación, sin confirmar el desenlace. Los años de construcción contradictorios se devuelven nulos. Los demás campos extraídos requieren contraste con la ficha. Se omiten posición, lugar del incidente, texto íntegro, indicador PPW e identificador de pecio. Los puertos opcionales usan las mismas claves de `core/ports.parquet`. No agregar a pérdidas, rutas cartografiadas ni recuentos de restos.
+
 Los GeoParquet de `context_by_sa/` pertenecen a la [colección histórica del UK Data Service](https://reshare.ukdataservice.ac.uk/853711/) de Alvarez-Palau y colaboradores, 2019. La adaptación conserva [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) y queda fuera de la base principal y de los modelos. Mostrar el crédito de `credit`, el DOI de `source` y la licencia de `license_url`. La geometría usa EPSG:4326, WKB y orden longitud, latitud.
 
 - `ports.geo.parquet` reúne puntos históricos de Inglaterra y Gales. `Name` es el nombre del archivo original. Los campos fechados indican presencia en una fuente concreta, sin suponer funcionamiento continuo entre cortes.
@@ -143,7 +145,7 @@ Servir los objetos pesados por separado de la futura aplicación, respetando los
 
 ## Medidas de la entrega local
 
-El manifiesto contiene 8.962 archivos y 432.651.606 bytes de contenido. El índice raíz ocupa 1.502.046 bytes adicionales. Su SHA-256 es `42f8ae3d00416f611744193026ffde77643c2ad54dca6a94691d71bd95296c19`.
+El manifiesto contiene 8.963 archivos y 433.309.797 bytes de contenido. El índice raíz ocupa 1.505.290 bytes adicionales. Su SHA-256 es `31ffe8a323da3db8a1f4b1ec7dc9e18cac2adea8fc3cc906ffe015d3ab8982d9`.
 
 Los activos de galería se agrupan por formato. El manifiesto especifica cada ruta y huella individual.
 
@@ -156,42 +158,43 @@ Los activos de galería se agrupan por formato. El manifiesto especifica cada ru
 | `abyss/ships.json` | 8.652 | — |
 | `context_by_sa/ports.geo.parquet` | 32.617 | 479 |
 | `context_by_sa/routes.geo.parquet` | 1.478.348 | 2.652 |
-| `core/clusters.parquet` | 1.553.215 | 38.283 |
-| `core/credits.json` | 10.739 | — |
+| `core/clusters.parquet` | 1.553.800 | 38.274 |
+| `core/credits.json` | 11.173 | — |
 | `core/gallery.json` | 2.990.912 | 2.972 |
 | `core/gallery.parquet` | 189.488 | 2.972 |
-| `core/globalwrecks.duckdb` | 131.346.432 | — |
-| `core/globalwrecks.geo.parquet` | 9.367.218 | 123.168 |
-| `core/globalwrecks.parquet` | 7.730.519 | 123.168 |
-| `core/observations.parquet` | 3.675.763 | 135.427 |
+| `core/globalwrecks.duckdb` | 131.870.720 | — |
+| `core/globalwrecks.geo.parquet` | 9.362.061 | 123.131 |
+| `core/globalwrecks.parquet` | 7.725.465 | 123.131 |
+| `core/observations.parquet` | 3.673.914 | 135.388 |
 | `core/observed_reference_r4.parquet` | 8.708.871 | 211.667 |
-| `core/ocean_r2.parquet` | 189.912 | 4.684 |
-| `core/ocean_r3.parquet` | 1.176.716 | 31.123 |
-| `core/ocean_r4.parquet` | 7.776.839 | 211.667 |
-| `core/ocean_r5.parquet` | 13.637.946 | 352.222 |
+| `core/ocean_r2.parquet` | 189.861 | 4.684 |
+| `core/ocean_r3.parquet` | 1.176.687 | 31.123 |
+| `core/ocean_r4.parquet` | 7.776.977 | 211.667 |
+| `core/ocean_r5.parquet` | 13.637.394 | 352.222 |
 | `core/ports.json` | 2.547.718 | — |
 | `core/ports.parquet` | 440.847 | 13.689 |
-| `core/routes.json` | 318.794 | — |
-| `core/routes.parquet` | 72.616 | 2.139 |
-| `core/surveys.parquet` | 2.606.960 | 46.793 |
-| `core/wrecks.pmtiles` | 29.059.670 | — |
+| `core/routes.json` | 318.340 | — |
+| `core/routes.parquet` | 72.540 | 2.136 |
+| `core/surveys.parquet` | 2.603.445 | 46.793 |
+| `core/wrecks.pmtiles` | 29.050.803 | — |
 | `gallery/index.json` | 2.040.239 | 2.052 |
 | `gallery_extra/index.json` | 779.583 | 771 |
 | `gallery_fl/index.json` | 147.064 | 149 |
 | `ocean/MANIFEST.json` | 22.779 | — |
-| `ocean/lgcp_coefficients.json` | 21.396 | — |
+| `ocean/lgcp_coefficients.json` | 21.382 | — |
 | `ocean/lgcp_coefficients.parquet` | 8.642 | 83 |
-| `ocean/ocean_basin_summary.json` | 8.683 | — |
-| `ocean/ocean_era_models_h3_r4.parquet` | 11.013.734 | 211.667 |
-| `ocean/ocean_h3_r2_lgcp.parquet` | 705.537 | 4.684 |
-| `ocean/ocean_h3_r3_lgcp.parquet` | 4.623.312 | 31.123 |
-| `ocean/ocean_h3_r4_lgcp.parquet` | 43.757.853 | 211.667 |
-| `ocean/ocean_h3_r5_coastal_lgcp.parquet` | 42.826.429 | 352.222 |
-| `ocean/ocean_top_blind_spots.json` | 317.416 | — |
+| `ocean/ocean_basin_summary.json` | 8.685 | — |
+| `ocean/ocean_era_models_h3_r4.parquet` | 11.014.110 | 211.667 |
+| `ocean/ocean_h3_r2_lgcp.parquet` | 705.460 | 4.684 |
+| `ocean/ocean_h3_r3_lgcp.parquet` | 4.624.438 | 31.123 |
+| `ocean/ocean_h3_r4_lgcp.parquet` | 43.756.211 | 211.667 |
+| `ocean/ocean_h3_r5_coastal_lgcp.parquet` | 42.827.438 | 352.222 |
+| `ocean/ocean_top_blind_spots.json` | 317.486 | — |
 | `ocean/validation_summary.json` | 162.833 | — |
+| `satellites/alaska_events.parquet` | 157.550 | 6.368 |
 | `satellites/mass_by_sa.parquet` | 79.041 | 2.586 |
 | `satellites/norway_nlod.parquet` | 51.496 | 3.526 |
-| `satellites/retired_ukho.parquet` | 203.201 | 6.131 |
+| `satellites/retired_ukho.parquet` | 203.151 | 6.131 |
 | `satellites/shom_by_sa.parquet` | 89.077 | 4.787 |
 | `satellites/unlocated.parquet` | 296.627 | 15.900 |
 | `satellites/wikidata.parquet` | 219.375 | 11.848 |
@@ -251,19 +254,19 @@ Mismos campos que `core/globalwrecks.parquet`, con `geometry binary` adicional.
 
 ### `core/ocean_r2.parquet`
 
-`h3 large_string`, `observed_count int32` [0, 2879], `observed_density double` [-0, 775.348], `true_risk_lambda float` [0.0274611, 252.777], `detect_prob float` [0.00491857, 0.844703], `blindspot_score float` [0.0213493, 100], `uncertainty float` [0.0287778, 368.522], `ocean_area_km2 float` [0.79033, 104598], `hazard_feature large_string`, `hazard_contribution float` [-0.92602, 2.56391], `effort_feature large_string`, `effort_contribution float` [-1.86367, 2.713].
+`h3 large_string`, `observed_count int32` [0, 2879], `observed_density double` [-0, 775.348], `true_risk_lambda float` [0.0274309, 253.98], `detect_prob float` [0.00492118, 0.844229], `blindspot_score float` [0.0213493, 100], `uncertainty float` [0.029211, 364.915], `ocean_area_km2 float` [0.79033, 104598], `hazard_feature large_string`, `hazard_contribution float` [-0.926631, 2.56508], `effort_feature large_string`, `effort_contribution float` [-1.86393, 2.71392].
 
 ### `core/ocean_r3.parquet`
 
-`h3 large_string`, `observed_count int32` [0, 1994], `observed_density double` [-0, 1711.29], `true_risk_lambda float` [0.0237996, 2195.38], `detect_prob float` [0.00298221, 0.879123], `blindspot_score float` [0.00321306, 100], `uncertainty float` [0.0293337, 3215.79], `ocean_area_km2 float` [0.589186, 14950.7], `hazard_feature large_string`, `hazard_contribution float` [-0.940598, 2.56391], `effort_feature large_string`, `effort_contribution float` [-1.88854, 3.24167].
+`h3 large_string`, `observed_count int32` [0, 1994], `observed_density double` [-0, 1711.29], `true_risk_lambda float` [0.0237779, 2202.14], `detect_prob float` [0.00298846, 0.878702], `blindspot_score float` [0.00321306, 100], `uncertainty float` [0.0297226, 3122.29], `ocean_area_km2 float` [0.589186, 14950.7], `hazard_feature large_string`, `hazard_contribution float` [-0.940873, 2.56508], `effort_feature large_string`, `effort_contribution float` [-1.88879, 3.24278].
 
 ### `core/ocean_r4.parquet`
 
-`h3 large_string`, `observed_count int32` [0, 624], `observed_density double` [-0, 90651.4], `true_risk_lambda float` [0.0169673, 11947.7], `detect_prob float` [0.00251526, 0.912677], `blindspot_score float` [0.00047244, 100], `uncertainty float` [0.0316664, 8815.49], `ocean_area_km2 float` [0.560698, 2135.99], `hazard_feature large_string`, `hazard_contribution float` [-1.02233, 2.56391], `effort_feature large_string`, `effort_contribution float` [-1.88854, 3.92875].
+`h3 large_string`, `observed_count int32` [0, 624], `observed_density double` [-0, 90651.4], `true_risk_lambda float` [0.0169692, 11975.2], `detect_prob float` [0.00252172, 0.912254], `blindspot_score float` [0.00047244, 100], `uncertainty float` [0.0320943, 8909.23], `ocean_area_km2 float` [0.560698, 2135.99], `hazard_feature large_string`, `hazard_contribution float` [-1.02263, 2.56508], `effort_feature large_string`, `effort_contribution float` [-1.88879, 3.93009].
 
 ### `core/ocean_r5.parquet`
 
-`h3 large_string`, `observed_count int32` [0, 287], `observed_density double` [-0, 18005.8], `true_risk_lambda float` [0.0187007, 6245.42], `detect_prob float` [0.00313181, 0.941959], `blindspot_score float` [0.000283912, 100], `uncertainty float` [0.0411824, 11321.5], `ocean_area_km2 float` [0.500661, 305.144], `hazard_feature large_string`, `hazard_contribution float` [-1.04788, 2.56391], `effort_feature large_string`, `effort_contribution float` [-1.88854, 3.9331].
+`h3 large_string`, `observed_count int32` [0, 287], `observed_density double` [-0, 18005.8], `true_risk_lambda float` [0.018708, 6295.84], `detect_prob float` [0.00314515, 0.941556], `blindspot_score float` [0.000283912, 100], `uncertainty float` [0.0414004, 11313.2], `ocean_area_km2 float` [0.500661, 305.144], `hazard_feature large_string`, `hazard_contribution float` [-1.04819, 2.56508], `effort_feature large_string`, `effort_contribution float` [-1.88879, 3.93443].
 
 ### `core/ports.parquet`
 
@@ -279,27 +282,31 @@ Mismos campos que `core/globalwrecks.parquet`, con `geometry binary` adicional.
 
 ### `ocean/lgcp_coefficients.parquet`
 
-`component large_string`, `feature large_string`, `sign_constraint int64` [-1, 1], `mean double` [-3.2708, 1.20324], `sd double` [0.0150131, 0.68783], `q05 double` [-3.9742, 0.694842], `q95 double` [-2.63914, 2.53145], `model large_string`.
+`component large_string`, `feature large_string`, `sign_constraint int64` [-1, 1], `mean double` [-3.27086, 1.20339], `sd double` [0.0149972, 0.687829], `q05 double` [-3.97399, 0.695345], `q95 double` [-2.63614, 2.53139], `model large_string`.
 
 ### `ocean/ocean_era_models_h3_r4.parquet`
 
-`h3_index large_string`, `pre1914_sail_steam_obs int32` [0, 67], `pre1914_sail_steam_expected_true_mean float` [8.33658e-07, 66.0873], `pre1914_sail_steam_expected_unfound_mean float` [5.95366e-07, 50.695], `pre1914_sail_steam_p_detect_mean float` [0.0107756, 0.440838], `world_wars_1914_1945_obs int32` [0, 107], `world_wars_1914_1945_expected_true_mean float` [2.00809e-06, 21.747], `world_wars_1914_1945_expected_unfound_mean float` [1.14428e-06, 15.0045], `world_wars_1914_1945_p_detect_mean float` [0.0141967, 0.690452], `modern_1946_plus_obs int32` [0, 36], `modern_1946_plus_expected_true_mean float` [1.57601e-05, 3.13992], `modern_1946_plus_expected_unfound_mean float` [2.76463e-06, 1.33289], `modern_1946_plus_p_detect_mean float` [0.0107788, 0.924969].
+`h3_index large_string`, `pre1914_sail_steam_obs int32` [0, 67], `pre1914_sail_steam_expected_true_mean float` [8.33658e-07, 66.0873], `pre1914_sail_steam_expected_unfound_mean float` [5.95367e-07, 50.695], `pre1914_sail_steam_p_detect_mean float` [0.0107756, 0.440838], `world_wars_1914_1945_obs int32` [0, 107], `world_wars_1914_1945_expected_true_mean float` [2.00808e-06, 21.7469], `world_wars_1914_1945_expected_unfound_mean float` [1.14428e-06, 15.0044], `world_wars_1914_1945_p_detect_mean float` [0.0141967, 0.690452], `modern_1946_plus_obs int32` [0, 36], `modern_1946_plus_expected_true_mean float` [1.57601e-05, 3.1399], `modern_1946_plus_expected_unfound_mean float` [2.76462e-06, 1.33289], `modern_1946_plus_p_detect_mean float` [0.0107788, 0.924969].
 
 ### `ocean/ocean_h3_r2_lgcp.parquet`
 
-`h3_index large_string`, `h3_res int8` [2, 2], `lat float` [-79.6497, 89.2415], `lon float` [-179.975, 179.939], `ocean_area_km2 float` [0.79033, 104598], `n_r4_children int16` [1, 49], `basin_id large_string`, `nearest_iso3 large_string`, `n_obs_dedup int32` [0, 2879], `n_obs_raw int32` [0, 3204], `n_obs_ukho int32` [0, 2879], `depth_mean_m float` [1, 6301.26], `dist_coast_km float` [-0, 2455.27], `ww3_swh_p99 float` [0.12, 10.7128], `tid26_direct_frac float` [-0, 1], `tid26_mbes_frac float` [-0, 1], `tid19_direct_frac float` [-0, 0.999992], `tid_new_direct_19_26_frac float` [-0, 1], `dcdb_mbes_km_all float` [-0, 206289], `expected_true_mean float` [0.00122989, 3658.43], `expected_true_sd float` [0.000707685, 2800.11], `expected_true_q05 float` [0.000221241, 1263.34], `expected_true_q50 float` [0.00102267, 3236.11], `expected_true_q95 float` [0.00254297, 7491.16], `lambda_true_per_1000km2_mean float` [0.0274611, 252.777], `p_detect_mean float` [0.00491857, 0.844703], `p_detect_sd float` [0.00345577, 0.317657], `p_detect_q05 float` [0.00154754, 0.4692], `p_detect_q95 float` [0.012532, 0.999294], `expected_obs_mean float` [0.00010583, 2824.47], `expected_unfound_mean float` [0.000699425, 966.091], `expected_unfound_sd float` [0.000561321, 2130.61], `expected_unfound_q05 float` [2.43565e-05, 163.549], `expected_unfound_q50 float` [0.000560731, 502.227], `expected_unfound_q95 float` [0.00177534, 4056.92], `blind_spot_score float` [0.0213493, 100], `blind_spot_tier large_string`.
+`h3_index large_string`, `h3_res int8` [2, 2], `lat float` [-79.6497, 89.2415], `lon float` [-179.975, 179.939], `ocean_area_km2 float` [0.79033, 104598], `n_r4_children int16` [1, 49], `basin_id large_string`, `nearest_iso3 large_string`, `n_obs_dedup int32` [0, 2879], `n_obs_raw int32` [0, 3204], `n_obs_ukho int32` [0, 2879], `depth_mean_m float` [1, 6301.26], `dist_coast_km float` [-0, 2455.27], `ww3_swh_p99 float` [0.12, 10.7128], `tid26_direct_frac float` [-0, 1], `tid26_mbes_frac float` [-0, 1], `tid19_direct_frac float` [-0, 0.999992], `tid_new_direct_19_26_frac float` [-0, 1], `dcdb_mbes_km_all float` [-0, 206289], `expected_true_mean float` [0.00123547, 3687.16], `expected_true_sd float` [0.000712548, 2857.27], `expected_true_q05 float` [0.000220308, 1225.18], `expected_true_q50 float` [0.0010203, 3252.27], `expected_true_q95 float` [0.00252249, 7603.13], `lambda_true_per_1000km2_mean float` [0.0274309, 253.98], `p_detect_mean float` [0.00492118, 0.844229], `p_detect_sd float` [0.00346284, 0.317422], `p_detect_q05 float` [0.00155371, 0.467825], `p_detect_q95 float` [0.0127232, 0.999315], `expected_obs_mean float` [0.000105116, 2848.22], `expected_unfound_mean float` [0.000704325, 974.999], `expected_unfound_sd float` [0.000565619, 2180.83], `expected_unfound_q05 float` [2.46481e-05, 162.816], `expected_unfound_q50 float` [0.000570171, 505.532], `expected_unfound_q95 float` [0.00178788, 4102.36], `blind_spot_score float` [0.0213493, 100], `blind_spot_tier large_string`.
 
 ### `ocean/ocean_h3_r3_lgcp.parquet`
 
-`h3_index large_string`, `h3_res int8` [3, 3], `lat float` [-79.1867, 89.619], `lon float` [-179.996, 179.998], `ocean_area_km2 float` [0.589186, 14950.7], `n_r4_children int16` [1, 7], `basin_id large_string`, `nearest_iso3 large_string`, `n_obs_dedup int32` [0, 1994], `n_obs_raw int32` [0, 2262], `n_obs_ukho int32` [0, 805], `depth_mean_m float` [1, 7505.87], `dist_coast_km float` [-0, 2505.7], `ww3_swh_p99 float` [0.12, 11.0152], `tid26_direct_frac float` [-0, 1], `tid26_mbes_frac float` [-0, 1], `tid19_direct_frac float` [-0, 1], `tid_new_direct_19_26_frac float` [-0, 1], `dcdb_mbes_km_all float` [-0, 56765.5], `expected_true_mean float` [0.00101432, 2535.09], `expected_true_sd float` [0.000707685, 1727.99], `expected_true_q05 float` [0.000221241, 867.779], `expected_true_q50 float` [0.000772264, 2245.45], `expected_true_q95 float` [0.00254297, 5227.08], `lambda_true_per_1000km2_mean float` [0.0237996, 2195.38], `p_detect_mean float` [0.00298221, 0.879123], `p_detect_sd float` [0.00256154, 0.324459], `p_detect_q05 float` [0.000740377, 0.524218], `p_detect_q95 float` [0.00870294, 0.999821], `expected_obs_mean float` [4.30298e-05, 2012.11], `expected_unfound_mean float` [0.000559166, 522.978], `expected_unfound_sd float` [0.000561321, 1132.38], `expected_unfound_q05 float` [4.21651e-06, 41.6803], `expected_unfound_q50 float` [0.000372474, 333.48], `expected_unfound_q95 float` [0.00171334, 1986.7], `blind_spot_score float` [0.00321306, 100], `blind_spot_tier large_string`.
+`h3_index large_string`, `h3_res int8` [3, 3], `lat float` [-79.1867, 89.619], `lon float` [-179.996, 179.998], `ocean_area_km2 float` [0.589186, 14950.7], `n_r4_children int16` [1, 7], `basin_id large_string`, `nearest_iso3 large_string`, `n_obs_dedup int32` [0, 1994], `n_obs_raw int32` [0, 2262], `n_obs_ukho int32` [0, 805], `depth_mean_m float` [1, 7505.87], `dist_coast_km float` [-0, 2505.7], `ww3_swh_p99 float` [0.12, 11.0152], `tid26_direct_frac float` [-0, 1], `tid26_mbes_frac float` [-0, 1], `tid19_direct_frac float` [-0, 1], `tid_new_direct_19_26_frac float` [-0, 1], `dcdb_mbes_km_all float` [-0, 56765.5], `expected_true_mean float` [0.00100964, 2556.08], `expected_true_sd float` [0.000712548, 1729.65], `expected_true_q05 float` [0.000220308, 840.31], `expected_true_q50 float` [0.000768413, 2257.92], `expected_true_q95 float` [0.00252249, 5352.84], `lambda_true_per_1000km2_mean float` [0.0237779, 2202.14], `p_detect_mean float` [0.00298846, 0.878702], `p_detect_sd float` [0.00257997, 0.324383], `p_detect_q05 float` [0.000720438, 0.523744], `p_detect_q95 float` [0.00867863, 0.999827], `expected_obs_mean float` [4.29433e-05, 2029.44], `expected_unfound_mean float` [0.000561129, 526.645], `expected_unfound_sd float` [0.000565619, 1140.73], `expected_unfound_q05 float` [4.28861e-06, 42.6088], `expected_unfound_q50 float` [0.000373485, 334.827], `expected_unfound_q95 float` [0.00169531, 2031.9], `blind_spot_score float` [0.00321306, 100], `blind_spot_tier large_string`.
 
 ### `ocean/ocean_h3_r4_lgcp.parquet`
 
-`h3_index large_string`, `h3_res int8` [4, 4], `h3_r3_parent large_string`, `h3_r2_parent large_string`, `lat float` [-78.886, 89.9586], `lon float` [-179.998, 179.999], `ocean_area_km2 float` [0.560698, 2135.99], `basin_id large_string`, `nearest_iso3 large_string`, `n_obs_dedup int32` [0, 624], `n_obs_raw int32` [0, 688], `n_obs_ukho int32` [0, 317], `n_era_sail_pre1850 int32` [0, 9], `n_era_steam_1850_1913 int32` [0, 67], `n_era_ww_1914_1945 int32` [0, 107], `n_era_modern_1946p int32` [0, 36], `depth_mean_m float` [1, 8939.49], `depth_min_m float` [1, 7448], `dist_coast_km float` [-0, 2535.82], `ww3_swh_p99 float` [0.12, 11.137], `tid26_direct_frac float` [-0, 1], `tid26_mbes_frac float` [-0, 1], `tid19_direct_frac float` [-0, 1], `tid_new_direct_19_26_frac float` [-0, 1], `dcdb_mbes_km_all float` [-0, 28891.1], `cliwoc_corridor_density float` [-0, 131.125], `icoads_nobs_hist_pre1946 float` [-0, 191268], `lambda_true_per_1000km2_mean float` [0.0169673, 11947.7], `lambda_true_per_1000km2_q05 float` [0.00460412, 5582.22], `lambda_true_per_1000km2_q95 float` [0.0403994, 13359.7], `expected_true_mean float` [0.000244226, 764.961], `expected_true_sd float` [0.000198101, 509.64], `expected_true_q05 float` [4.84112e-05, 253.918], `expected_true_q50 float` [0.000180371, 705.828], `expected_true_q95 float` [0.000634825, 1561.89], `expected_true_cov_mean float` [0.000228315, 137.755], `p_detect_mean float` [0.00251526, 0.912677], `p_detect_sd float` [0.00228604, 0.329413], `p_detect_q05 float` [0.000547511, 0.597069], `p_detect_q95 float` [0.00761249, 0.999928], `expected_obs_mean float` [1.28698e-05, 645.766], `expected_unfound_mean float` [0.000126465, 162.235], `expected_unfound_sd float` [0.000145748, 325.186], `expected_unfound_q05 float` [2.28221e-07, 17.3067], `expected_unfound_q50 float` [5.65235e-05, 123.195], `expected_unfound_q95 float` [0.000465287, 637.801], `u_spatial_mean float` [-2.31021, 5.77935], `u_spatial_sd float` [0.0605328, 0.472435], `blind_spot_score float` [0.00047244, 100], `blind_spot_tier large_string`, `phys_expected_true_mean float` [0.00020171, 822.345], `phys_p_detect_mean float` [0.00372425, 0.846836], `phys_expected_unfound_mean float` [0.000159132, 250.978], `aca_in_mapped_region bool`, `reef_mapped_area_frac float` [-0, 1], `aca_mapped_region_frac float` [-0, 1], `reef_coverage_status large_string`, `era5_wind10_p99_ms float` [1.49007, 26.455], `era5_wind10_ge17p2_frac float` [-0, 0.110184].
+`h3_index large_string`, `h3_res int8` [4, 4], `h3_r3_parent large_string`, `h3_r2_parent large_string`, `lat float` [-78.886, 89.9586], `lon float` [-179.998, 179.999], `ocean_area_km2 float` [0.560698, 2135.99], `basin_id large_string`, `nearest_iso3 large_string`, `n_obs_dedup int32` [0, 624], `n_obs_raw int32` [0, 688], `n_obs_ukho int32` [0, 317], `n_era_sail_pre1850 int32` [0, 9], `n_era_steam_1850_1913 int32` [0, 67], `n_era_ww_1914_1945 int32` [0, 107], `n_era_modern_1946p int32` [0, 36], `depth_mean_m float` [1, 8939.49], `depth_min_m float` [1, 7448], `dist_coast_km float` [-0, 2535.82], `ww3_swh_p99 float` [0.12, 11.137], `tid26_direct_frac float` [-0, 1], `tid26_mbes_frac float` [-0, 1], `tid19_direct_frac float` [-0, 1], `tid_new_direct_19_26_frac float` [-0, 1], `dcdb_mbes_km_all float` [-0, 28891.1], `cliwoc_corridor_density float` [-0, 131.125], `icoads_nobs_hist_pre1946 float` [-0, 191268], `lambda_true_per_1000km2_mean float` [0.0169692, 11975.2], `lambda_true_per_1000km2_q05 float` [0.00462226, 5730.61], `lambda_true_per_1000km2_q95 float` [0.0407961, 13359.7], `expected_true_mean float` [0.000243451, 770.768], `expected_true_sd float` [0.000199685, 509.698], `expected_true_q05 float` [4.86297e-05, 254.395], `expected_true_q50 float` [0.000177991, 708.335], `expected_true_q95 float` [0.000637749, 1599.36], `expected_true_cov_mean float` [0.000227621, 139.63], `p_detect_mean float` [0.00252172, 0.912254], `p_detect_sd float` [0.00230437, 0.32929], `p_detect_q05 float` [0.000527683, 0.588915], `p_detect_q95 float` [0.00758804, 0.999928], `expected_obs_mean float` [1.2889e-05, 650.698], `expected_unfound_mean float` [0.000128461, 163.469], `expected_unfound_sd float` [0.000147483, 328.298], `expected_unfound_q05 float` [2.41786e-07, 17.9049], `expected_unfound_q50 float` [5.53295e-05, 124.353], `expected_unfound_q95 float` [0.000479336, 651.108], `u_spatial_mean float` [-2.31028, 5.77938], `u_spatial_sd float` [0.0605633, 0.472435], `blind_spot_score float` [0.00047244, 100], `blind_spot_tier large_string`, `phys_expected_true_mean float` [0.000201696, 822.469], `phys_p_detect_mean float` [0.00372473, 0.846847], `phys_expected_unfound_mean float` [0.000159101, 251.03], `aca_in_mapped_region bool`, `reef_mapped_area_frac float` [-0, 1], `aca_mapped_region_frac float` [-0, 1], `reef_coverage_status large_string`, `era5_wind10_p99_ms float` [1.49007, 26.455], `era5_wind10_ge17p2_frac float` [-0, 0.110184].
 
 ### `ocean/ocean_h3_r5_coastal_lgcp.parquet`
 
-`h3_index large_string`, `h3_res int8` [5, 5], `h3_r4_parent large_string`, `lat float` [-78.8558, 86.0481], `lon float` [-179.999, 179.999], `ocean_area_km2 float` [0.500661, 305.144], `basin_id large_string`, `nearest_iso3 large_string`, `n_obs_dedup int32` [0, 287], `depth_mean_m float` [1, 9894.4], `depth_min_m float` [1, 9153], `dist_coast_km float` [-0, 2290.66], `ww3_swh_p99 float` [0.12, 10.4807], `tid26_direct_frac float` [-0, 1], `tid26_mbes_frac float` [-0, 1], `dcdb_mbes_km_all float` [-0, 9776.07], `lambda_true_per_1000km2_mean float` [0.0187007, 6245.42], `expected_true_mean float` [0.000186826, 266.039], `expected_true_q05 float` [4.82508e-05, 75.0619], `expected_true_q50 float` [0.000156822, 218.099], `expected_true_q95 float` [0.000413874, 521.402], `p_detect_mean float` [0.00313181, 0.941959], `p_detect_q05 float` [0.000583353, 0.673054], `p_detect_q95 float` [0.00914321, 0.999955], `expected_obs_mean float` [3.6427e-06, 212.906], `expected_unfound_mean float` [8.08156e-05, 53.1325], `expected_unfound_q05 float` [5.23483e-08, 3.87329], `expected_unfound_q50 float` [3.67907e-05, 22.8138], `expected_unfound_q95 float` [0.000273752, 309.372], `blind_spot_score float` [0.000283912, 100], `blind_spot_tier large_string`, `aca_in_mapped_region bool`, `reef_mapped_area_frac float` [-0, 1], `aca_mapped_region_frac float` [-0, 1], `reef_coverage_status large_string`, `era5_wind10_p99_ms float` [1.49007, 26.611], `era5_wind10_ge17p2_frac float` [-0, 0.111918].
+`h3_index large_string`, `h3_res int8` [5, 5], `h3_r4_parent large_string`, `lat float` [-78.8558, 86.0481], `lon float` [-179.999, 179.999], `ocean_area_km2 float` [0.500661, 305.144], `basin_id large_string`, `nearest_iso3 large_string`, `n_obs_dedup int32` [0, 287], `depth_mean_m float` [1, 9894.4], `depth_min_m float` [1, 9153], `dist_coast_km float` [-0, 2290.66], `ww3_swh_p99 float` [0.12, 10.4807], `tid26_direct_frac float` [-0, 1], `tid26_mbes_frac float` [-0, 1], `dcdb_mbes_km_all float` [-0, 9776.07], `lambda_true_per_1000km2_mean float` [0.018708, 6295.84], `expected_true_mean float` [0.000187699, 268.992], `expected_true_q05 float` [4.7523e-05, 76.7085], `expected_true_q50 float` [0.000158284, 223.56], `expected_true_q95 float` [0.000416119, 521.227], `p_detect_mean float` [0.00314515, 0.941556], `p_detect_q05 float` [0.000566163, 0.664572], `p_detect_q95 float` [0.00922546, 0.999955], `expected_obs_mean float` [3.65052e-06, 215.287], `expected_unfound_mean float` [8.11164e-05, 53.7049], `expected_unfound_q05 float` [5.30503e-08, 3.7973], `expected_unfound_q50 float` [3.4952e-05, 23.0001], `expected_unfound_q95 float` [0.000276201, 309.666], `blind_spot_score float` [0.000283912, 100], `blind_spot_tier large_string`, `aca_in_mapped_region bool`, `reef_mapped_area_frac float` [-0, 1], `aca_mapped_region_frac float` [-0, 1], `reef_coverage_status large_string`, `era5_wind10_p99_ms float` [1.49007, 26.611], `era5_wind10_ge17p2_frac float` [-0, 0.111918].
+
+### `satellites/alaska_events.parquet`
+
+`rid large_string`, `source large_string`, `source_id large_string`, `license large_string`, `source_url large_string`, `name large_string`, `ship_type large_string`, `page int16` [1, 609], `end_page int16` [1, 609], `row_on_page int16` [1, 29], `date_as_reported large_string`, `event_year int16` [1729, 2000], `recovery_mentioned bool`, `origin_port large_string`, `destination_port large_string`, `year_built int32` [1794, 1996], `shipyard large_string`, `build_city large_string`, `owner large_string`, `propulsion_type large_string`, `engine_hp int32` [85, 2500], `engine_hp_unit large_string`, `cause_primary large_string`, `cause_secondary large_string`, `attacking_vessel large_string` (sin valores), `lives_lost int32` [0, 200], `cargo_category large_string`, `origin_id large_string`, `destination_id large_string`.
 
 ### `satellites/mass_by_sa.parquet`
 

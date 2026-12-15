@@ -608,7 +608,31 @@ def replay_pilot():
     tmp.replace(WORK / "public_points.parquet")
 
 
+def protect_lineage(frame):
+    """Apply the same direct attribution veto to national and mirrored records."""
+    secondary = frame.provider.str.contains(
+        r"wrecksite|gmwd|uboat[.]net", case=False, na=False
+    )
+    secondary |= frame.secondary_record.eq(True)
+    frame.loc[secondary, "narrative"] = None
+    frame.loc[secondary, "exclusion"] = "third_party"
+    # A citation alone does not change an authority's position. Do not derive
+    # historical fields from the cited passages in the permissive corpus.
+    blocked = frame.narrative.str.contains(r"wrecksite|gmwd", case=False, na=False)
+    separate = frame.license.str.contains(r"BY[- ]SA|ODbL", case=False, na=False)
+    blocked |= ~separate & frame.narrative.str.contains(
+        r"uboat[.]net|wikipedia[.]org|wikimedia[.]org", case=False, na=False
+    )
+    # The WFS contains truncated copies. A citation at the end of the
+    # official text can be absent from its prefix in the snapshot.
+    suppressed = frame.loc[blocked & frame.source.eq("UKHO"), "original_id"].dropna()
+    blocked |= frame.source.eq("EMOD_WW") & frame.original_id.isin(suppressed)
+    frame["text_withheld"] = blocked
+    frame.loc[blocked, "narrative"] = None
+
+
 def build():
+    from pipeline import alaska
     from pipeline.wiid import unlocated
 
     frame = pd.DataFrame.from_records(
@@ -622,6 +646,7 @@ def build():
             extra,
             admission.rows,
             unlocated,
+            alaska.observations,
         )
         for r in func()
     )
@@ -632,16 +657,7 @@ def build():
     frame.loc[non_boats & frame.exclusion.isna(), "exclusion"] = "non_vessel"
     nameless = frame.name.str.fullmatch(NAMELESS, na=False)
     frame.loc[nameless, "name"] = None
-    secondary = frame.provider.str.contains(r"wrecksite|gmwd", case=False, na=False)
-    secondary |= frame.secondary_record.eq(True)
-    frame.loc[secondary, "narrative"] = None
-    frame.loc[secondary, "exclusion"] = "third_party"
-    # A citation in an authority's text does not determine the authority's position.
-    # Do not derive public fields from those excerpts.
-    frame["text_withheld"] = frame.narrative.str.contains(
-        r"wrecksite|gmwd", case=False, na=False
-    )
-    frame.loc[frame.text_withheld, "narrative"] = None
+    protect_lineage(frame)
     coords = (
         frame.lat.between(-90, 90)
         & frame.lon.between(-180, 180)

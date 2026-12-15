@@ -4,12 +4,12 @@ Ejecutar en la raíz del repositorio. Los scripts de este documento no publican 
 
 ## Entorno local
 
-El contraste con NOAA necesita `pdftotext` de Poppler, probado con 26.12.0. El cálculo se verificó en macOS Apple Silicon con CPython 3.12.14. Las dependencias directas tienen versiones fijadas. La instalación auxiliar evita modificar el entorno científico compartido. En una instalación limpia, instalar todas las dependencias listadas en un entorno separado. En el entorno ya preparado basta con establecer las variables.
+El contraste con NOAA y la transcripción de Alaska necesitan `pdftotext` de Poppler, probado con 26.12.0. El cálculo se verificó en macOS Apple Silicon con CPython 3.12.14. Las dependencias directas tienen versiones fijadas. La instalación auxiliar evita modificar el entorno científico compartido. En una instalación limpia, instalar todas las dependencias listadas en un entorno separado. En el entorno ya preparado basta con establecer las variables.
 
 ```sh
 set -e
 p=/Users/alejandrotreny/Proyectos/exploracion/.venv/bin/python
-export PYTHONPATH="$PWD/_local/deps:$PWD:$PWD/data/interim/mbes/deps"
+export PYTHONPATH="$PWD/_local/deps:$PWD:$PWD/data/interim/mbes/deps:$PWD/_local/pdfdeps"
 export DYLD_FALLBACK_LIBRARY_PATH="$PWD/_local/deps/torch/lib"
 export OMP_NUM_THREADS=3 OPENBLAS_NUM_THREADS=2
 export NODE_PATH="$PWD/_local/wasm/node_modules"
@@ -24,6 +24,7 @@ En un entorno nuevo, instalar `requirements.txt`, preparar el lector MLX y el co
 
 ```sh
 uv pip install --python "$p" --target _local/deps -r pipeline/requirements.txt
+uv pip install --python "$p" --target _local/pdfdeps pdfplumber==0.11.11 pdfminer.six==20260107
 uv venv --python "$p" _local/llm
 uv pip install --python _local/llm/bin/python -r pipeline/requirements-mlx.txt
 npm install --prefix "$PWD/_local/wasm" --ignore-scripts --no-fund --no-audit @duckdb/duckdb-wasm@1.33.1-dev57.0 pmtiles@4.5.0
@@ -37,12 +38,15 @@ La lectura de MaSS y AUCHD dura varias horas por las pausas entre peticiones. Lo
 ```sh
 "$p" -m pipeline.acquire
 "$p" -m pipeline.wiid
+"$p" -c 'from pipeline.extra_na.acquire import acquire_boem_alaska, make_session; acquire_boem_alaska(make_session())'
 "$p" -m pipeline.gazetteer
 "$p" -m pipeline.historic_ports
 "$p" -m pipeline.regional.run
 "$p" -m pipeline.acquire mass_details
 "$p" -m pipeline.australia
 ```
+
+Alaska se lee desde el PDF con hash fijado. La primera normalización reconstruye los límites físicos de las celdas con pdfplumber y exige que coincidan con la huella de la malla. Las ejecuciones siguientes reutilizan `data/interim/alaska/grid.json`. Poppler extrae las palabras en cada ejecución.
 
 Para repetir únicamente desde la caché regional usar `python -m pipeline.regional.run --normalize-only`. La normalización conserva las exclusiones en la tabla interna. La primera construcción verifica y fija los puntos de referencia del experimento de visión, ajenos al catálogo público final. No reutilizar un conjunto de puntos alternativo con esos mismos pesos y métricas.
 

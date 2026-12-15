@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 from scipy.spatial import cKDTree
 
+from pipeline import alaska
 from pipeline.acquire import RAW, atomic, sha
 from pipeline.basins import sphere
 from pipeline.normalize import NAMELESS, WORK
@@ -133,6 +134,14 @@ def ireland():
         and extra[["lat", "lon"]].isna().all(axis=None)
     ):
         raise ValueError("WIID coverage or unlocated placeholder mismatch")
+    heritage = pd.read_parquet(
+        WORK / "observations.parquet", filters=[("source", "=", "HERITAGE")]
+    )
+    regional = bulk.set_index("Wreck No")["Source of Co-ordinate"]
+    disputed = regional.str.contains(wiid.BLOCKED, na=False)
+    mirrors = heritage[heritage.original_id.isin(regional.index[disputed])]
+    if not mirrors.exclusion.eq("third_party").all() or mirrors.narrative.notna().any():
+        raise ValueError("Third-party coordinate reappeared via EMODnet")
     selected = extra[extra.exclusion.eq("no_position")]
     long = selected.narrative.dropna()
     return {
@@ -143,6 +152,7 @@ def ireland():
         "sha256": sha(wiid.BULK / "full.csv"),
         "located": len(d) - len(extra),
         "unlocated": len(extra),
+        "excluded_coordinate_mirrors": len(mirrors),
         "decisions": extra.exclusion.value_counts().to_dict(),
         "narratives": len(long),
         "distinct": long.nunique(),
@@ -168,6 +178,7 @@ def inspect(strict):
         sources={p.name: receipts(p) for p in [RAW, REG, RAW.parent / "spatial"]},
         details=identifiers(),
         wiid=ireland(),
+        alaska=alaska.receipt(),
         regional_rows=len(regional),
         regional_sha256=digest,
         ontario_chart_overlap=ontario(),

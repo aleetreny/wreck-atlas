@@ -38,7 +38,9 @@ def fields(rid, r):
     survey = clean(r.get("surveying_details", r.get("surveying_")))
     comment = clean(r.get("general_comments", r.get("general_co")))
     text = " ".join(t for t in [survey, comment] if t)
-    if re.search("wrecksite|gmwd", text, re.I):
+    if re.search(
+        r"wrecksite|gmwd|uboat[.]net|wikipedia[.]org|wikimedia[.]org", text, re.I
+    ):
         text = ""
 
     def positive(k, limit):

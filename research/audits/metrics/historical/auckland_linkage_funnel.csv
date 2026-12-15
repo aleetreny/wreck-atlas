@@ -1,3 +1,3 @@
 cohort_key,catalogue,cat_total_rows,cat_with_cname_and_exact_date,cat_with_narrative,auck_destroyed_yes_clean_prov,auck_with_cname_and_exact_date,auck_internal_dup_cname_exact_date,non_loss_auckland_matches_excluded,raw_exact_date_pairs,raw_exact_date_unique_auck_ships,multiplicity_k1,multiplicity_k2,multiplicity_k3,multiplicity_k4,strict_1to1_exact_date_pairs,excluded_missing_narrative,excluded_dev_hash_leakage,excluded_cat_prohibited_narr,final_evaluated_n,final_unique_narrative_hashes,final_id_qual_ukho_names,final_in_frozen_validation_packet_rid
-ukho_admitted_exact_date,UKHO_admitted (linked.parquet),46793,13168,13447,2682,2653,4,4,756,739,723,15,1,0,723,19,18,3,683,671,107,16
-ukho_all_obs_exact_date,UKHO_all (observations.parquet),103244,20097,20965,2682,2653,4,6,938,878,822,53,2,1,822,20,16,4,782,755,95,14
+ukho_admitted_exact_date,UKHO_admitted (linked.parquet),46793,13168,13427,2682,2653,4,4,756,739,723,15,1,0,723,22,18,0,683,671,107,17
+ukho_all_obs_exact_date,UKHO_all (observations.parquet),103244,20097,20943,2682,2653,4,6,938,878,822,53,2,1,822,24,16,0,782,755,95,16

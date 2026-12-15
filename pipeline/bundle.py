@@ -6,7 +6,7 @@ import os
 import duckdb
 import pandas as pd
 
-from pipeline import admission, chart_assets, schema, wiid
+from pipeline import admission, alaska, chart_assets, schema, wiid
 from pipeline.acquire import atomic, sha
 from pipeline.normalize import LINKS
 from pipeline.product import APPROVED, CORE, OUT, save
@@ -39,6 +39,12 @@ def credits():
         if k not in admission.LICENSE
     }
     src["WIID"]["bulk"] = wiid.CATALOGUE
+    src[alaska.SOURCE] = dict(
+        credit="U.S. Bureau of Ocean Energy Management, Alaska Shipwreck Table, April 2011. Selected casualty records, transcribed and normalized.",
+        license="PD-US",
+        source=alaska.DOCUMENT,
+        terms=alaska.URL,
+    )
     if admission.SOURCE.exists():
         df = pd.read_parquet(admission.SOURCE)
         for raw, (k, _, v, credit, _) in admission.POLICY.items():

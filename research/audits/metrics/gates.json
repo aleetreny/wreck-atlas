@@ -1,0 +1,165 @@
+{
+  "bathymetry": {
+    "florida_fixed_reviews": {
+      "fp": 203,
+      "fp_per_1000": 89.58707801581875,
+      "recall": 0.26436781609195403,
+      "references": 87,
+      "reviews": 226,
+      "tp": 23
+    },
+    "input_sha256": {
+      "pipeline/refine/metrics.json": "1720cc7c8b89ca1bd8cd486714e67ef94c98919ac03e0b5c17f53f91c2adb512",
+      "pipeline/transfer/metrics.json": "00794a9e005513cabe6cccd7476555b11681e96bef5a1b89b1bc9ff053bc540e"
+    },
+    "lobo_continuous": {
+      "budget": 100,
+      "fp": 598,
+      "fp_per_1000": 99.58097668218734,
+      "km2": 6005.163033382539,
+      "recall": 0.19082125603864733,
+      "references": 1242,
+      "tp": 237
+    },
+    "reference": "catalogue associations only"
+  },
+  "core": {
+    "distinct_narratives_80": 30708,
+    "documentary_only_f1": {
+      "HED": 0.9779005524861878,
+      "HERITAGE": 0.9284236657012825,
+      "NMRW": 0.947209653092006
+    },
+    "missing_to_target": 4292,
+    "review": {
+      "narratives": {
+        "passes_numeric_thresholds": null,
+        "reviewed": 0,
+        "status": "missing"
+      },
+      "pairs": {
+        "passes_numeric_thresholds": null,
+        "reviewed": 0,
+        "status": "missing"
+      }
+    },
+    "target": 35000
+  },
+  "manifest_sha256": "31ffe8a323da3db8a1f4b1ec7dc9e18cac2adea8fc3cc906ffe015d3ab8982d9",
+  "public_release_approved": false,
+  "spatial": {
+    "geographic_alternative": [
+      {
+        "corrected": {
+          "auc": 0.9411173182275903,
+          "average_precision": 0.5864381640048834,
+          "nats_per_detection": -5.1987258650378445
+        },
+        "cut": 2015,
+        "events": 4362,
+        "higher_on_both": false,
+        "naive": {
+          "auc": 0.9467664851108386,
+          "average_precision": 0.6016347158946682,
+          "nats_per_detection": -5.086374155260518
+        }
+      },
+      {
+        "corrected": {
+          "auc": 0.9246949261400129,
+          "average_precision": 0.5623136720266705,
+          "nats_per_detection": -3.7423762827912976
+        },
+        "cut": 2020,
+        "events": 1077,
+        "higher_on_both": false,
+        "naive": {
+          "auc": 0.930648999231393,
+          "average_precision": 0.5568879330271583,
+          "nats_per_detection": -3.73013955919751
+        }
+      }
+    ],
+    "historical": [
+      {
+        "cut": 2015,
+        "dated": {
+          "corrected": {
+            "auc": 0.9984999173182774,
+            "average_precision": 0.06679876404268921,
+            "nats_per_detection": -7.369469955171825
+          },
+          "events": 16,
+          "higher_on_both": false,
+          "naive": {
+            "auc": 0.9986936287826887,
+            "average_precision": 0.09433946329281775,
+            "nats_per_detection": -7.069457534238717
+          }
+        },
+        "new_dcdb": {
+          "corrected": {
+            "auc": null,
+            "average_precision": null,
+            "nats_per_detection": null
+          },
+          "events": 0,
+          "higher_on_both": null,
+          "naive": {
+            "auc": null,
+            "average_precision": null,
+            "nats_per_detection": null
+          }
+        }
+      },
+      {
+        "cut": 2020,
+        "dated": {
+          "corrected": {
+            "auc": 0.9989527130244702,
+            "average_precision": 0.07901454292967641,
+            "nats_per_detection": -7.40386357415275
+          },
+          "events": 13,
+          "higher_on_both": false,
+          "naive": {
+            "auc": 0.9992251651248713,
+            "average_precision": 0.07017895457981523,
+            "nats_per_detection": -7.161974019082086
+          }
+        },
+        "new_dcdb": {
+          "corrected": {
+            "auc": null,
+            "average_precision": null,
+            "nats_per_detection": null
+          },
+          "events": 0,
+          "higher_on_both": null,
+          "naive": {
+            "auc": null,
+            "average_precision": null,
+            "nats_per_detection": null
+          }
+        }
+      }
+    ],
+    "out_of_fold_observed": {
+      "thinned_lgcp_full": {
+        "nb2_ll": -0.21331,
+        "pr_auc": 0.585,
+        "roc_auc": 0.9484
+      },
+      "xgb_effort_plugin": {
+        "nb2_ll": -0.18691,
+        "pr_auc": 0.6315,
+        "roc_auc": 0.9592
+      },
+      "xgb_poisson_naive": {
+        "nb2_ll": -0.19017,
+        "pr_auc": 0.6153,
+        "roc_auc": 0.9577
+      }
+    }
+  }
+}

@@ -59,6 +59,13 @@ def records(df, path):
 
 
 def approved(d):
+    # Check the final membership independently of the ingest flags.
+    veto = r"wrecksite|gmwd|uboat[.]net|wikipedia[.]org|wikimedia[.]org"
+    if any(
+        d[c].str.contains(veto, case=False, na=False).any()
+        for c in ("provider", "narrative")
+    ):
+        raise ValueError("Third-party attribution remained in permissive catalogue")
     if (
         d.rid.duplicated().any()
         or d.exclusion.notna().any()
@@ -392,6 +399,9 @@ def build():
         ),
         SAT / "unlocated.parquet",
     )
+    from pipeline import alaska
+
+    save(alaska.table(obs, fields), SAT / "alaska_events.parquet")
     norway = obs.loc[
         obs.source.eq("external_no_ra_kulturminner")
         & obs.status.ne("FJE").fillna(False),

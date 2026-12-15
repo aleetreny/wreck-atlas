@@ -1,10 +1,10 @@
 {
   "historical_texts_80": {
-    "active": 30732,
+    "active": 30708,
     "unlocated": 2337,
-    "retired": 3541,
-    "active_plus_unlocated": 33069,
-    "all_distinct": 36496
+    "retired": 3539,
+    "active_plus_unlocated": 33045,
+    "all_distinct": 36470
   },
   "cross_references": {
     "HED": {
@@ -534,23 +534,23 @@
   },
   "linkage": {
     "expected": 1292,
-    "blocked": 15486,
+    "blocked": 15466,
     "blocked_positive": 1292,
     "splink_at_095": {
       "tp": 1123,
-      "fp": 16,
+      "fp": 14,
       "fn": 169,
-      "precision": 0.9859525899912204,
+      "precision": 0.9876868953386104,
       "recall": 0.8691950464396285,
-      "f1": 0.9238996297819827
+      "f1": 0.9246603540551668
     },
     "splink_mutual_095": {
       "tp": 1120,
-      "fp": 2,
+      "fp": 0,
       "fn": 172,
-      "precision": 0.9982174688057041,
+      "precision": 1.0,
       "recall": 0.8668730650154799,
-      "f1": 0.927920463960232
+      "f1": 0.9286898839137645
     },
     "blind_hybrid": {
       "tp": 1198,
@@ -570,51 +570,51 @@
     }
   },
   "reader": {
-    "unique": 60146,
-    "processed": 60146,
-    "valid": 58097,
-    "rejected": 2049,
-    "in_sample": 580,
+    "unique": 64414,
+    "processed": 64414,
+    "valid": 62321,
+    "rejected": 2093,
+    "in_sample": 583,
     "rule_agreement_with_reader": {
       "year_built": {
-        "tp": 168,
-        "fp": 6,
-        "fn": 4,
-        "precision": 0.9655172413793104,
-        "recall": 0.9767441860465116,
-        "f1": 0.9710982658959537
+        "tp": 157,
+        "fp": 2,
+        "fn": 5,
+        "precision": 0.9874213836477987,
+        "recall": 0.9691358024691358,
+        "f1": 0.9781931464174455
       },
       "cause_primary": {
-        "tp": 187,
-        "fp": 56,
-        "fn": 150,
-        "precision": 0.7695473251028807,
-        "recall": 0.5548961424332344,
-        "f1": 0.6448275862068965
+        "tp": 194,
+        "fp": 48,
+        "fn": 146,
+        "precision": 0.8016528925619835,
+        "recall": 0.5705882352941176,
+        "f1": 0.6666666666666666
       },
       "propulsion_type": {
-        "tp": 93,
-        "fp": 103,
-        "fn": 24,
-        "precision": 0.4744897959183674,
-        "recall": 0.7948717948717948,
-        "f1": 0.5942492012779552
+        "tp": 80,
+        "fp": 104,
+        "fn": 25,
+        "precision": 0.43478260869565216,
+        "recall": 0.7619047619047619,
+        "f1": 0.5536332179930796
       },
       "origin_port": {
-        "tp": 121,
-        "fp": 27,
-        "fn": 93,
-        "precision": 0.8175675675675675,
-        "recall": 0.5654205607476636,
-        "f1": 0.6685082872928176
+        "tp": 108,
+        "fp": 32,
+        "fn": 100,
+        "precision": 0.7714285714285715,
+        "recall": 0.5192307692307693,
+        "f1": 0.6206896551724138
       },
       "destination_port": {
-        "tp": 113,
-        "fp": 41,
-        "fn": 78,
-        "precision": 0.7337662337662337,
-        "recall": 0.5916230366492147,
-        "f1": 0.6550724637681159
+        "tp": 111,
+        "fp": 34,
+        "fn": 73,
+        "precision": 0.7655172413793103,
+        "recall": 0.6032608695652174,
+        "f1": 0.6747720364741642
       }
     },
     "external_auchd": {
@@ -778,22 +778,22 @@
       }
     }
   },
-  "clusters": 123168,
-  "rows": 135427,
+  "clusters": 123131,
+  "rows": 135388,
   "sources": 22,
-  "unique80": 30732,
+  "unique80": 30708,
   "review": {
     "pairs": {
       "n": 1000,
-      "sha256": "e9008a5f8c7c80317b65290cb1930f6a6e0ff59c523f397a7215c72627299de1",
-      "blind_sha256": "77803f962ea1877dfe10b98c31abc4c7d4544e9e6e50a8ad1a0c2a186015fe32",
+      "sha256": "76c2f87eb8b571a6780b18cf7c802cb5905ef4fac05750948d81375fb7201b8f",
+      "blind_sha256": "a1cfb3f1112f8f7fe21615955214577ee8d1e4d37347768e22bf964014072ca3",
       "status": "missing",
       "reviewed": 0
     },
     "narratives": {
       "n": 600,
-      "sha256": "47f3eb19b89c2062391df3545fcb086ece0c56090d64cbb8e531640167dccf39",
-      "blind_sha256": "17b85fff0010d64c2c88946a3db5b0cbdd93c8cd9576267da60b61f0850072a0",
+      "sha256": "8e4ee9ff714a6fad03e2c84085b6943a3b8f8deceea565cebc137f7722cb6602",
+      "blind_sha256": "8d3cd48072639a5945116f84611cffbc630167f57a8641e6b404d34dba0a74bf",
       "status": "missing",
       "reviewed": 0
     }

@@ -41,6 +41,7 @@ FIXED = {
         "retired_ukho.parquet",
         "shom_by_sa.parquet",
         "unlocated.parquet",
+        "alaska_events.parquet",
         "norway_nlod.parquet",
     },
     "ocean": {

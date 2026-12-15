@@ -50,3 +50,38 @@ class IrishInventoryTest(unittest.TestCase):
         ):
             with self.assertRaises(ValueError):
                 check_rights({**original, **change})
+
+    def test_mirror_veto_and_truncated_snapshot(self):
+        import pandas as pd
+        from pipeline.normalize import protect_lineage
+
+        rows = pd.DataFrame(
+            {
+                "source": ["HERITAGE", "UKHO", "EMOD_WW", "UKHO", "MASS"],
+                "original_id": ["W1", "12", "12", "14", "23"],
+                "provider": ["www.uboat.net", None, None, None, None],
+                "narrative": [
+                    "text",
+                    "Foundered. Ref uboat.net",
+                    "Foundered.",
+                    "Unknown",
+                    "Wikipedia.org",
+                ],
+                "secondary_record": False,
+                "exclusion": [None, None, "superseded_by_ukho", None, "share_alike"],
+                "license": [
+                    "CC-BY-4.0",
+                    "OGL-3.0",
+                    "OGL-3.0",
+                    "OGL-3.0",
+                    "CC-BY-SA-4.0",
+                ],
+            }
+        )
+        protect_lineage(rows)
+        self.assertEqual(rows.exclusion.iloc[0], "third_party")
+        self.assertEqual(
+            rows.narrative.isna().tolist(), [True, True, True, False, False]
+        )
+        self.assertTrue(pd.isna(rows.exclusion.iloc[1]))
+        self.assertEqual(rows.exclusion.iloc[-1], "share_alike")

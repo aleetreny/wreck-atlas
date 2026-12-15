@@ -8,12 +8,12 @@
           "lgcp_observed": {
             "auc": 0.9281488803542917,
             "average_precision": 0.2968668886230107,
-            "nats_per_detection": -5.696916788225297
+            "nats_per_detection": -5.696916797330845
           },
           "lgcp_true": {
             "auc": 0.9281248562661392,
             "average_precision": 0.29694393839711636,
-            "nats_per_detection": -5.695155740320899
+            "nats_per_detection": -5.695155717027103
           },
           "maxent_logistic_naive": {
             "auc": 0.9269322758901644,
@@ -34,9 +34,9 @@
         "paired_gain_vs_xgb": {
           "blocks": 82,
           "effective_blocks": 6.0558984415316335,
-          "estimate": 0.21827582779925211,
-          "high": 0.4336834196590027,
-          "low": 0.01384701005397787,
+          "estimate": 0.2182758510930497,
+          "high": 0.4336834228600362,
+          "low": 0.013847004177998863,
           "max_share": 0.3368146214099217
         },
         "passes": false,
@@ -47,13 +47,13 @@
         "methods": {
           "lgcp_observed": {
             "auc": 0.9411048589705253,
-            "average_precision": 0.5865052743695273,
-            "nats_per_detection": -5.201679697848637
+            "average_precision": 0.5865052743695272,
+            "nats_per_detection": -5.201679705134593
           },
           "lgcp_true": {
             "auc": 0.9411173182275903,
             "average_precision": 0.5864381640048834,
-            "nats_per_detection": -5.198725864944534
+            "nats_per_detection": -5.1987258650378445
           },
           "maxent_logistic_naive": {
             "auc": 0.9382819639328961,
@@ -74,9 +74,9 @@
         "paired_gain_vs_xgb": {
           "blocks": 107,
           "effective_blocks": 5.466693099346653,
-          "estimate": -0.11235170968401555,
-          "high": 0.1936816234767835,
-          "low": -0.3035566789891106,
+          "estimate": -0.11235170977732485,
+          "high": 0.1936816428354976,
+          "low": -0.3035566930681177,
           "max_share": 0.38376891334250346
         },
         "passes": false,

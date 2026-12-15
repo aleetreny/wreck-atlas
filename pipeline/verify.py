@@ -186,6 +186,33 @@ def verify():
     core = pd.read_parquet(CORE / "globalwrecks.parquet")
     orig = pd.read_parquet(WORK / "observations.parquet").set_index("rid")
     verify_unlocated(orig)
+    from pipeline import alaska
+
+    alaska_events = pd.read_parquet(OUT / "satellites/alaska_events.parquet")
+    pd.testing.assert_frame_equal(
+        alaska_events,
+        alaska.table(orig.reset_index(), pd.read_parquet(WORK / "fields.parquet")),
+        check_exact=True,
+    )
+    check(set(alaska_events.rid).isdisjoint(obs.rid), "Casualty promoted to wreck")
+    check(
+        not set(alaska_events)
+        & {
+            "lat",
+            "lon",
+            "geometry",
+            "wreck_id",
+            "loss_date",
+            "year_sunk",
+            "ppw_risk_proxy",
+            "place",
+            "narrative",
+        },
+        "Casualty schema",
+    )
+    ports = set(pd.read_parquet(CORE / "ports.parquet", columns=["port_id"]).port_id)
+    for col in ["origin_id", "destination_id"]:
+        check(set(alaska_events[col].dropna()) <= ports, "Orphan Alaska port")
     check(
         set(obs.rid) == set(orig[orig.exclusion.isna()].index) == set(d.rid)
         and obs.rid.is_unique,
