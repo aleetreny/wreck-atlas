@@ -16,6 +16,7 @@ _local/
 .DS_Store
 
 # Datos masivos, rasters batimétricos y artefactos de entrenamiento
+data/
 data/raw/
 data/interim/
 data/processed/
@@ -37,6 +38,10 @@ data/restricted/
 *.cpg
 *.zip
 *.tar.gz
+*.tar
+*.duckdb
+*.npy
+*.npz
 *.pt
 *.pth
 *.ckpt

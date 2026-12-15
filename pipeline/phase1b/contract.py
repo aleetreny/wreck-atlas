@@ -19,7 +19,11 @@ def render(directory):
     manifest = directory / "manifest.json"
     m = json.loads(manifest.read_bytes())
     r = json.loads((METRICS / "release.json").read_bytes())
-    if m["trial"] or sha(manifest) != r["manifest"]:
+    if (
+        m["trial"]
+        or sha(manifest) != r["manifest"]
+        or sha(directory / "SHA256SUMS") != r["checksums"]
+    ):
         raise ValueError("Unverified contract source")
     u, c, g = r["unified"], r["core"], r["gallery"]
     files = m["files"]
@@ -49,7 +53,9 @@ def render(directory):
 
 Raíz local `data/processed/`. Esquema `{m["schema"]}`. Entrega estática de {number(r["objects"])} objetos y {number(r["bytes"])} bytes. SHA-256 de `manifest.json`\n`{r["manifest"]}`.
 
-El manifiesto enumera las rutas relativas, bytes y SHA-256 de todos los otros objetos. Cada Parquet incluye `rows`, `fields` con tipos Arrow y `statistics` con nulos y extremos numéricos disponibles por columna. Los valores ausentes son desconocidos. Los arrays y binarios anidados se describen con su tipo. Un cambio de hash obliga a invalidar los índices dependientes. Toda consulta debe usar una misma versión.
+La lista `SHA256SUMS` ocupa {number((directory / "SHA256SUMS").stat().st_size)} bytes y tiene SHA-256 `{r["checksums"]}`. Incluye el manifiesto y cada objeto de datos. Desde la raíz del repositorio se comprueba con `(cd data/processed && shasum -a 256 -c SHA256SUMS)`.
+
+El manifiesto enumera las rutas relativas, bytes y SHA-256 de los objetos de datos. Los dos índices raíz quedan fuera de ese inventario para evitar una dependencia circular. Cada Parquet incluye `rows`, `fields` con tipos Arrow y `statistics` con nulos y extremos numéricos disponibles por columna. Los valores ausentes son desconocidos. Los arrays y binarios anidados se describen con su tipo. Un cambio de hash obliga a invalidar los índices dependientes. Toda consulta debe usar una misma versión.
 
 **Alcance**. Catálogo histórico de fuentes heterogéneas. No apto para navegación, búsqueda de restos o evaluación de peligros individuales. La entrega local no autoriza publicación. Están excluidas todas las propuestas del detector y todas las posiciones corregidas mediante relieve. No exponer directorios de trabajo, colas de revisión, pesos de visión ni historiales de inferencia.
 
@@ -89,6 +95,12 @@ El nivel 1 exige siempre un sitio con nombre y posición. Además debe cumplir a
 ## Batimetría, columna y medios
 
 `gallery.parquet` y `gallery.json` indexan un recorte por observación. `primary` marca el preferido por entidad y `gallery_rid` lo referencia. Resolver `cog`, `png`, `profile` y `mesh` bajo la raíz compartida `gallery/`. Unified contiene {number(g["assets"])} juegos, {number(g["distinct_cogs"])} COG distintos y {number(g["distinct_entities"])} entidades. La modalidad multihaz reúne {number(u["multibeam"])} recortes para {number(g["distinct_multibeam"])} entidades. En {number(g["supported_multibeam_entities"])} entidades se midió al menos la mitad de los píxeles de un recorte multihaz. En {number(g["supported_exact_multibeam_entities"])} se cumple también la condición de posición exacta en la observación de origen. El centro de la viñeta se asocia a `rid` y puede diferir del ancla de la entidad. `source_kind` separa las modalidades y `partial_coverage` indica menos del 50 %. Un centro de catálogo con relieve medido no confirma un casco visible.
+
+| Modalidad de la superficie | Recortes |
+|---|---:|
+{chr(10).join(f"| `{sensor}` | {number(count)} |" for sensor, count in sorted(g["sensors"].items()))}
+
+En los análisis exclusivos de multihaz, exigir `source_kind = 'multibeam'` y `partial_coverage = false`. Los dos productos mixtos y el LiDAR quedan aparte. Para contar sitios, agrupar por `wreck_id` después de filtrar por soporte. Si se quiere además un centro preciso, filtrar por `has_exact_coords` en la fila de la galería antes de agrupar.
 
 Cada COG conserva elevaciones float32 en metros, NoData NaN, CRS proyectado y transformación nativa del recorte. Consultar `datum`, `reprojected` y `credit` por activo. El datum puede ser desconocido y los lagos pueden tener cotas positivas. El PNG de relieve es RGBA con transparencia en lagunas. El JSON de perfil contiene `west_east` y `north_south`, paso `step_m`, `elevation_m` y `relative_m`, con valores ausentes nulos. Para `mesh` leer `rows × cols` enteros de 16 bits con signo, little endian, desde la esquina noroeste, por filas. Descartar −32768 antes de calcular `offset_m + scale_m × código`. Tomar dimensiones y escala de `profile.mesh`. Usar `dx_m` y `dy_m` para espaciar centros. No interpolar lagunas como cero.
 

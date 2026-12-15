@@ -15,7 +15,15 @@ import rasterio as rio
 from pipeline.acquire import sha, atomic
 from pipeline.verify import verify_tiles
 from pipeline.phase1b import catalogue, package, lineage
-from pipeline.phase1b.gallery import ASSETS, validate, surface, legacy, cloud, best
+from pipeline.phase1b.gallery import (
+    ASSETS,
+    validate,
+    surface,
+    legacy,
+    cloud,
+    best,
+    relief,
+)
 from pipeline.phase1b.measurements import observations, repeats
 from pipeline.phase1b.queues import OBS
 from pipeline.phase1b.package import check, DEPLOY, METRICS
@@ -81,6 +89,21 @@ def verify_gallery(root, trial):
             )
             z = src.read(1)
             original = origins[r.rid]
+            check(
+                r.source_kind == original["source_kind"]
+                and r.is_multibeam == (r.source_kind == "multibeam")
+                and r.url == original["url"]
+                and r.credit == original["credit"]
+                and r.raster_sha256 == original["sha"]
+                and r.product == original["product"]
+                and r.dx_m == original["dx"]
+                and r.dy_m == original["dy"]
+                and r.coverage == original["coverage"]
+                and r.partial_coverage == (r.coverage < 0.5)
+                and r.has_exact_coords == obs.has_exact_coords
+                and r.coord_precision == obs.coord_precision,
+                "Mismatched gallery metadata",
+            )
             a, tr, crs = surface(original)
             check(
                 src.transform.almost_equals(tr)
@@ -92,6 +115,12 @@ def verify_gallery(root, trial):
         with Image.open(files["png"]) as img:
             check(img.mode == "RGBA" and img.format == "PNG", "Invalid relief")
             img.verify()
+        expected, residual = relief(z, r.dx_m, r.dy_m)
+        with Image.open(files["png"]) as img:
+            check(
+                np.array_equal(np.asarray(img), np.asarray(expected)),
+                "Relief image differs from measured elevation",
+            )
         profile = json.loads(files["profile"].read_bytes())
         for k, v, delta in [
             ("west_east", z[len(z) // 2], r.dx_m),
@@ -108,6 +137,21 @@ def verify_gallery(root, trial):
                     rtol=0,
                 ),
                 "Profile values",
+            )
+            rel = (
+                residual[len(z) // 2]
+                if k == "west_east"
+                else residual[:, z.shape[1] // 2]
+            )
+            check(
+                np.allclose(
+                    np.asarray(line["relative_m"], dtype="f8"),
+                    np.where(np.isfinite(v), rel, np.nan),
+                    equal_nan=True,
+                    atol=0.00051,
+                    rtol=0,
+                ),
+                "Relative profile values",
             )
         m = profile["mesh"]
         raw = np.fromfile(files["mesh"], dtype="<i2").reshape(m["rows"], m["cols"])
@@ -131,6 +175,7 @@ def verify_gallery(root, trial):
         mesh_max_error_m=tolerance,
         neutral_centres=True,
         products=idx["product"].value_counts().to_dict(),
+        sensors=idx["source_kind"].value_counts().to_dict(),
         sources=idx.source.value_counts().to_dict(),
         partial=int(idx.partial_coverage.sum()),
         distinct_entities=idx.wreck_id.nunique(),
@@ -296,6 +341,28 @@ def verify_view(root, view, original, trial):
         ).all(),
         "Disputed year",
     )
+    if not trial:
+        museum = c.loc[c.tier.eq(1)]
+        check(
+            catalogue.name_flags(museum).all()
+            and museum.record_kind.eq("wreck_site").all()
+            and museum[["lat", "lon"]].notna().all().all(),
+            "Museum selection",
+        )
+        s["museum_facets"] = {k: int(museum[k].sum()) for k in catalogue.FACETS}
+        primary = g[g.primary].set_index("wreck_id")
+        check(
+            primary.index.is_unique
+            and set(primary.index) == set(g.wreck_id)
+            and c.set_index("wreck_id").gallery_rid.dropna().to_dict()
+            == primary.rid.to_dict()
+            and g.rid.is_unique
+            and g.rid.map(actual.wreck_id).equals(g.wreck_id)
+            and c.mbes_supported.eq(
+                c.wreck_id.isin(g.wreck_id[g.is_multibeam & ~g.partial_coverage])
+            ).all(),
+            "Gallery linkage",
+        )
     # Resolve every cross-source lineage entry. A strict row cannot even cite a non-core donor.
     ids = d.set_index("rid").wreck_id.to_dict()
     valid_keys = {bundle[0] for bundle in catalogue.BUNDLES}
@@ -431,9 +498,11 @@ def verify(root, trial=False):
     )
     info = dict(
         manifest=sha(root / "manifest.json"),
-        objects=len(manifest["files"]) + 1,
+        checksums=sha(root / "SHA256SUMS"),
+        objects=len(manifest["files"]) + 2,
         bytes=sum(x["bytes"] for x in manifest["files"].values())
-        + (root / "manifest.json").stat().st_size,
+        + (root / "manifest.json").stat().st_size
+        + (root / "SHA256SUMS").stat().st_size,
     )
     original = pd.read_parquet(OBS) if trial else observations()
     for view in package.VIEWS:

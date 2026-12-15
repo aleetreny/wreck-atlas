@@ -433,7 +433,8 @@ def assemble(joined, which):
     gal, ext = attach(
         rows,
         c,
-        pd.read_json(RELIEF / "base.json", dtype={"source_id": str}),
+        # Preserve the exact grid spacing and coverage that generated the relief.
+        pd.DataFrame.from_records(json.loads((RELIEF / "base.json").read_bytes())),
         pd.read_parquet(media.METADATA),
     )
     tiers(c)

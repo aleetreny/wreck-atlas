@@ -142,7 +142,7 @@ def clusters(c):
     obs["distinct_location"] = ~obs.duplicated(["lat", "lon"])
     grids = []
     for r in range(1, 6):
-        indices = obs.h3_5.map(lambda s: h3.cell_to_parent(s, r))
+        indices = obs.h3_5.map(lambda s, level=r: h3.cell_to_parent(s, level))
         v = (
             obs.groupby(indices)
             .agg(
@@ -408,10 +408,19 @@ def allowed(root):
     return paths
 
 
+def checksums(root, files):
+    hashes = {name: entry["sha256"] for name, entry in files.items()}
+    hashes["manifest.json"] = sha(root / "manifest.json")
+    return "".join(f"{hashes[k]}  {k}\n" for k in sorted(hashes)).encode()
+
+
 def inventory(root):
     actual = {str(p.relative_to(root)) for p in root.rglob("*") if not p.is_dir()}
     expected = allowed(root)
-    check(expected == actual - {"manifest.json"}, "Unmanaged file or missing artifact")
+    sealed = (root / "manifest.json").exists()
+    indexes = {"manifest.json", "SHA256SUMS"} if sealed else set()
+    check(expected | indexes == actual, "Unmanaged file or missing artifact")
+    check(not any(p.is_symlink() for p in root.rglob("*")), "Link in package")
     files = {}
     for name in sorted(expected):
         f = root / name
@@ -423,6 +432,11 @@ def inventory(root):
         if name.endswith(".parquet"):
             entry.update(schema.describe(f))
         files[name] = entry
+    if sealed:
+        check(
+            (root / "SHA256SUMS").read_bytes() == checksums(root, files),
+            "Checksum list does not match the payload",
+        )
     return dict(
         schema="wreck-atlas/1b.1",
         navigation=False,
@@ -469,6 +483,7 @@ def build(stage, trial=False):
     manifest = inventory(stage)
     manifest["trial"] = trial
     atomic(stage / "manifest.json", json_bytes(manifest))
+    atomic(stage / "SHA256SUMS", checksums(stage, manifest["files"]))
     print("manifest", len(manifest["files"]), sha(stage / "manifest.json"))
 
 
