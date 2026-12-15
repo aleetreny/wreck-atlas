@@ -11,7 +11,7 @@ from pipeline.acquire import atomic
 
 BASE = Path(__file__).with_name("MODAL_BUDGET_LEDGER")
 LIMIT = Decimal("35.00")
-STOP_GPU = Decimal("32.00")
+STOP_GPU = Decimal("32.50")
 
 
 def total(jobs):
@@ -30,7 +30,7 @@ def reserve(jobs, name, hardware, seconds, estimate, ceiling):
     if seconds <= 0 or not 0 < estimate <= ceiling:
         raise ValueError("Invalid reservation")
     cap = LIMIT if hardware == "CPU" else STOP_GPU
-    if spent + ceiling > cap or (not jobs and ceiling >= 1):
+    if spent + ceiling > cap or ((not jobs or "pilot" in name) and ceiling >= 1):
         raise ValueError("Budget or pilot cap exceeded")
     jobs.append(
         dict(
@@ -109,7 +109,7 @@ def render(jobs):
     )
     md = f"""# Control de gasto de Modal
 
-Perfil `alejandrotreny100`. Límite total de 35 USD. Los trabajos GPU requieren que el gasto y la nueva reserva juntos no superen 32 USD.
+Perfil `alejandrotreny100`. Límite total de 35 USD. Los trabajos GPU requieren que el gasto y la nueva reserva juntos no superen {STOP_GPU} USD.
 
 Gasto conciliado de {used} USD, reservas de {pending} USD y saldo disponible de {LIMIT - used - pending} USD.
 
@@ -143,9 +143,9 @@ Gasto conciliado de {used} USD, reservas de {pending} USD y saldo disponible de 
     md += """
 ## Plan máximo por concepto
 
-Piloto de 0,90 USD, extracción de 8 USD, entrenamiento de 15 USD, inferencia de 6 USD y contingencia de 2,10 USD. Quedan 3 USD de margen sin asignar. El procesamiento local no consume esta partida.
+Fase 1B. Presupuesto orientativo acumulado de 10 USD para lenguaje, 5 USD para batimetría y 15 USD para aprendizaje y evaluación de visión, con margen para contingencias y cargos tardíos. Los pilotos de cada línea se incluyen en esos importes. La barrera de 32,50 USD deja al menos 2,50 USD de seguridad para gastos posteriores a los lanzamientos GPU. El gasto real anterior está incluido en el límite total.
 
-El libro registra una reserva a la vez. El techo debe incluir tiempo de arranque, construcción de imágenes, CPU, memoria, almacenamiento, transferencias y reintentos. Si no se puede acotar el coste de un trabajo, se ejecuta localmente. Antes del siguiente trabajo se exige conciliación con facturación atribuible del proveedor. Este control opera en el proyecto y no modifica la cuenta compartida.
+El libro registra una reserva a la vez. El techo debe incluir tiempo de arranque, construcción de imágenes, CPU, memoria, almacenamiento, transferencias y reintentos. Si el coste no se puede acotar, se reduce el lote antes de reservarlo. Los trabajos de Fase 1B usan us-east y un límite explícito de tiempo y concurrencia. Antes del siguiente trabajo se exige conciliación con facturación atribuible del proveedor. Este control opera en el proyecto y no modifica la cuenta compartida.
 """
     atomic(BASE.with_suffix(".json"), (json.dumps(d, indent=2) + "\n").encode())
     atomic(BASE.with_suffix(".md"), md.encode())
