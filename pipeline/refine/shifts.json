@@ -1,0 +1,274 @@
+{
+  "atlantic": {
+    "paired": 19957,
+    "directions": 32,
+    "original": {
+      "observed": 14541,
+      "shifted": 5396,
+      "observed_fraction": 0.7286165255298893,
+      "shifted_fraction": 0.27038131983765096
+    },
+    "dense": {
+      "observed": 17684,
+      "shifted": 11703,
+      "observed_fraction": 0.886105126020945,
+      "shifted_fraction": 0.5864107831838453
+    },
+    "profiles": {
+      "observed": 17478,
+      "shifted": 11077,
+      "observed_fraction": 0.8757829333066092,
+      "shifted_fraction": 0.5550433431878539
+    },
+    "context_review": {
+      "observed": 2239,
+      "shifted": 181,
+      "observed_fraction": 0.11219121110387333,
+      "shifted_fraction": 0.009069499423761087
+    },
+    "profiles_review": {
+      "observed": 3013,
+      "shifted": 216,
+      "observed_fraction": 0.15097459538006713,
+      "shifted_fraction": 0.010823270030565716
+    }
+  },
+  "gulf": {
+    "paired": 1944,
+    "directions": 32,
+    "original": {
+      "observed": 573,
+      "shifted": 101,
+      "observed_fraction": 0.29475308641975306,
+      "shifted_fraction": 0.051954732510288065
+    },
+    "dense": {
+      "observed": 987,
+      "shifted": 591,
+      "observed_fraction": 0.5077160493827161,
+      "shifted_fraction": 0.30401234567901236
+    },
+    "profiles": {
+      "observed": 929,
+      "shifted": 555,
+      "observed_fraction": 0.47788065843621397,
+      "shifted_fraction": 0.2854938271604938
+    },
+    "context_review": {
+      "observed": 158,
+      "shifted": 2,
+      "observed_fraction": 0.08127572016460906,
+      "shifted_fraction": 0.00102880658436214
+    },
+    "profiles_review": {
+      "observed": 227,
+      "shifted": 6,
+      "observed_fraction": 0.11676954732510288,
+      "shifted_fraction": 0.0030864197530864196
+    }
+  },
+  "ireland": {
+    "paired": 517,
+    "directions": 32,
+    "original": {
+      "observed": 458,
+      "shifted": 196,
+      "observed_fraction": 0.8858800773694391,
+      "shifted_fraction": 0.379110251450677
+    },
+    "dense": {
+      "observed": 485,
+      "shifted": 340,
+      "observed_fraction": 0.9381044487427466,
+      "shifted_fraction": 0.6576402321083172
+    },
+    "profiles": {
+      "observed": 485,
+      "shifted": 313,
+      "observed_fraction": 0.9381044487427466,
+      "shifted_fraction": 0.6054158607350096
+    },
+    "context_review": {
+      "observed": 128,
+      "shifted": 0,
+      "observed_fraction": 0.24758220502901354,
+      "shifted_fraction": 0.0
+    },
+    "profiles_review": {
+      "observed": 320,
+      "shifted": 0,
+      "observed_fraction": 0.6189555125725339,
+      "shifted_fraction": 0.0
+    }
+  },
+  "lakes": {
+    "paired": 1779,
+    "directions": 32,
+    "original": {
+      "observed": 790,
+      "shifted": 466,
+      "observed_fraction": 0.4440697020798201,
+      "shifted_fraction": 0.26194491287240024
+    },
+    "dense": {
+      "observed": 1229,
+      "shifted": 1034,
+      "observed_fraction": 0.6908375491849353,
+      "shifted_fraction": 0.5812254075323215
+    },
+    "profiles": {
+      "observed": 1222,
+      "shifted": 973,
+      "observed_fraction": 0.68690275435638,
+      "shifted_fraction": 0.5469364811691961
+    },
+    "context_review": {
+      "observed": 239,
+      "shifted": 5,
+      "observed_fraction": 0.134345137717819,
+      "shifted_fraction": 0.002810567734682406
+    },
+    "profiles_review": {
+      "observed": 324,
+      "shifted": 13,
+      "observed_fraction": 0.1821247892074199,
+      "shifted_fraction": 0.007307476110174255
+    }
+  },
+  "pacific": {
+    "paired": 3002,
+    "directions": 32,
+    "original": {
+      "observed": 1783,
+      "shifted": 868,
+      "observed_fraction": 0.5939373750832778,
+      "shifted_fraction": 0.28914057295136575
+    },
+    "dense": {
+      "observed": 2459,
+      "shifted": 1795,
+      "observed_fraction": 0.8191205862758161,
+      "shifted_fraction": 0.5979347101932045
+    },
+    "profiles": {
+      "observed": 2409,
+      "shifted": 1676,
+      "observed_fraction": 0.8024650233177881,
+      "shifted_fraction": 0.558294470353098
+    },
+    "context_review": {
+      "observed": 211,
+      "shifted": 4,
+      "observed_fraction": 0.07028647568287807,
+      "shifted_fraction": 0.0013324450366422385
+    },
+    "profiles_review": {
+      "observed": 270,
+      "shifted": 10,
+      "observed_fraction": 0.0899400399733511,
+      "shifted_fraction": 0.0033311125916055963
+    }
+  },
+  "australia": {
+    "paired": 196,
+    "directions": 32,
+    "original": {
+      "observed": 88,
+      "shifted": 134,
+      "observed_fraction": 0.4489795918367347,
+      "shifted_fraction": 0.6836734693877551
+    },
+    "dense": {
+      "observed": 164,
+      "shifted": 168,
+      "observed_fraction": 0.8367346938775511,
+      "shifted_fraction": 0.8571428571428571
+    },
+    "profiles": {
+      "observed": 164,
+      "shifted": 159,
+      "observed_fraction": 0.8367346938775511,
+      "shifted_fraction": 0.8112244897959183
+    },
+    "context_review": {
+      "observed": 9,
+      "shifted": 0,
+      "observed_fraction": 0.04591836734693878,
+      "shifted_fraction": 0.0
+    },
+    "profiles_review": {
+      "observed": 9,
+      "shifted": 3,
+      "observed_fraction": 0.04591836734693878,
+      "shifted_fraction": 0.015306122448979591
+    }
+  },
+  "uk": {
+    "paired": 381,
+    "directions": 32,
+    "original": {
+      "observed": 80,
+      "shifted": 42,
+      "observed_fraction": 0.2099737532808399,
+      "shifted_fraction": 0.11023622047244094
+    },
+    "dense": {
+      "observed": 337,
+      "shifted": 228,
+      "observed_fraction": 0.884514435695538,
+      "shifted_fraction": 0.5984251968503937
+    },
+    "profiles": {
+      "observed": 337,
+      "shifted": 215,
+      "observed_fraction": 0.884514435695538,
+      "shifted_fraction": 0.5643044619422573
+    },
+    "context_review": {
+      "observed": 0,
+      "shifted": 0,
+      "observed_fraction": 0.0,
+      "shifted_fraction": 0.0
+    },
+    "profiles_review": {
+      "observed": 12,
+      "shifted": 0,
+      "observed_fraction": 0.031496062992125984,
+      "shifted_fraction": 0.0
+    }
+  },
+  "lobo": {
+    "paired": 27199,
+    "directions": 32,
+    "original": {
+      "observed": 18145,
+      "shifted": 7027,
+      "observed_fraction": 0.6671201147100997,
+      "shifted_fraction": 0.2583550865840656
+    },
+    "dense": {
+      "observed": 22844,
+      "shifted": 15463,
+      "observed_fraction": 0.839883819258061,
+      "shifted_fraction": 0.5685135482922167
+    },
+    "profiles": {
+      "observed": 22523,
+      "shifted": 14594,
+      "observed_fraction": 0.8280819147762786,
+      "shifted_fraction": 0.5365638442589801
+    },
+    "context_review": {
+      "observed": 2975,
+      "shifted": 192,
+      "observed_fraction": 0.10937902128754734,
+      "shifted_fraction": 0.007059083054524063
+    },
+    "profiles_review": {
+      "observed": 4154,
+      "shifted": 245,
+      "observed_fraction": 0.15272620316923416,
+      "shifted_fraction": 0.00900768410603331
+    }
+  }
+}
