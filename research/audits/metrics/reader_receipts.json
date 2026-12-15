@@ -1,19 +1,19 @@
 {
-  "distinct": 57287,
-  "input_sha256": "f9beaa984e0e7e76a78f63514ba6cd87d6309c3ea7a92b9c3b4a225598253a4f",
-  "log_sha256": "3fbcbe607b65095d08a4f175b90d731c0fcd6b4a9c4a8759f415882914493a91",
-  "narratives": 82842,
+  "distinct": 60146,
+  "input_sha256": "66ecbe557f4879645eebc66dc71b9c4b5ea0d10467683703d025736f56dbc70d",
+  "log_sha256": "c9e2ec82bcde170c006b7d04f58e31b280bf4f884b8b520fe59fe4e744c41dbe",
+  "narratives": 85903,
   "prompt": "d6dda9f1c2b1",
   "reasons": {
     "Expecting value: line 1 column 4 (char 3)": 1,
     "Unterminated string starting at: line 1 column 35 (char 34)": 1,
-    "code": 1793,
+    "code": 1854,
     "schema": 9,
     "unsubstantiated port": 85,
     "year": 99
   },
-  "rejected": 1988,
-  "retried": 2172,
+  "rejected": 2049,
+  "retried": 2242,
   "revision": "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b",
   "sources": {
     "ADRI": {
@@ -112,9 +112,9 @@
       "valid": 879
     },
     "WIID": {
-      "narratives": 595,
-      "unique": 508,
-      "valid": 584
+      "narratives": 3656,
+      "unique": 3367,
+      "valid": 3580
     },
     "ZUID": {
       "narratives": 79,
@@ -162,5 +162,5 @@
       "valid": 3332
     }
   },
-  "valid": 55299
+  "valid": 58097
 }

@@ -11,6 +11,7 @@ async function run(){
   const db=await wasm.createDuckDB({mvp:{mainModule:path.join(dist,'duckdb-mvp.wasm')},eh:{mainModule:path.join(dist,'duckdb-eh.wasm')}},new wasm.VoidLogger(),wasm.NODE_RUNTIME)
   await db.instantiate()
   for(const name of ['globalwrecks.parquet','routes.parquet','ports.parquet','globalwrecks.duckdb'])db.registerFileBuffer(name,buf(name))
+  db.registerFileBuffer('unlocated.parquet',buf('../satellites/unlocated.parquet'))
   const con=db.connect()
   const n=query=>Number(con.query(query).get(0).n)
   const total=n("select count(*) n from read_parquet('globalwrecks.parquet')")
@@ -28,6 +29,14 @@ async function run(){
   assert.equal(n('select count(*) n from atlas.globalwrecks'),total)
   assert.equal(n('select count(*) n from atlas.routes'),routes)
   console.log('DuckDB in Wasm',total,routes)
+  const unlocated=n("select count(*) n from 'unlocated.parquet'")
+  assert.equal(unlocated,JSON.parse(fs.readFileSync(path.join(root,'../manifest.json'))).files['satellites/unlocated.parquet'].rows)
+  assert.equal(n("select count(*) n from 'unlocated.parquet' u join atlas.observations o using(rid)"),0)
+  assert.ok(n("select count(*) n from 'unlocated.parquet' where source='WIID' and license='CC-BY-4.0' and status='unlocated'")>0)
+  for(const side of ['origin','destination']){
+    assert.equal(n("select count(*) n from 'unlocated.parquet' u left join atlas.ports p on u."+side+"_id=p.port_id where u."+side+"_id is not null and p.port_id is null"),0)
+  }
+  console.log('Documentary records without positions',unlocated)
   const ocean=n("select sum(observed_count) n from atlas.ocean_r4")
   assert.ok(ocean>0 && ocean<=total)
   for (const res of [2,3]) assert.equal(n("select sum(observed_count) n from atlas.ocean_r"+res),ocean)

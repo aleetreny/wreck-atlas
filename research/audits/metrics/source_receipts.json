@@ -1,9 +1,9 @@
 {
   "sources": {
     "catalog": {
-      "n": 10048,
-      "retained_bytes": 1200599287,
-      "inventory_sha256": "84e5818cf03a303e1cecf35f6cb877274ff99287a9b210c85bad4fdecf633ed0"
+      "n": 10051,
+      "retained_bytes": 1206563156,
+      "inventory_sha256": "03539d1216496dcabeb8908f4cda650595f6102431ca29cd8696bdcf6b2a0e7a"
     },
     "regional": {
       "n": 247,
@@ -27,6 +27,25 @@
       "received": 2586,
       "missing": 0
     }
+  },
+  "wiid": {
+    "source": "https://data.gov.ie/dataset/national-monuments-service-wreck-inventory-of-ireland",
+    "license": "CC-BY-4.0",
+    "credit": "National Monuments Service, Government of Ireland",
+    "rows": 17981,
+    "sha256": "ad657d26eb8a43824976ea1751538226c1af34626f680715667f255f108f2f0d",
+    "located": 3564,
+    "unlocated": 14417,
+    "decisions": {
+      "no_position": 14405,
+      "third_party": 10,
+      "non_vessel": 2
+    },
+    "narratives": 3061,
+    "distinct": 2859,
+    "distinct80": 1938,
+    "with_year": 13829,
+    "with_name": 11100
   },
   "regional_rows": 71029,
   "regional_sha256": "ff82f0a2fa997a058e9cf0604425dfbea27f6f82cb0a9313ef04c328151ab412",

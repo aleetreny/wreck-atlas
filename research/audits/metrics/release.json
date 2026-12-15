@@ -1,5 +1,5 @@
 {
-  "content_bytes": 432124687,
+  "content_bytes": 432651606,
   "details": {
     "entities": 123168,
     "features": 917079,
@@ -22,7 +22,7 @@
     "hydrographic": 69616,
     "report": 34189
   },
-  "manifest_sha256": "b62ff6d591df43e7c2198b0847a371ce3d97db025845a37b37541e6a43e0bf99",
+  "manifest_sha256": "42f8ae3d00416f611744193026ffde77643c2ad54dca6a94691d71bd95296c19",
   "modal_spend_usd": "0.02244843",
   "named": 58631,
   "navigation": false,

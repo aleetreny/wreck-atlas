@@ -51,6 +51,7 @@ NONSHIP = re.compile(
     r"^(flying fortress bomber|aircraft$|airplane$|aeroplane$|vehicle|structure|fishing farm|mobile crane|platform|float/|stones/|cables/|helicopter|anchor|dolphins/|explosives/|reef|boiler/|buoy|cement/|equipment|caisson|metal|pipes/|storage tank|light$|container$|lighthouse|beacon|fisherman's fastener|monolith/|mulberry unit|bombardon|wellhead|wood$|bridge)",
     re.I,
 )
+NAMELESS = r"(?i)(?:UNNAMED WRECK|UNIDENTIFIED WRECK|UNKNOWN(?: \(.+\)| \d{4})?|NAME UNKNOWN|WRECKS)"
 MISSING = {
     "",
     "n/a",
@@ -608,9 +609,20 @@ def replay_pilot():
 
 
 def build():
+    from pipeline.wiid import unlocated
+
     frame = pd.DataFrame.from_records(
         r
-        for func in (ukho, europe, us, archaeology, enrichment, extra, admission.rows)
+        for func in (
+            ukho,
+            europe,
+            us,
+            archaeology,
+            enrichment,
+            extra,
+            admission.rows,
+            unlocated,
+        )
         for r in func()
     )
     non_boats = frame.name.str.fullmatch(
@@ -618,10 +630,7 @@ def build():
         na=False,
     )
     frame.loc[non_boats & frame.exclusion.isna(), "exclusion"] = "non_vessel"
-    nameless = frame.name.str.fullmatch(
-        r"(?i)(?:UNNAMED WRECK|UNIDENTIFIED WRECK|UNKNOWN(?: \(.+\)| \d{4})?|NAME UNKNOWN|WRECKS)",
-        na=False,
-    )
+    nameless = frame.name.str.fullmatch(NAMELESS, na=False)
     frame.loc[nameless, "name"] = None
     secondary = frame.provider.str.contains(r"wrecksite|gmwd", case=False, na=False)
     secondary |= frame.secondary_record.eq(True)

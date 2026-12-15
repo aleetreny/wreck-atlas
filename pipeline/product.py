@@ -382,8 +382,14 @@ def build():
                 "source_url",
                 "license",
                 "status",
+                "loss_date",
             ]
-        ],
+        ].merge(
+            fields[["rid", *FIELDS, "origin_id", "destination_id"]],
+            on="rid",
+            how="left",
+            validate="1:1",
+        ),
         SAT / "unlocated.parquet",
     )
     norway = obs.loc[

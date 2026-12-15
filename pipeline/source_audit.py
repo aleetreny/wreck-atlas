@@ -11,7 +11,7 @@ from scipy.spatial import cKDTree
 
 from pipeline.acquire import RAW, atomic, sha
 from pipeline.basins import sphere
-from pipeline.normalize import WORK
+from pipeline.normalize import NAMELESS, WORK
 
 REG = RAW.parent / "regional"
 
@@ -98,6 +98,60 @@ def ontario():
     )
 
 
+def ireland():
+    from pipeline import wiid
+
+    d = pd.read_parquet(
+        WORK / "observations.parquet", filters=[("source", "=", "WIID")]
+    )
+    items = pd.DataFrame(wiid.unlocated()).set_index("source_id")
+    items.loc[items.name.str.fullmatch(NAMELESS, na=False), "name"] = None
+    items["year_sunk"] = items.year_sunk.astype("Int32")
+    extra = d[d.status.eq("unlocated")].set_index("source_id")
+    cols = [
+        "lat",
+        "lon",
+        "license",
+        "source_url",
+        "name",
+        "ship_type",
+        "narrative",
+        "loss_date",
+        "year_sunk",
+        "exclusion",
+    ]
+    pd.testing.assert_frame_equal(
+        items[cols].sort_index(),
+        extra[cols].sort_index(),
+        check_dtype=False,
+        check_exact=True,
+    )
+    bulk = pd.read_csv(wiid.BULK / "full.csv", dtype=str, keep_default_na=False)
+    if not (
+        d.source_id.is_unique
+        and set(d.source_id) == set(bulk["Wreck No"])
+        and extra[["lat", "lon"]].isna().all(axis=None)
+    ):
+        raise ValueError("WIID coverage or unlocated placeholder mismatch")
+    selected = extra[extra.exclusion.eq("no_position")]
+    long = selected.narrative.dropna()
+    return {
+        "source": wiid.CATALOGUE,
+        "license": "CC-BY-4.0",
+        "credit": wiid.CREDIT,
+        "rows": len(d),
+        "sha256": sha(wiid.BULK / "full.csv"),
+        "located": len(d) - len(extra),
+        "unlocated": len(extra),
+        "decisions": extra.exclusion.value_counts().to_dict(),
+        "narratives": len(long),
+        "distinct": long.nunique(),
+        "distinct80": long[long.str.len() >= 80].nunique(),
+        "with_year": int(selected.year_sunk.notna().sum()),
+        "with_name": int(selected.name.notna().sum()),
+    }
+
+
 def inspect(strict):
     summary = json.loads((WORK / "regional/summary.json").read_bytes())
     regional = pd.read_parquet(WORK / "regional/records.parquet")
@@ -113,6 +167,7 @@ def inspect(strict):
     report = dict(
         sources={p.name: receipts(p) for p in [RAW, REG, RAW.parent / "spatial"]},
         details=identifiers(),
+        wiid=ireland(),
         regional_rows=len(regional),
         regional_sha256=digest,
         ontario_chart_overlap=ontario(),

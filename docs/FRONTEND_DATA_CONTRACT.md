@@ -60,7 +60,7 @@ Los recursos de `satellites/` no se incorporan al archivo DuckDB principal ni se
 - `mass_by_sa.parquet` y `shom_by_sa.parquet` mantienen separadas las adaptaciones de [MaSS](https://mass.cultureelerfgoed.nl/en/credits) y [Shom](https://doi.org/10.17183/EPAVES_OBSTRUCTIONS) bajo [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Conservar atribución, enlace y cambios, respetando la licencia de la adaptación. Se omiten posiciones.
 - `norway_nlod.parquet` conserva las fichas del registro noruego Riksantikvaren y su crédito bajo [NLOD 1.0](https://data.norge.no/nlod/en/1.0), sin localizaciones ni registros retirados.
 - `wikidata.parquet` relaciona enlaces de Wikidata con `wreck_id` por coincidencia no ambigua de nombre y proximidad. La licencia del enlace no cubre el texto de Wikipedia ni las imágenes de Commons. Consultar sus condiciones antes de reproducirlos.
-- `retired_ukho.parquet` conserva antecedentes documentales retirados con nombre y fecha. `unlocated.parquet` reúne fichas admitidas por derechos que carecen de coordenadas válidas. Ambas omiten posiciones. No sumar estas filas al total de entidades.
+- `retired_ukho.parquet` conserva antecedentes documentales retirados con nombre y fecha. `unlocated.parquet` reúne fichas admitidas por derechos que carecen de coordenadas válidas. Ambas omiten posiciones. No sumar estas filas al total de entidades. El archivo sin posición añade `loss_date`, las 15 variables históricas y los identificadores opcionales de puerto `origin_id` y `destination_id`. Estos se consultan por `port_id` en `core/ports.parquet`. Pueden existir puertos documentados sin lugar de hundimiento. Nunca dibujar el viaje como si hubiera un tercer punto. Las filas de Irlanda con `source = 'WIID'` en este archivo proceden del [CSV del inventario nacional](https://data.gov.ie/dataset/national-monuments-service-wreck-inventory-of-ireland) y se identifican mediante `source_id`. La normalización elimina la posición centinela y las descripciones sin publicar. Crédito a National Monuments Service, Government of Ireland, CC BY 4.0. Las referencias con geometría se consultan por separado en el núcleo.
 
 Los GeoParquet de `context_by_sa/` pertenecen a la [colección histórica del UK Data Service](https://reshare.ukdataservice.ac.uk/853711/) de Alvarez-Palau y colaboradores, 2019. La adaptación conserva [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) y queda fuera de la base principal y de los modelos. Mostrar el crédito de `credit`, el DOI de `source` y la licencia de `license_url`. La geometría usa EPSG:4326, WKB y orden longitud, latitud.
 
@@ -143,7 +143,7 @@ Servir los objetos pesados por separado de la futura aplicación, respetando los
 
 ## Medidas de la entrega local
 
-El manifiesto contiene 8.962 archivos y 432.124.687 bytes de contenido. El índice raíz ocupa 1.500.104 bytes adicionales. Su SHA-256 es `b62ff6d591df43e7c2198b0847a371ce3d97db025845a37b37541e6a43e0bf99`.
+El manifiesto contiene 8.962 archivos y 432.651.606 bytes de contenido. El índice raíz ocupa 1.502.046 bytes adicionales. Su SHA-256 es `42f8ae3d00416f611744193026ffde77643c2ad54dca6a94691d71bd95296c19`.
 
 Los activos de galería se agrupan por formato. El manifiesto especifica cada ruta y huella individual.
 
@@ -157,10 +157,10 @@ Los activos de galería se agrupan por formato. El manifiesto especifica cada ru
 | `context_by_sa/ports.geo.parquet` | 32.617 | 479 |
 | `context_by_sa/routes.geo.parquet` | 1.478.348 | 2.652 |
 | `core/clusters.parquet` | 1.553.215 | 38.283 |
-| `core/credits.json` | 10.578 | — |
+| `core/credits.json` | 10.739 | — |
 | `core/gallery.json` | 2.990.912 | 2.972 |
 | `core/gallery.parquet` | 189.488 | 2.972 |
-| `core/globalwrecks.duckdb` | 131.084.288 | — |
+| `core/globalwrecks.duckdb` | 131.346.432 | — |
 | `core/globalwrecks.geo.parquet` | 9.367.218 | 123.168 |
 | `core/globalwrecks.parquet` | 7.730.519 | 123.168 |
 | `core/observations.parquet` | 3.675.763 | 135.427 |
@@ -193,7 +193,7 @@ Los activos de galería se agrupan por formato. El manifiesto especifica cada ru
 | `satellites/norway_nlod.parquet` | 51.496 | 3.526 |
 | `satellites/retired_ukho.parquet` | 203.201 | 6.131 |
 | `satellites/shom_by_sa.parquet` | 89.077 | 4.787 |
-| `satellites/unlocated.parquet` | 32.013 | 1.495 |
+| `satellites/unlocated.parquet` | 296.627 | 15.900 |
 | `satellites/wikidata.parquet` | 219.375 | 11.848 |
 | `gallery/*.json` | 9.518.608 | 2.052 |
 | `gallery/*.png` | 24.354.696 | 2.052 |
@@ -319,7 +319,7 @@ Mismos campos que `core/globalwrecks.parquet`, con `geometry binary` adicional.
 
 ### `satellites/unlocated.parquet`
 
-`rid large_string`, `name large_string`, `ship_type large_string`, `year_sunk int32` [1629, 2001], `source large_string`, `source_id large_string`, `source_url large_string`, `license large_string`, `status large_string`.
+`rid large_string`, `name large_string`, `ship_type large_string`, `year_sunk int32` [690, 2013], `source large_string`, `source_id large_string`, `source_url large_string`, `license large_string`, `status large_string`, `loss_date large_string`, `origin_port large_string`, `destination_port large_string`, `year_built int32` [1564, 2002], `shipyard large_string`, `build_city large_string`, `owner large_string`, `propulsion_type large_string`, `engine_hp int32` [4, 200], `engine_hp_unit large_string`, `cause_primary large_string`, `cause_secondary large_string`, `attacking_vessel large_string`, `lives_lost int32` [0, 380], `cargo_category large_string`, `ppw_risk_proxy large_string`, `origin_id large_string`, `destination_id large_string`.
 
 ### `satellites/wikidata.parquet`
 

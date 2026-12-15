@@ -46,8 +46,9 @@ WAM,admitted,897,868,811,641,614
 WAM,non_wreck_or_refloated,61,59,47,25,25
 WD,enrichment_only,31006,0,0,0,0
 WIID,admitted,2815,594,507,451,435
-WIID,non_vessel,8,1,1,1,1
-WIID,third_party,741,0,0,0,0
+WIID,no_position,14405,3061,2859,2009,1938
+WIID,non_vessel,10,1,1,1,1
+WIID,third_party,751,0,0,0,0
 ZUID,admitted,76,76,73,55,55
 ZUID,fragment,3,3,3,3,3
 external_carib_bermuda,rights_or_publication_review,24,24,3,17,2

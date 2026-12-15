@@ -6,7 +6,7 @@ import os
 import duckdb
 import pandas as pd
 
-from pipeline import admission, chart_assets, schema
+from pipeline import admission, chart_assets, schema, wiid
 from pipeline.acquire import atomic, sha
 from pipeline.normalize import LINKS
 from pipeline.product import APPROVED, CORE, OUT, save
@@ -18,7 +18,8 @@ CREDITS = {
     "ENC": "NOAA Office of Coast Survey, ENC Direct to GIS. Derived, not for navigation.",
     "INFOMAR": "Contains Irish Public Sector Data (Geological Survey Ireland & Marine Institute) licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence.",
     "HERITAGE": "EMODnet Human Activities, Heritage Shipwrecks. Original providers retained in observations.",
-    "WIID": "National Monuments Service, Wreck Inventory of Ireland Database, Geological Survey Ireland and Marine Institute.",
+    "WIID": wiid.CREDIT
+    + ". Wreck Inventory of Ireland Database. Geological Survey Ireland and Marine Institute. Normalized and filtered by WreckAtlas.",
     "DARMC": "Digital Atlas of Roman and Medieval Civilizations, Harvard University. DOI 10.7910/DVN/WG4E6Y. Approximate positions.",
     "NMRW": "© Crown copyright: Royal Commission on the Ancient and Historical Monuments of Wales.",
     "NRHE": "Contains Historic Environment Scotland and OS data © Historic Environment Scotland and Crown Copyright and database right 2026, licensed under the Open Government Licence v3.0.",
@@ -37,6 +38,7 @@ def credits():
         for k, v in APPROVED.items()
         if k not in admission.LICENSE
     }
+    src["WIID"]["bulk"] = wiid.CATALOGUE
     if admission.SOURCE.exists():
         df = pd.read_parquet(admission.SOURCE)
         for raw, (k, _, v, credit, _) in admission.POLICY.items():

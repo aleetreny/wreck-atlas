@@ -15,7 +15,7 @@ from pmtiles.reader import MmapSource, Reader, all_tiles
 from pipeline.bundle import MANIFEST, inventory
 from pipeline.check_ocean import check_assets, check_spatial
 from pipeline.historic_ports import build as check_context
-from pipeline.product import BUNDLES, CORE, OUT, WORK, approved
+from pipeline.product import APPROVED, BUNDLES, CORE, OUT, WORK, approved
 from pipeline.tiles import EXTENT, LAYERS, MAX_LAT, project
 
 
@@ -40,6 +40,35 @@ def verify_ports(core):
 def check(ok, label):
     if not ok:
         raise ValueError(label)
+
+
+def verify_unlocated(orig):
+    from pipeline.extract import FIELDS
+
+    base = orig[orig.exclusion.eq("no_position") & orig.source.isin(APPROVED)]
+    check(base.license.eq(base.source.map(APPROVED)).all(), "Unapproved archive")
+    labels = [
+        "name",
+        "ship_type",
+        "year_sunk",
+        "source",
+        "source_id",
+        "source_url",
+        "license",
+        "status",
+        "loss_date",
+    ]
+    fields = pd.read_parquet(
+        WORK / "fields.parquet", columns=["rid", *FIELDS, "origin_id", "destination_id"]
+    )
+    expected = base[labels].join(fields.set_index("rid"), how="left", validate="1:1")
+    archive = pd.read_parquet(OUT / "satellites/unlocated.parquet").set_index("rid")
+    pd.testing.assert_frame_equal(
+        archive.sort_index(), expected.sort_index(), check_exact=True
+    )
+    ports = set(pd.read_parquet(CORE / "ports.parquet", columns=["port_id"]).port_id)
+    for col in ["origin_id", "destination_id"]:
+        check(set(archive[col].dropna()) <= ports, "Orphan archival port")
 
 
 def verify_tiles(core):
@@ -156,6 +185,7 @@ def verify():
     obs = pd.read_parquet(CORE / "observations.parquet")
     core = pd.read_parquet(CORE / "globalwrecks.parquet")
     orig = pd.read_parquet(WORK / "observations.parquet").set_index("rid")
+    verify_unlocated(orig)
     check(
         set(obs.rid) == set(orig[orig.exclusion.isna()].index) == set(d.rid)
         and obs.rid.is_unique,
