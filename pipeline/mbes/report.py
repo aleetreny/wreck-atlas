@@ -4,7 +4,8 @@ import json
 from importlib.metadata import version
 from pathlib import Path
 
-from acquire import GALLERY, PRIVATE, WORK, save, sha
+from acquire import PRIVATE, WORK, save, sha
+from gallery import base_digest
 from grid import secure
 
 
@@ -26,8 +27,9 @@ def run():
             "extension",
         ]
     }
-    if not report["checks"]["weight_replay"] or report["checks"]["index_sha256"] != sha(
-        GALLERY / "index.json"
+    if (
+        not report["checks"]["weight_replay"]
+        or report["checks"]["index_sha256"] != base_digest()
     ):
         raise ValueError("Rerun check.py --rescore before release")
     folds = report["seamless"]
@@ -123,7 +125,7 @@ def run():
         ]
     }
     report["input_manifest_sha256"] = sha(Path(__file__).with_name("inputs.json"))
-    report["gallery_index_sha256"] = sha(GALLERY / "index.json")
+    report["gallery_index_sha256"] = base_digest()
     save(Path(__file__).with_name("metrics.json"), report)
     save(
         PRIVATE / "manifest.json",

@@ -110,7 +110,27 @@ def write_cog(file, src, bounds, z):
         tmp.unlink(missing_ok=True)
 
 
+def base_digest():
+    rows = json.loads((GALLERY / "index.json").read_bytes())
+    base = [r for r in rows if r["product"] != "EA"]
+    return sha256(
+        json.dumps(base, ensure_ascii=False, allow_nan=False, indent=2).encode()
+    ).hexdigest()
+
+
 def generate():
+    index = GALLERY / "index.json"
+    previous = json.loads(index.read_bytes()) if index.exists() else []
+    extras = [r for r in previous if r["product"] == "EA"]
+    for row in extras:
+        for k in ["cog", "profile", "png"]:
+            file = GALLERY / row[k]
+            if (
+                file.parent != GALLERY
+                or file.is_symlink()
+                or sha(file) != row[k + "_sha256"]
+            ):
+                raise ValueError("Invalid supplemental asset")
     df = points()
     paths = [
         p for p in inputs(True) if not p.name.startswith(("au_", "depth_"))
@@ -192,9 +212,14 @@ def generate():
                     "profile_sha256": sha(js),
                 }
     rows = [entries[k] for k in sorted(entries)]
-    save(GALLERY / "index.json", rows)
+    if extras and rows != [r for r in previous if r["product"] != "EA"]:
+        raise ValueError(
+            "Base changed under EA extension. Rebuild in a fresh release directory"
+        )
+    combined = sorted(rows + extras, key=lambda r: (r["source"], r["source_id"]))
+    save(index, combined)
     # Delete only obsolete files owned by this generator.
-    known = {r[k] for r in rows for k in ("png", "profile", "cog")}
+    known = {r[k] for r in combined for k in ("png", "profile", "cog")}
     for suffix in ("png", "json", "tif"):
         for file in GALLERY.glob("?" * 24 + "." + suffix):
             if file.name not in known and all(

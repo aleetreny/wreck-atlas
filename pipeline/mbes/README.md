@@ -71,3 +71,5 @@ export PYTHONPATH="$PWD/pipeline/mbes:$PWD/_local/deps:$PWD"
 ```
 
 El lector usa la instantánea inicial reconstruible con `pipeline.normalize.replay_pilot`. La ejecución MBES solo lee los cuatro catálogos previstos. Se verificó que los 70.029 identificadores y las coordenadas que consumió son los mismos tras aplicar los filtros de admisión actualizados. La validación espacial de producción debe usar `model_points.parquet`, que incorpora el enlace posterior.
+
+Para añadir las viñetas y la evaluación británica de Environment Agency se ejecutan los [pasos de UK_SURVEY](../../research/audits/UK_SURVEY.md) después de crear la galería base. El control de integridad del paquete base sigue usando la huella SHA-256 solo de las primeras 2.030 fichas. Si ya hay registros EA, el generador los conserva y el verificador lanza también `python -m pipeline.uk_survey.previews --verify`. Un cambio en la base requiere reconstruir una versión independiente.

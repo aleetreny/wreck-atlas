@@ -4,6 +4,7 @@ import argparse
 import json
 import pickle
 import subprocess
+import sys
 from contextlib import ExitStack
 
 import numpy as np
@@ -12,7 +13,7 @@ import torch
 from acquire import GALLERY, POINTS, PRIVATE, RAW, WORK, save, sha
 from evidence import MANIFEST, inventory
 from features import EXCLUDE, TEST_RADIUS
-from gallery import CATALOGUE, CREDITS, thumbnail
+from gallery import CATALOGUE, CREDITS, base_digest, thumbnail
 from gallery import profile as transects
 from grid import REGIONS, eligibility, horizontal, mapper, points, secure
 from grid import read as depth
@@ -36,6 +37,18 @@ def validate_gallery(stack):
     official = {(a.source, a.source_id): a for a in points().itertuples()}
     seen = set()
     files = {"index.json"}
+    if any(row["product"] == "EA" for row in rows):
+        subprocess.run(
+            [sys.executable, "-m", "pipeline.uk_survey.previews", "--verify"],
+            check=True,
+        )
+        files.update(
+            row[k]
+            for row in rows
+            if row["product"] == "EA"
+            for k in ("cog", "profile", "png")
+        )
+        rows = [row for row in rows if row["product"] != "EA"]
     refs = {v["url"]: (k, v["sha256"]) for k, v in read(MANIFEST).items()}
     keys = {
         "source",
@@ -258,7 +271,7 @@ def run(rescore):
     ds = [RAW, WORK, PRIVATE, GALLERY]
     total = sum(f.stat().st_size for root in ds for f in root.rglob("*") if f.is_file())
     assert total < 28 * 1024**3
-    gallery_hash = sha(GALLERY / "index.json")
+    gallery_hash = base_digest()
     save(
         WORK / "checks.json",
         {

@@ -1,0 +1,1294 @@
+{
+  "campaign": "EA PM_1531",
+  "country": "GB",
+  "splits": {
+    "supervised": [
+      "atlantic",
+      "gulf",
+      "ireland",
+      "lakes",
+      "pacific"
+    ],
+    "ssl": [
+      "atlantic",
+      "fremantle",
+      "gulf",
+      "ireland",
+      "lakes",
+      "pacific",
+      "sydney"
+    ],
+    "shared_ids": 0,
+    "training_tiles_in_exclusion_zone": 0
+  },
+  "weights_sha256": {
+    "all_terrain.pkl": "fe9f76579f9155a1c76f9537221136c4fe329f52a292aba5c2a0f3290722cbde",
+    "all_ssl.pt": "7853715bbf2359307f0d5d33d68fc523206f047a3590276d04db5ee4f90cdbc2",
+    "all_probe.pkl": "fb82b93978ad58a6fab72db7a0094ee860660f9931aa0a687ef8bc751aaa3bb9",
+    "fit--1.pt": "49dc974e244c6a0673ac22cde04c137659447d7d2d14cadc0874a2a0798627c2",
+    "evaluation/australia_terrain.pkl": "98443585dfd30d4af0ac3fa837cf0f23701b2fdd89c2b73da946837286ab5c5e",
+    "evaluation/australia_context.pkl": "c1f06303bb47ae8c5bac4aff007a74b5fda70420266aa2ee814264254a787200"
+  },
+  "snapshot_sha256": "d9fa2b78162b807bac0f34d0aa0a6f7e8e9c812c49f55a26219fe9abade00398",
+  "mbes_metrics_sha256": "227f9cabdcaa2f62cb0be672b83d53283dee355ce3c435b2c65d5e03de0dc915",
+  "environment": {
+    "numpy": "2.5.5",
+    "pyproj": "3.8.0",
+    "rasterio": "1.5.2",
+    "scipy": "1.18.1",
+    "torch": "2.15.0",
+    "scikit-learn": "1.10.0"
+  },
+  "coverage": {
+    "north": {
+      "native": 60819054,
+      "negative": 60819054
+    },
+    "south": {
+      "native": 33350341,
+      "negative": 33350264
+    }
+  },
+  "any_measured": {
+    "mosaics": {
+      "north": {
+        "pixels": 859055,
+        "largest_4_connected_projected_km2": 4.03176,
+        "km2": 13.73389964975487,
+        "measured_4m": 957872,
+        "public": 20,
+        "eligible": 20,
+        "proposals": 140
+      },
+      "south": {
+        "pixels": 476892,
+        "largest_4_connected_projected_km2": 2.799296,
+        "km2": 7.62488113127892,
+        "measured_4m": 524633,
+        "public": 2,
+        "eligible": 2,
+        "proposals": 202
+      }
+    },
+    "km2": 21.35878078103379,
+    "n": 22,
+    "proposals": 342,
+    "models": {
+      "lrm": {
+        "curve": [
+          {
+            "budget": 0,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 1,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 5,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 10,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 25,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 50,
+            "tp": 0,
+            "fp": 1,
+            "fp_per_1000": 46.81915181637998,
+            "recall": 0.0,
+            "threshold": 2.0733590126037598
+          },
+          {
+            "budget": 100,
+            "tp": 0,
+            "fp": 2,
+            "fp_per_1000": 93.63830363275996,
+            "recall": 0.0,
+            "threshold": 1.984466552734375
+          },
+          {
+            "budget": 250,
+            "tp": 1,
+            "fp": 5,
+            "fp_per_1000": 234.0957590818999,
+            "recall": 0.045454545454545456,
+            "threshold": 1.702216625213623
+          },
+          {
+            "budget": 500,
+            "tp": 1,
+            "fp": 10,
+            "fp_per_1000": 468.1915181637998,
+            "recall": 0.045454545454545456,
+            "threshold": 1.4896583557128906
+          },
+          {
+            "budget": 1000,
+            "tp": 2,
+            "fp": 21,
+            "fp_per_1000": 983.2021881439796,
+            "recall": 0.09090909090909091,
+            "threshold": 1.2730653285980225
+          }
+        ],
+        "full_tp": 5,
+        "full_fp": 337,
+        "full_recall": 0.22727272727272727,
+        "full_fp_per_1000": 15778.054162120054,
+        "review100": {
+          "tp": 0,
+          "fp": 2,
+          "recall": 0.0,
+          "fp_per_1000": 93.63830363275996
+        },
+        "tp_at_100_by_radius": {
+          "35": 0,
+          "75": 0,
+          "150": 0
+        }
+      },
+      "terrain": {
+        "curve": [
+          {
+            "budget": 0,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 1,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 5,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 10,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 25,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 50,
+            "tp": 0,
+            "fp": 1,
+            "fp_per_1000": 46.81915181637998,
+            "recall": 0.0,
+            "threshold": 0.8158531242308946
+          },
+          {
+            "budget": 100,
+            "tp": 0,
+            "fp": 2,
+            "fp_per_1000": 93.63830363275996,
+            "recall": 0.0,
+            "threshold": 0.7192128996179671
+          },
+          {
+            "budget": 250,
+            "tp": 1,
+            "fp": 5,
+            "fp_per_1000": 234.0957590818999,
+            "recall": 0.045454545454545456,
+            "threshold": 0.4932978188136761
+          },
+          {
+            "budget": 500,
+            "tp": 2,
+            "fp": 10,
+            "fp_per_1000": 468.1915181637998,
+            "recall": 0.09090909090909091,
+            "threshold": 0.3776860311008675
+          },
+          {
+            "budget": 1000,
+            "tp": 3,
+            "fp": 21,
+            "fp_per_1000": 983.2021881439796,
+            "recall": 0.13636363636363635,
+            "threshold": 0.2842931240423669
+          }
+        ],
+        "full_tp": 5,
+        "full_fp": 337,
+        "full_recall": 0.22727272727272727,
+        "full_fp_per_1000": 15778.054162120054,
+        "review100": {
+          "tp": 0,
+          "fp": 2,
+          "recall": 0.0,
+          "fp_per_1000": 93.63830363275996
+        },
+        "tp_at_100_by_radius": {
+          "35": 0,
+          "75": 0,
+          "150": 0
+        }
+      },
+      "context": {
+        "curve": [
+          {
+            "budget": 0,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 1,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 5,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 10,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 25,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 50,
+            "tp": 0,
+            "fp": 1,
+            "fp_per_1000": 46.81915181637998,
+            "recall": 0.0,
+            "threshold": 0.5977086533831043
+          },
+          {
+            "budget": 100,
+            "tp": 0,
+            "fp": 2,
+            "fp_per_1000": 93.63830363275996,
+            "recall": 0.0,
+            "threshold": 0.4210887647480241
+          },
+          {
+            "budget": 250,
+            "tp": 2,
+            "fp": 5,
+            "fp_per_1000": 234.0957590818999,
+            "recall": 0.09090909090909091,
+            "threshold": 0.3073461463662499
+          },
+          {
+            "budget": 500,
+            "tp": 3,
+            "fp": 10,
+            "fp_per_1000": 468.1915181637998,
+            "recall": 0.13636363636363635,
+            "threshold": 0.21214315527528496
+          },
+          {
+            "budget": 1000,
+            "tp": 5,
+            "fp": 21,
+            "fp_per_1000": 983.2021881439796,
+            "recall": 0.22727272727272727,
+            "threshold": 0.1375197322299494
+          }
+        ],
+        "full_tp": 5,
+        "full_fp": 337,
+        "full_recall": 0.22727272727272727,
+        "full_fp_per_1000": 15778.054162120054,
+        "review100": {
+          "tp": 0,
+          "fp": 2,
+          "recall": 0.0,
+          "fp_per_1000": 93.63830363275996
+        },
+        "tp_at_100_by_radius": {
+          "35": 0,
+          "75": 0,
+          "150": 0
+        }
+      },
+      "pilot_terrain": {
+        "curve": [
+          {
+            "budget": 0,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 1,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 5,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 10,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 25,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 50,
+            "tp": 0,
+            "fp": 1,
+            "fp_per_1000": 46.81915181637998,
+            "recall": 0.0,
+            "threshold": 1.1332170697481303
+          },
+          {
+            "budget": 100,
+            "tp": 0,
+            "fp": 2,
+            "fp_per_1000": 93.63830363275996,
+            "recall": 0.0,
+            "threshold": 0.2721805659945404
+          },
+          {
+            "budget": 250,
+            "tp": 1,
+            "fp": 5,
+            "fp_per_1000": 234.0957590818999,
+            "recall": 0.045454545454545456,
+            "threshold": -0.2461797212998809
+          },
+          {
+            "budget": 500,
+            "tp": 2,
+            "fp": 10,
+            "fp_per_1000": 468.1915181637998,
+            "recall": 0.09090909090909091,
+            "threshold": -0.6541616693143689
+          },
+          {
+            "budget": 1000,
+            "tp": 2,
+            "fp": 21,
+            "fp_per_1000": 983.2021881439796,
+            "recall": 0.09090909090909091,
+            "threshold": -1.2181286574672983
+          }
+        ],
+        "full_tp": 5,
+        "full_fp": 337,
+        "full_recall": 0.22727272727272727,
+        "full_fp_per_1000": 15778.054162120054,
+        "review100": {
+          "tp": 0,
+          "fp": 2,
+          "recall": 0.0,
+          "fp_per_1000": 93.63830363275996
+        },
+        "tp_at_100_by_radius": {
+          "35": 0,
+          "75": 0,
+          "150": 0
+        }
+      },
+      "pilot_ssl": {
+        "curve": [
+          {
+            "budget": 0,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 1,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 5,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 10,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 25,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 50,
+            "tp": 0,
+            "fp": 1,
+            "fp_per_1000": 46.81915181637998,
+            "recall": 0.0,
+            "threshold": 1.1624659299850464
+          },
+          {
+            "budget": 100,
+            "tp": 0,
+            "fp": 2,
+            "fp_per_1000": 93.63830363275996,
+            "recall": 0.0,
+            "threshold": 1.01066255569458
+          },
+          {
+            "budget": 250,
+            "tp": 1,
+            "fp": 5,
+            "fp_per_1000": 234.0957590818999,
+            "recall": 0.045454545454545456,
+            "threshold": -0.12132448703050613
+          },
+          {
+            "budget": 500,
+            "tp": 1,
+            "fp": 10,
+            "fp_per_1000": 468.1915181637998,
+            "recall": 0.045454545454545456,
+            "threshold": -0.24030832946300507
+          },
+          {
+            "budget": 1000,
+            "tp": 1,
+            "fp": 21,
+            "fp_per_1000": 983.2021881439796,
+            "recall": 0.045454545454545456,
+            "threshold": -0.44647014141082764
+          }
+        ],
+        "full_tp": 5,
+        "full_fp": 337,
+        "full_recall": 0.22727272727272727,
+        "full_fp_per_1000": 15778.054162120054,
+        "review100": {
+          "tp": 0,
+          "fp": 2,
+          "recall": 0.0,
+          "fp_per_1000": 93.63830363275996
+        },
+        "tp_at_100_by_radius": {
+          "35": 0,
+          "75": 0,
+          "150": 0
+        }
+      },
+      "transfer": {
+        "curve": [
+          {
+            "budget": 0,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 1,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 5,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 10,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 25,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 50,
+            "tp": 0,
+            "fp": 1,
+            "fp_per_1000": 46.81915181637998,
+            "recall": 0.0,
+            "threshold": 0.9109949389897375
+          },
+          {
+            "budget": 100,
+            "tp": 0,
+            "fp": 2,
+            "fp_per_1000": 93.63830363275996,
+            "recall": 0.0,
+            "threshold": 0.43420372321560363
+          },
+          {
+            "budget": 250,
+            "tp": 1,
+            "fp": 5,
+            "fp_per_1000": 234.0957590818999,
+            "recall": 0.045454545454545456,
+            "threshold": -0.32917007824076644
+          },
+          {
+            "budget": 500,
+            "tp": 2,
+            "fp": 10,
+            "fp_per_1000": 468.1915181637998,
+            "recall": 0.09090909090909091,
+            "threshold": -0.9280795679748993
+          },
+          {
+            "budget": 1000,
+            "tp": 3,
+            "fp": 21,
+            "fp_per_1000": 983.2021881439796,
+            "recall": 0.13636363636363635,
+            "threshold": -1.4929716094312766
+          }
+        ],
+        "full_tp": 5,
+        "full_fp": 337,
+        "full_recall": 0.22727272727272727,
+        "full_fp_per_1000": 15778.054162120054,
+        "review100": {
+          "tp": 0,
+          "fp": 2,
+          "recall": 0.0,
+          "fp_per_1000": 93.63830363275996
+        },
+        "tp_at_100_by_radius": {
+          "35": 0,
+          "75": 0,
+          "150": 0
+        }
+      }
+    }
+  },
+  "min_52_of_64": {
+    "mosaics": {
+      "north": {
+        "pixels": 843275,
+        "largest_4_connected_projected_km2": 3.95728,
+        "km2": 13.481621348047607,
+        "measured_4m": 946146,
+        "public": 20,
+        "eligible": 18,
+        "proposals": 136
+      },
+      "south": {
+        "pixels": 470785,
+        "largest_4_connected_projected_km2": 2.769648,
+        "km2": 7.5272381658512755,
+        "measured_4m": 519076,
+        "public": 2,
+        "eligible": 2,
+        "proposals": 197
+      }
+    },
+    "km2": 21.008859513898884,
+    "n": 20,
+    "proposals": 333,
+    "models": {
+      "lrm": {
+        "curve": [
+          {
+            "budget": 0,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 1,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 5,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 10,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 25,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 50,
+            "tp": 0,
+            "fp": 1,
+            "fp_per_1000": 47.59896649022892,
+            "recall": 0.0,
+            "threshold": 1.9514522552490234
+          },
+          {
+            "budget": 100,
+            "tp": 0,
+            "fp": 2,
+            "fp_per_1000": 95.19793298045784,
+            "recall": 0.0,
+            "threshold": 1.7319879531860352
+          },
+          {
+            "budget": 250,
+            "tp": 0,
+            "fp": 5,
+            "fp_per_1000": 237.9948324511446,
+            "recall": 0.0,
+            "threshold": 1.6898183822631836
+          },
+          {
+            "budget": 500,
+            "tp": 0,
+            "fp": 10,
+            "fp_per_1000": 475.9896649022892,
+            "recall": 0.0,
+            "threshold": 1.4102730751037598
+          },
+          {
+            "budget": 1000,
+            "tp": 1,
+            "fp": 21,
+            "fp_per_1000": 999.5782962948073,
+            "recall": 0.05,
+            "threshold": 1.2724595069885254
+          }
+        ],
+        "full_tp": 4,
+        "full_fp": 329,
+        "full_recall": 0.2,
+        "full_fp_per_1000": 15660.059975285314,
+        "review100": {
+          "tp": 0,
+          "fp": 2,
+          "recall": 0.0,
+          "fp_per_1000": 95.19793298045784
+        },
+        "tp_at_100_by_radius": {
+          "35": 0,
+          "75": 0,
+          "150": 0
+        }
+      },
+      "terrain": {
+        "curve": [
+          {
+            "budget": 0,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 1,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 5,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 10,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 25,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 50,
+            "tp": 0,
+            "fp": 1,
+            "fp_per_1000": 47.59896649022892,
+            "recall": 0.0,
+            "threshold": 0.8158531242308946
+          },
+          {
+            "budget": 100,
+            "tp": 0,
+            "fp": 2,
+            "fp_per_1000": 95.19793298045784,
+            "recall": 0.0,
+            "threshold": 0.7192128996179671
+          },
+          {
+            "budget": 250,
+            "tp": 0,
+            "fp": 5,
+            "fp_per_1000": 237.9948324511446,
+            "recall": 0.0,
+            "threshold": 0.4039536985993482
+          },
+          {
+            "budget": 500,
+            "tp": 1,
+            "fp": 10,
+            "fp_per_1000": 475.9896649022892,
+            "recall": 0.05,
+            "threshold": 0.32302781134757724
+          },
+          {
+            "budget": 1000,
+            "tp": 2,
+            "fp": 21,
+            "fp_per_1000": 999.5782962948073,
+            "recall": 0.1,
+            "threshold": 0.2828480861208783
+          }
+        ],
+        "full_tp": 4,
+        "full_fp": 329,
+        "full_recall": 0.2,
+        "full_fp_per_1000": 15660.059975285314,
+        "review100": {
+          "tp": 0,
+          "fp": 2,
+          "recall": 0.0,
+          "fp_per_1000": 95.19793298045784
+        },
+        "tp_at_100_by_radius": {
+          "35": 0,
+          "75": 0,
+          "150": 0
+        }
+      },
+      "context": {
+        "curve": [
+          {
+            "budget": 0,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 1,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 5,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 10,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 25,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 50,
+            "tp": 0,
+            "fp": 1,
+            "fp_per_1000": 47.59896649022892,
+            "recall": 0.0,
+            "threshold": 0.5977086533831043
+          },
+          {
+            "budget": 100,
+            "tp": 1,
+            "fp": 2,
+            "fp_per_1000": 95.19793298045784,
+            "recall": 0.05,
+            "threshold": 0.31285030694222377
+          },
+          {
+            "budget": 250,
+            "tp": 2,
+            "fp": 5,
+            "fp_per_1000": 237.9948324511446,
+            "recall": 0.1,
+            "threshold": 0.26750318199916473
+          },
+          {
+            "budget": 500,
+            "tp": 2,
+            "fp": 10,
+            "fp_per_1000": 475.9896649022892,
+            "recall": 0.1,
+            "threshold": 0.19608796272811266
+          },
+          {
+            "budget": 1000,
+            "tp": 4,
+            "fp": 21,
+            "fp_per_1000": 999.5782962948073,
+            "recall": 0.2,
+            "threshold": 0.13823512781145172
+          }
+        ],
+        "full_tp": 4,
+        "full_fp": 329,
+        "full_recall": 0.2,
+        "full_fp_per_1000": 15660.059975285314,
+        "review100": {
+          "tp": 0,
+          "fp": 2,
+          "recall": 0.0,
+          "fp_per_1000": 95.19793298045784
+        },
+        "tp_at_100_by_radius": {
+          "35": 1,
+          "75": 1,
+          "150": 1
+        }
+      },
+      "pilot_terrain": {
+        "curve": [
+          {
+            "budget": 0,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 1,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 5,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 10,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 25,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 50,
+            "tp": 0,
+            "fp": 1,
+            "fp_per_1000": 47.59896649022892,
+            "recall": 0.0,
+            "threshold": 1.1332170697481303
+          },
+          {
+            "budget": 100,
+            "tp": 1,
+            "fp": 2,
+            "fp_per_1000": 95.19793298045784,
+            "recall": 0.05,
+            "threshold": -0.1058132840229507
+          },
+          {
+            "budget": 250,
+            "tp": 1,
+            "fp": 5,
+            "fp_per_1000": 237.9948324511446,
+            "recall": 0.05,
+            "threshold": -0.31397629767715785
+          },
+          {
+            "budget": 500,
+            "tp": 1,
+            "fp": 10,
+            "fp_per_1000": 475.9896649022892,
+            "recall": 0.05,
+            "threshold": -0.7364445120252753
+          },
+          {
+            "budget": 1000,
+            "tp": 1,
+            "fp": 21,
+            "fp_per_1000": 999.5782962948073,
+            "recall": 0.05,
+            "threshold": -1.1965737096408764
+          }
+        ],
+        "full_tp": 4,
+        "full_fp": 329,
+        "full_recall": 0.2,
+        "full_fp_per_1000": 15660.059975285314,
+        "review100": {
+          "tp": 0,
+          "fp": 2,
+          "recall": 0.0,
+          "fp_per_1000": 95.19793298045784
+        },
+        "tp_at_100_by_radius": {
+          "35": 1,
+          "75": 1,
+          "150": 1
+        }
+      },
+      "pilot_ssl": {
+        "curve": [
+          {
+            "budget": 0,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 1,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 5,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 10,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 25,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 50,
+            "tp": 0,
+            "fp": 1,
+            "fp_per_1000": 47.59896649022892,
+            "recall": 0.0,
+            "threshold": 1.2902863025665283
+          },
+          {
+            "budget": 100,
+            "tp": 0,
+            "fp": 2,
+            "fp_per_1000": 95.19793298045784,
+            "recall": 0.0,
+            "threshold": 0.7696228623390198
+          },
+          {
+            "budget": 250,
+            "tp": 1,
+            "fp": 5,
+            "fp_per_1000": 237.9948324511446,
+            "recall": 0.05,
+            "threshold": -0.026049349457025528
+          },
+          {
+            "budget": 500,
+            "tp": 1,
+            "fp": 10,
+            "fp_per_1000": 475.9896649022892,
+            "recall": 0.05,
+            "threshold": -0.24628834426403046
+          },
+          {
+            "budget": 1000,
+            "tp": 1,
+            "fp": 21,
+            "fp_per_1000": 999.5782962948073,
+            "recall": 0.05,
+            "threshold": -0.35819879174232483
+          }
+        ],
+        "full_tp": 4,
+        "full_fp": 329,
+        "full_recall": 0.2,
+        "full_fp_per_1000": 15660.059975285314,
+        "review100": {
+          "tp": 0,
+          "fp": 2,
+          "recall": 0.0,
+          "fp_per_1000": 95.19793298045784
+        },
+        "tp_at_100_by_radius": {
+          "35": 0,
+          "75": 0,
+          "150": 0
+        }
+      },
+      "transfer": {
+        "curve": [
+          {
+            "budget": 0,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 1,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 5,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 10,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 25,
+            "tp": 0,
+            "fp": 0,
+            "fp_per_1000": 0.0,
+            "recall": 0.0,
+            "threshold": null
+          },
+          {
+            "budget": 50,
+            "tp": 0,
+            "fp": 1,
+            "fp_per_1000": 47.59896649022892,
+            "recall": 0.0,
+            "threshold": 0.9109949389897375
+          },
+          {
+            "budget": 100,
+            "tp": 0,
+            "fp": 2,
+            "fp_per_1000": 95.19793298045784,
+            "recall": 0.0,
+            "threshold": 0.3383955855894023
+          },
+          {
+            "budget": 250,
+            "tp": 1,
+            "fp": 5,
+            "fp_per_1000": 237.9948324511446,
+            "recall": 0.05,
+            "threshold": -0.517639703965449
+          },
+          {
+            "budget": 500,
+            "tp": 1,
+            "fp": 10,
+            "fp_per_1000": 475.9896649022892,
+            "recall": 0.05,
+            "threshold": -0.8022585005612948
+          },
+          {
+            "budget": 1000,
+            "tp": 2,
+            "fp": 21,
+            "fp_per_1000": 999.5782962948073,
+            "recall": 0.1,
+            "threshold": -1.5482475640848428
+          }
+        ],
+        "full_tp": 4,
+        "full_fp": 329,
+        "full_recall": 0.2,
+        "full_fp_per_1000": 15660.059975285314,
+        "review100": {
+          "tp": 0,
+          "fp": 2,
+          "recall": 0.0,
+          "fp_per_1000": 95.19793298045784
+        },
+        "tp_at_100_by_radius": {
+          "35": 0,
+          "75": 0,
+          "150": 0
+        }
+      }
+    }
+  }
+}
