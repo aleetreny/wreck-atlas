@@ -1,5 +1,21 @@
 # Revisión independiente de Fase 1B · trial-a
 
+## Repetición de los controles sobre 1B
+
+El primer diagnóstico se conserva más abajo como registro de la maqueta. La entrega se contrasta con [verify.py](../../pipeline/phase1b/verify.py), [lineage.py](../../pipeline/phase1b/lineage.py) y [test_contract.py](../../pipeline/phase1b/test_contract.py). Los [recuentos de entrega](metrics/v2/release.json) usan los denominadores del producto instalado.
+
+- Las 1.575 parejas noruegas con coincidencia documental inequívoca conservan sus dos procedencias y comparten entidad. Se exige que una ubicación exacta tenga precisión explícita. Los 1.291 polígonos de carta mantienen su geometría representativa. Los cementerios requieren diez posiciones distintas. Se reconstruyen sus recuentos por clave H3 desde las anclas.
+- La prueba positiva sintética altera una posición y valida el rechazo. Se cotejan los componentes de las coordenadas por clave en las tablas, geometrías GeoParquet, JSON analizado y PMTiles decodificado. Se compara cada recorte con la altura original y la posición del registro cartográfico, y se valida cada puerto contra el registro. El [control privado](metrics/v2/privacy.json) añade la comparación de bytes, nombres, permisos y distancias elipsoidales. Ninguna de estas pruebas certifica la realidad arqueológica de una propuesta.
+- Las ocho etiquetas administrativas y el literal `hulk` del ensayo anterior se excluyen del tipo naval. Los 13 cascos LINZ y los clasificados expresamente por NMHR siguen aparte. Se comprueban las fechas de carta LINZ, el orden temporal y el enmascaramiento del siglo cuando la fecha no es fiable.
+- Cada combinación de licencia y URL se contrasta con sus atribuciones y número de registros, incluidos ADS y DANS. Las facetas fotográfica y 3D acreditan enlaces accesibles al verificarlos. Se distingue el número de enlaces con derechos documentados. Los modelos NOAA con identificador se comprueban contra el registro de atribuciones.
+- La galería informa de recortes, objetos de contenido distinto, entidades únicas, superficies suficientes y modalidad del sensor. La segunda intersección de BlueTopo produjo 46 solicitudes adicionales para MaSS y los Grandes Lagos. La [revisión de rutas](ROUTE_REVIEW_1B.md) conserva los casos dudosos. Las estadísticas de viajes se separan por tipo y precisión.
+- Los casos sintéticos de profundidad, supervivientes, años de inspección y fechas antiguas forman parte de las pruebas. El muestreo del juez incluye textos largos y segmentos de documentos divididos. La [evaluación de afirmaciones](metrics/v2/challenge.json) es un control adicional sobre textos de un segmento. Los resultados del juez siguen sujetos a error.
+- El controlador de Modal exige un piloto útil y considera cargos tardíos. La conciliación verifica los recibos, parámetros, salidas aceptadas, costes por trabajo y reservas contra el [libro acumulado](../../pipeline/MODAL_BUDGET_LEDGER.md).
+
+---
+
+## Hallazgos iniciales de trial-a
+
 **Corte del 15 de diciembre de 2026.** Revisión local de código y de las vistas Core, Unified y galería. Los recuentos se refieren a Unified salvo indicación expresa. La maqueta usa fechas por reglas, puertos anteriores y un piloto NLP. Falta la adjudicación LLM. Estos datos permiten comprobar el contrato, pero todavía no permiten atribuir mejoras a los modelos.
 
 ## P0 · Corregir antes de congelar el catálogo y certificar la entrega

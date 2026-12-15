@@ -1,6 +1,27 @@
 # Transferencia regional a 4 m
 
-**Estado del 15 de diciembre de 2026.** Protocolo ciego fijado localmente a las 09:47:08 UTC, antes de consultar pesos o resultados nuevos. Solo se han probado el código, la procedencia histórica y la geometría de una superficie anterior. Quedan pendientes las entregas nuevas, la tabla enlazada y la evaluación de los pesos definitivos. Las etiquetas son débiles y la validación humana sigue pendiente.
+## Resultado definitivo de 1B
+
+El ensayo se registró localmente el 15 de diciembre de 2026 a las 09:47:08 UTC. Se procesaron las dos colas completas. De los 1.245 trabajos distintos, 1.239 produjeron recibos de éxito. Seis mosaicos de SurfZone devolvieron HTTP 404 y ya estaban excluidos del experimento por el protocolo. El verificador rechazó 18 ventanas por campaña ambigua. Permanecieron 614 ventanas antes de aplicar la separación espacial, combinar píxeles y exigir cobertura válida. El veto excluyó 38 celdas británicas, 48 irlandesas y una australiana por cercanía a áreas anteriores.
+
+El fichero local [support.json](../../data/interim/surface_check/support.json) se congeló antes de cargar los pesos. Su SHA-256 es `e341580abeabcc229cd5f1cce42389c53105af81478b65d3717bfbf77083659b`. Se verificaron los 133 archivos de entrenamiento SSL por cadena de huellas. Ninguna entidad de referencia se repite entre regiones. El [resumen versionado](metrics/v2/surface.json) conserva todas las curvas a 75 m y las [métricas locales](../../data/interim/surface_check/metrics.json) incluyen los análisis de sensibilidad a 35 y 150 m. Una segunda ejecución completa desde los pesos guardados reprodujo tanto el soporte como las métricas byte a byte. El SHA-256 del resultado agregado es `75d718fa0d88ec318ce4db2e9f732bcf39f9086380ae8ccba5e997c43e7bafb3`. Solo se retienen agregados.
+
+### Sensibilidad con hasta 100 falsas alarmas aparentes por 1.000 km²
+
+Las cuatro últimas columnas dan aciertos con radio de 75 m frente a referencias de catálogo. Cada zona se ordena por separado. Los controles de inicialización aleatoria y de SSL tienen la misma arquitectura de ajuste.
+
+| Región y sensor | km² útiles | Mayor componente en km² | Referencias | Cupo FP | Perfiles | Aleatorio | SSL | Fusión fija |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Reino Unido multihaz | 113,311 | 3,999 | 19 | 11 | 9 | 4 | 5 | 9 |
+| Irlanda multihaz | 247,527 | 8,029 | 85 | 24 | 9 | 3 | 6 | 12 |
+| Australia multihaz | 100,323 | 3,952 | 14 | 10 | 3 | 3 | 5 | 4 |
+| Nueva Zelanda LiDAR | 95,869 | 4,047 | 6 | 9 | 0 | 0 | 0 | 0 |
+
+En las tres regiones multihaz, la suma descriptiva de las asignaciones regionales da 25/118 con la fusión y 21/118 con perfiles, sobre 461,16 km². Al limitar también el número de revisiones totales a 11, 24 y 10, se obtienen 8, 8 y 4 aciertos con la fusión frente a 7, 7 y 2 con perfiles. Son dos criterios distintos de carga. En el estrato comparable de Irlanda la fusión recupera 11/40 y los perfiles 6/40 en FROC. La composición de las otras regiones permanece idéntica. Ninguno de los cuatro métodos recupera referencias neozelandesas al presupuesto registrado. Las modalidades sin cobertura figuran como `no_support`.
+
+### Sesgo de selección
+
+El estrato sistemático de punto medio aporta 101,46 km² y diez referencias británicas, 87,02 km² y seis irlandesas, 62,76 km² sin referencias en Australia y 84,85 km² sin referencias en Nueva Zelanda. El resto procede de ventanas seleccionadas por carta. En particular, 79 de las 85 referencias irlandesas y las 14 australianas caen en ese segundo estrato. Los metros cuadrados son medidos, pero las huellas están fragmentadas y condicionadas por la selección de campañas. Los resultados no justifican extrapolar el rendimiento al océano abierto ni activar prospección autónoma. Ningún resultado se usó para elegir el umbral de la galería.
 
 El [protocolo](../../pipeline/surface_check/PROTOCOL.md) detalla las reglas. El [registro de huellas](../../pipeline/surface_check/lock.json) tiene SHA-256 `ccc4fa447fb6d5b2635010916cb18789311d95bbf0b27d2667a0c0627ea91f60`. Este sello es local y carece de certificación temporal externa.
 
@@ -37,7 +58,7 @@ La selección incluye puntos medios sistemáticos y bloques adicionales por cart
 
 En `regions.<región>.sensors.<modalidad>` se distingue `no_support`, `no_references` y `supported`. El campo `evaluation.models` incluye todas las referencias admisibles agrupadas y `evaluation.comparable.models` restringe el mismo ensayo a las fuentes indicadas. Cada brazo usa un orden regional único, supresión a 60 m y asociación uno a uno a 75 m. Examinar los diez presupuestos, en particular `curve[6]` a 100 FP aparentes por 1000 km² y el coste fijo `review100`. Cuando `fp_budget_at_100` vale cero, un único FP supera ese presupuesto. Con cero referencias la sensibilidad queda indefinida. La FROC depende de las etiquetas de prueba. No constituye una estimación de descubrimientos ni una nueva cifra LOBO.
 
-## Comprobaciones locales
+## Comprobaciones locales previas al ensayo real
 
 * Pasaron 14 pruebas, incluidas entregas sintéticas en memoria, alteración de hashes, máscaras y bordes entre campañas, atribución de solapamientos, veto a 500 m, entidades compartidas, modalidades, empates regionales y ausencia de soporte. El ensayo de integración usa un detector inicializado con semilla fija sobre entradas sintéticas y sustituye las puntuaciones de perfiles por valores constantes.
 * El control geográfico verificó 133 archivos SSL declarados en los recibos, con 498 623 recortes en total. La lista de exclusión reúne 4041 claves anteriores incluida la envolvente amplia de Florida. Cuatro centros sintéticos, uno por región, pasaron también por los controles reales de huellas y de distancia a las propuestas de entrenamiento. Esto comprueba el funcionamiento de los controles antes de recibir las nuevas superficies.
