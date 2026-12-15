@@ -13,8 +13,28 @@ from mapbox_vector_tile.Mapbox.vector_tile_pb2 import tile
 from pmtiles.reader import MmapSource, Reader, all_tiles
 
 from pipeline.bundle import MANIFEST, inventory
+from pipeline.check_ocean import check_assets, check_spatial
+from pipeline.historic_ports import build as check_context
 from pipeline.product import BUNDLES, CORE, OUT, WORK, approved
 from pipeline.tiles import EXTENT, LAYERS, MAX_LAT, project
+
+
+def verify_ports(core):
+    from pipeline.extract import ports
+
+    gaz, _, _ = ports()
+    actual = pd.read_parquet(CORE / "ports.parquet")
+    check(
+        actual.port_id.is_unique and set(actual.port_id) == set(gaz.port_id),
+        "Port inventory depends on linked records",
+    )
+    ref = gaz.set_index("port_id").loc[actual.port_id]
+    pd.testing.assert_frame_equal(
+        actual.set_index("port_id"), ref, check_dtype=False, check_exact=True
+    )
+    for slot in ["origin", "destination"]:
+        check(set(core[slot + "_id"].dropna()) <= set(actual.port_id), "Orphan port")
+    return len(actual)
 
 
 def check(ok, label):
@@ -125,6 +145,9 @@ def verify():
         )
     inv = json.loads(MANIFEST.read_bytes())
     check(inv == inventory(), "Manifest differs from assets")
+    check_assets(inv["files"])
+    check_context(verify=True)
+    observed = check_spatial(inv["files"])
     d = pd.read_parquet(WORK / "linked.parquet")
     approved(d)
     obs = pd.read_parquet(CORE / "observations.parquet")
@@ -176,6 +199,13 @@ def verify():
                     == inv["files"][str(p.relative_to(OUT))]["rows"],
                     "DuckDB row count",
                 )
+                # Combined with equal cardinality this checks both directions,
+                # including nulls and multiplicity. No row content leaves DuckDB.
+                mismatches = con.execute(
+                    f'SELECT count(*) FROM (SELECT * FROM "{p.stem}" EXCEPT ALL SELECT * FROM read_parquet(?))',
+                    [str(p)],
+                ).fetchone()[0]
+                check(mismatches == 0, "DuckDB content drift")
         n = con.execute(
             "SELECT count(*) FROM routes JOIN globalwrecks USING(wreck_id) JOIN ports a ON a.port_id=routes.origin_id JOIN ports b ON b.port_id=routes.destination_id WHERE a.port_id<>b.port_id"
         ).fetchone()[0]
@@ -195,17 +225,18 @@ def verify():
         and col.pressure_abs_pa.is_monotonic_increasing,
         "Column",
     )
+    port_count = verify_ports(core)
     z, features = verify_tiles(core)
-    print(
-        dict(
-            entities=len(core),
-            observations=len(obs),
-            routes=n,
-            tiles=z,
-            features=features,
-        )
+    return dict(
+        entities=len(core),
+        observed_in_ocean=observed,
+        observations=len(obs),
+        routes=n,
+        ports=port_count,
+        tiles=z,
+        features=features,
     )
 
 
 if __name__ == "__main__":
-    verify()
+    print(verify())

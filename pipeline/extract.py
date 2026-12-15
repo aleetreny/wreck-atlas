@@ -617,8 +617,10 @@ def process():
             )
         out.append(dict(rid=r.rid, **fields))
     result = pd.DataFrame(out)
-    used = set(result.origin_id.dropna()) | set(result.destination_id.dropna())
-    gaz = gaz[gaz.gazetteer.eq("WPI") | gaz.port_id.isin(used)].copy()
+    # The dictionary is independent of narrative selection. In particular, a
+    # share-alike record must never determine membership in this core table.
+    if not gaz.port_id.is_unique:
+        raise ValueError("Non-unique port identifier")
     gaz.to_parquet(WORK / "ports.parquet", index=False)
     for k in ["engine_hp", "year_built", "lives_lost"]:
         result[k] = result[k].astype("Int32")

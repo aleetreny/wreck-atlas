@@ -15,6 +15,30 @@ from pipeline.validation import compare
 
 
 class PublicRelease(unittest.TestCase):
+    def test_json_matches_values_nulls_and_shape(self):
+        from pipeline.check_ocean import compare_formats
+        from pipeline.product import records, save
+
+        with TemporaryDirectory(
+            dir="data/interim" if Path("data/interim").exists() else "."
+        ) as td:
+            stem = Path(td) / "values"
+            expected = pd.DataFrame(dict(id=["a", "b"], x=[1.234567895, None]))
+            save(expected, stem.with_suffix(".parquet"))
+            target = stem.with_suffix(".json")
+            records(expected, target)
+            compare_formats(stem)
+            for bad in [
+                expected.fillna(0),
+                expected.iloc[::-1],
+                expected.assign(x=[1.23456791, None]),
+                expected.drop(columns="x"),
+                expected.iloc[:1],
+            ]:
+                records(bad, target)
+                with self.assertRaises(ValueError):
+                    compare_formats(stem)
+
     def test_regions_are_categorical(self):
         grid = pd.DataFrame(
             dict(

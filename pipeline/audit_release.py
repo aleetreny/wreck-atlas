@@ -1,0 +1,152 @@
+"""Record only aggregate checks after assembling a research preview. Does not deploy."""
+
+import json
+from decimal import Decimal
+from pathlib import Path
+
+import pandas as pd
+
+from pipeline import budget, contract, reader_audit, source_audit
+from pipeline.acquire import atomic, sha
+from pipeline.product import CORE, OUT, WORK
+from pipeline.redteam_spatial import campaigns, distance
+from pipeline.spatial.integrity import grid_receipts
+from pipeline.verify import check, verify
+
+METRICS = Path("research/audits/metrics")
+VALIDATION = WORK / "validation"
+
+
+def archive(source, label=None):
+    body = source.read_bytes()
+    if len(body) > 700_000 or any(
+        s in body
+        for s in (
+            b"data/restricted",
+            b"/Users/",
+            b"X-Amz-Signature=",
+            b"Authorization:",
+        )
+    ):
+        raise ValueError("Unexpected content in aggregate")
+    atomic(METRICS / (label or source.name), body)
+
+
+def run():
+    grid_receipts()
+    geo = json.loads(campaigns.PATH.read_bytes())
+    check(geo["inputs_sha256"] == campaigns.signature(), "Outdated campaign holdouts")
+    buffer = json.loads(distance.PATH.read_bytes())
+    check(buffer["grid_sha256"] == sha(distance.INPUT), "Outdated split audit")
+    check(
+        len(buffer["spatial_fold"]) == 5
+        and all(
+            row["haversine_km"] >= 100
+            for group in [buffer["spatial_fold"], buffer["basin_id"]]
+            for row in group.values()
+        )
+        and all(test["support"]["haversine_km"] >= 100 for test in geo["checks"]),
+        "Missing 100 km geographic separation",
+    )
+    source_audit.inspect(True)
+    reader_audit.run()
+    sizes = verify()
+    check(contract.DOC.read_text() == contract.render(), "Stale contract")
+    manifest = json.loads(contract.MANIFEST.read_bytes())
+    totals = json.loads((VALIDATION / "summary.json").read_bytes())
+    credits = json.loads((VALIDATION / "reader_receipts.json").read_bytes())
+    for k in ["valid", "rejected"]:
+        check(credits[k] == totals["reader"][k], "Stale reader summary")
+    check(
+        totals["clusters"] == sizes["entities"]
+        and totals["rows"] == sizes["observations"],
+        "Stale review population",
+    )
+    for group, items in totals["review"].items():
+        check(
+            sha(VALIDATION / (group + ".jsonl")) == items["sha256"],
+            "Changed reviewer packet",
+        )
+    receipt = json.loads((WORK / "historical_check/MANIFEST.json").read_bytes())
+    for name, digest in receipt["inputs_sha256"].items():
+        check(sha(Path(name)) == digest, "Outdated historical comparison")
+    for label, item in receipt["outputs"].items():
+        check(sha(Path(item["path"])) == item["sha256"], "Changed historical audit")
+        if label in [
+            "auckland_field_metrics.csv",
+            "rulet_ppw_metrics.csv",
+            "rulet_awois_field_metrics.csv",
+            "auckland_sensitivity_metrics.csv",
+            "auckland_linkage_funnel.csv",
+        ]:
+            archive(WORK / "historical_check" / label, "historical/" + label)
+    ledger = json.loads(budget.BASE.with_suffix(".json").read_bytes())
+    used = budget.total(ledger["jobs"])
+    check(
+        used == Decimal(ledger["spent_usd"]) <= budget.LIMIT
+        and all(j["actual_usd"] is not None for j in ledger["jobs"])
+        and Decimal(ledger["available_usd"]) == budget.LIMIT - used,
+        "Unreconciled cost",
+    )
+    for name in [
+        "catalogues",
+        "basin",
+        "region",
+        "kind",
+        "century",
+        "tier",
+        "overlap500m",
+    ]:
+        archive(VALIDATION / (name + ".csv"))
+    for name in ["summary", "source_receipts", "reader_receipts"]:
+        archive(VALIDATION / (name + ".json"))
+    check(
+        set(buffer["basin_id"])
+        == set(
+            json.loads((OUT / "ocean/validation_summary.json").read_bytes())[
+                "leave_one_basin_out"
+            ]
+        ),
+        "Missing geographic region",
+    )
+    archive(WORK / "hydro_summary.json")
+    archive(WORK / "redteam_spatial/native.json", "native_grid_check.json")
+    archive(OUT / "ocean/validation_summary.json")
+    archive(WORK / "spatial/prepared_points_summary.json")
+    data = pd.read_parquet(CORE / "globalwrecks.parquet")
+    chart = pd.read_parquet(CORE / "gallery.parquet")
+    report = dict(
+        schema=manifest["schema"],
+        release=manifest["release"],
+        navigation=manifest["navigation"],
+        public_release_approved=False,
+        content_bytes=sum(i["bytes"] for i in manifest["files"].values()),
+        files=len(manifest["files"]),
+        manifest_sha256=sha(contract.MANIFEST),
+        modal_spend_usd=str(used),
+        details=sizes,
+        survey_products=chart["product"].value_counts().to_dict(),
+        gallery_rows=len(chart),
+        gallery_entities=chart.wreck_id.nunique(),
+        partial=int(chart.partial_coverage.sum()),
+        tier=data.tier.value_counts().to_dict(),
+        kind=data.kind.value_counts().to_dict(),
+        verified_sources_in_catalogue=totals["sources"],
+        human_review={k: v["reviewed"] for k, v in totals["review"].items()},
+        named=int(data.name.notna().sum()),
+        with_loss_year=int(data.year_sunk.notna().sum()),
+        weights_sha256={
+            str(p.relative_to(WORK)): sha(p)
+            for group in ("spatial", "temporal")
+            for p in sorted((WORK / group / "weights").glob("*.npz"))
+        },
+    )
+    atomic(
+        METRICS / "release.json",
+        json.dumps(report, sort_keys=True, indent=2, allow_nan=False).encode(),
+    )
+    print(sizes)
+
+
+if __name__ == "__main__":
+    run()

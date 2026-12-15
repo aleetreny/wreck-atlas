@@ -68,7 +68,7 @@ def permitted(entries):
     allowed.add("gallery/index.json")
     for item in entries:
         directory = item.get("directory", "gallery")
-        if directory not in {"gallery", "gallery_fl"}:
+        if directory not in {"gallery", "gallery_fl", "gallery_extra"}:
             raise ValueError("Unrecognized gallery batch")
         allowed.add(directory + "/index.json")
         if item["chart_context_only"] is not True:

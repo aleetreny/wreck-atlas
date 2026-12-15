@@ -5,15 +5,15 @@ import os
 
 import duckdb
 import pandas as pd
-import pyarrow.parquet as pq
 
+from pipeline import admission, chart_assets, schema
 from pipeline.acquire import atomic, sha
 from pipeline.normalize import LINKS
 from pipeline.product import APPROVED, CORE, OUT, save
 
 MANIFEST = OUT / "manifest.json"
 CREDITS = {
-    "UKHO": "Contains UK Hydrographic Office data © Crown copyright and database right 2026. Licensed under the Open Government Licence v3.0.",
+    "UKHO": "Contains public sector information, licensed under the Open Government Licence v3.0, from the UK Hydrographic Office. © Crown copyright and database right 2026.",
     "AWOIS": "NOAA Office of Coast Survey, Automated Wreck and Obstruction Information System, historical snapshots.",
     "ENC": "NOAA Office of Coast Survey, ENC Direct to GIS. Derived, not for navigation.",
     "INFOMAR": "Contains Irish Public Sector Data (Geological Survey Ireland & Marine Institute) licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence.",
@@ -35,11 +35,52 @@ def credits():
     src = {
         k: dict(credit=CREDITS[k], license=v, terms=TERMS[v], source=LINKS[k])
         for k, v in APPROVED.items()
+        if k not in admission.LICENSE
     }
+    if admission.SOURCE.exists():
+        df = pd.read_parquet(admission.SOURCE)
+        for raw, (k, _, v, credit, _) in admission.POLICY.items():
+            subset = df[df.source.eq(raw)]
+            if subset.empty:
+                continue
+            source = {
+                "MKA": "https://gsavalik.envir.ee/geoserver/muinsuskaitse/wfs?service=WFS&version=2.0.0&request=GetCapabilities",
+                "RAA": "https://pub.raa.se/nedladdning/datauttag/lamningar_v1/",
+                "VHD": "https://api.heritagecouncil.vic.gov.au/v1/shipwrecks",
+                "WAM": "https://museum.wa.gov.au/maritime-archaeology-db/wrecks",
+                "NHLE": "https://historicengland.org.uk/listing/the-list/",
+                "FHA": subset.license_url.iloc[0],
+            }.get(k, subset.source_url.iloc[0])
+            src[k] = dict(
+                credit=credit,
+                license=v,
+                terms=TERMS.get(v, subset.license_url.iloc[0]),
+                source=source,
+                evidence=subset.license_url.iloc[0],
+                provider=raw,
+            )
+    src["AUCHD"] = dict(
+        credit=admission.CREDIT["AUCHD"],
+        license="CC-BY-3.0-AU",
+        terms="https://creativecommons.org/licenses/by/3.0/au/",
+        source="https://auchd.dcceew.gov.au/public/wreck/mapSearch?mchType=SHIPWRECK",
+    )
+    src["GeoNames"] = dict(
+        credit="GeoNames, harbour and port features. Names normalized and variants checked for homonyms.",
+        source="https://www.geonames.org/export/",
+        terms="https://creativecommons.org/licenses/by/4.0/",
+        license="CC-BY-4.0",
+    )
     src["WPI"] = dict(
         credit="National Geospatial-Intelligence Agency, World Port Index",
         source="https://www.arcgis.com/home/item.html?id=b4043522b2ea443489505d9d3cc02ac4",
         license="PD-US",
+    )
+    src["WOA23"] = dict(
+        credit="NOAA NCEI, World Ocean Atlas 2023, quarter-degree basin mask, surface level. Nearest wet centre within 25 km.",
+        source="https://www.ncei.noaa.gov/products/world-ocean-atlas",
+        license="PD-US",
+        terms="https://www.ncei.noaa.gov/data/oceans/woa/WOA23/DOCUMENTATION/WOA23_Product_Documentation.pdf",
     )
     src["NE"] = dict(
         credit="Made with Natural Earth, marine geography 1:10m",
@@ -60,8 +101,7 @@ def credits():
 
 
 def gallery():
-    m = OUT / "gallery" / "index.json"
-    items = json.loads(m.read_bytes())
+    items = chart_assets.entries(stage=True)
     entries = pd.DataFrame(items)
     entries["source_id"] = entries.source_id.astype(str)
     d = pd.read_parquet(
@@ -71,36 +111,25 @@ def gallery():
     linked = entries.merge(d, on=["source", "source_id"], how="left", validate="m:1")
     if linked.rid.isna().any():
         raise ValueError("Gallery entry outside core")
-    expected = {
-        entry[key]
-        for entry in items
-        for key in ("png", "profile", "cog")
-        if entry.get(key)
-    }
-    if expected | {"index.json"} != {f.name for f in m.parent.iterdir()}:
-        raise ValueError("Unindexed gallery file")
-    for entry in items:
-        for k in ["png", "profile", "cog"]:
-            if not entry.get(k):
-                continue
-            f = m.parent / entry[k]
-            if (
-                not f.resolve().is_relative_to(m.parent.resolve())
-                or not f.is_file()
-                or sha(f) != entry[k + "_sha256"]
-            ):
-                raise ValueError("Gallery payload mismatch")
+    atomic(
+        CORE / "gallery.json",
+        linked.to_json(
+            orient="records", force_ascii=False, double_precision=15
+        ).encode(),
+    )
     save(
         linked[
             [
                 "wreck_id",
                 "rid",
+                "directory",
                 "png",
                 "profile",
                 "product",
                 "dx_m",
                 "dy_m",
                 "coverage",
+                "partial_coverage",
                 "chart_context_only",
             ]
             + (["cog"] if "cog" in linked else [])
@@ -112,11 +141,16 @@ def gallery():
 def database():
     tmp = CORE / "build.tmp"
     tmp.unlink(missing_ok=True)
-    with duckdb.connect(str(tmp), config={"threads": 3}) as con:
+    with duckdb.connect(
+        str(tmp), config={"threads": 3, "storage_compatibility_version": "v1.2.0"}
+    ) as con:
         for root in [CORE, OUT / "abyss"]:
-            for p in sorted(root.glob("*.parquet")):
-                if p.name.endswith(".geo.parquet"):
+            for fname in sorted(schema.FIXED[root.name]):
+                if not fname.endswith(".parquet") or fname.endswith(".geo.parquet"):
                     continue
+                p = root / fname
+                if p.absolute() != p.resolve() or not p.is_file():
+                    raise ValueError("Unapproved database source")
                 name = p.stem
                 if not name.isidentifier():
                     raise ValueError("Bad table name")
@@ -131,6 +165,7 @@ def database():
             ("clusters", "h3"),
             ("column", "depth_m"),
             ("models", "id"),
+            *((f"ocean_r{l}", "h3") for l in range(2, 6)),
         ]:
             con.execute(f'CREATE UNIQUE INDEX "{t}_id" ON "{t}" ({k})')
         for t, k in [
@@ -147,35 +182,23 @@ def database():
 
 def inventory():
     files = {}
+    allowed = schema.permitted(chart_assets.entries())
     for f in sorted(OUT.rglob("*")):
         if f.is_symlink():
             raise ValueError("Symlink in release")
         if f.is_dir() or f == MANIFEST:
             continue
         name = f.relative_to(OUT).as_posix()
-        if f.suffix.lower() not in {
-            ".json",
-            ".png",
-            ".parquet",
-            ".pmtiles",
-            ".duckdb",
-            ".tif",
-            ".tiff",
-            ".gz",
-            ".csv",
-            ".bin",
-        } or f.parts[2] not in {"abyss", "core", "gallery", "satellites", "ocean"}:
+        if name not in allowed:
             raise ValueError("Undeclared asset: " + name)
         meta = dict(bytes=f.stat().st_size, sha256=sha(f))
         if f.suffix == ".parquet":
-            original = pq.ParquetFile(f)
-            meta.update(
-                rows=original.metadata.num_rows,
-                fields={field.name: str(field.type) for field in original.schema_arrow},
-            )
+            meta.update(schema.describe(f))
         files[name] = meta
+    if allowed - set(files):
+        raise ValueError(f"Missing release assets {sorted(allowed - set(files))[:10]}")
     return dict(
-        schema="wreck-atlas/0.1",
+        schema="wreck-atlas/0.3",
         release="research_preview",
         navigation=False,
         files=files,
@@ -187,7 +210,10 @@ if __name__ == "__main__":
     gallery()
     database()
     inv = inventory()
-    atomic(MANIFEST, json.dumps(inv, indent=2, ensure_ascii=False).encode())
+    atomic(
+        MANIFEST,
+        json.dumps(inv, indent=2, ensure_ascii=False, allow_nan=False).encode(),
+    )
     print(
         len(inv["files"]), sum(d["bytes"] for d in inv["files"].values()), sha(MANIFEST)
     )
