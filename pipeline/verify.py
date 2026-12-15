@@ -120,6 +120,8 @@ def verify_tiles(core):
 
 
 def verify():
+    from pipeline.reference import verify as verify_reference
+
     check(
         not subprocess.check_output(
             [
@@ -148,6 +150,7 @@ def verify():
     check_assets(inv["files"])
     check_context(verify=True)
     observed = check_spatial(inv["files"])
+    verify_reference()
     d = pd.read_parquet(WORK / "linked.parquet")
     approved(d)
     obs = pd.read_parquet(CORE / "observations.parquet")

@@ -34,6 +34,7 @@ async function run(){
   assert.ok(n("select count(*) n from atlas.ocean_r5 where detect_prob between 0 and 1")>0)
   assert.equal(n("select count(*) n from atlas.gallery g join atlas.observations o using(rid,wreck_id)"),n("select count(*) n from atlas.gallery"))
   const good=n("select count(*) n from atlas.gallery where not partial_coverage")
+  assert.equal(n("select count(*) n from atlas.observed_reference_r4 r join atlas.ocean_r4 o using(h3) where r.observed_count=o.observed_count and r.fold between 0 and 4 and r.both_presence_oof between 0 and 1 and r.naive_presence_oof between 0 and 1"),n("select count(*) n from atlas.ocean_r4"))
   assert.ok(good>0)
   assert.equal(n("select count(*) n from atlas.gallery where partial_coverage <> (coverage < 0.5)"),0)
   assert.equal(n("select count(*) n from atlas.routes r join atlas.ports a on a.port_id=r.origin_id join atlas.ports b on b.port_id=r.destination_id where b.port_id<>a.port_id"),routes)

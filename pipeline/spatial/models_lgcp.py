@@ -822,6 +822,8 @@ def fit_predict_baselines(
     hazard_cols: list[str],
     effort_spec: list[tuple[str, int]],
     seed: int = 42,
+    *,
+    state: dict | None = None,
 ) -> dict[str, dict[str, np.ndarray]]:
     """Train and predict all fair baselines on df[train_mask], returning dict of predictions for all rows."""
     area_k = np.maximum(df["ocean_area_km2"].to_numpy(dtype=np.float64) / 1000.0, 1e-4)
@@ -901,4 +903,16 @@ def fit_predict_baselines(
     mu_xgb_cf = np.maximum(bst_both.predict(dall_cf), 1e-9)
     out["xgb_effort_plugin"] = {"pred_obs": mu_xgb_obs, "pred_true_score": mu_xgb_cf}
 
+    if state is not None:
+        state.update(
+            seed=seed,
+            hazard=sc_haz,
+            effort=sc_eff,
+            null_rate=null_rate,
+            glm=p_glm,
+            logistic=lr_clf,
+            logistic_scale=scale_lr,
+            naive=bst_haz,
+            both=bst_both,
+        )
     return out

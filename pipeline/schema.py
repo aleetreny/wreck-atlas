@@ -19,6 +19,7 @@ FIXED = {
         "globalwrecks.parquet",
         "globalwrecks.geo.parquet",
         "observations.parquet",
+        "observed_reference_r4.parquet",
         "ports.json",
         "ports.parquet",
         "routes.json",

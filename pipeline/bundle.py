@@ -160,6 +160,7 @@ def database():
         for t, k in [
             ("globalwrecks", "wreck_id"),
             ("observations", "rid"),
+            ("observed_reference_r4", "h3"),
             ("ports", "port_id"),
             ("routes", "wreck_id"),
             ("clusters", "h3"),

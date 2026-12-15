@@ -112,6 +112,7 @@ def run():
     archive(WORK / "hydro_summary.json")
     archive(WORK / "redteam_spatial/native.json", "native_grid_check.json")
     archive(OUT / "ocean/validation_summary.json")
+    archive(WORK / "spatial/weights/observed/receipt.json", "observed_reference.json")
     archive(WORK / "spatial/prepared_points_summary.json")
     data = pd.read_parquet(CORE / "globalwrecks.parquet")
     chart = pd.read_parquet(CORE / "gallery.parquet")
