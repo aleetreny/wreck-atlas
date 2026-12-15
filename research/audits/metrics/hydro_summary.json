@@ -2,7 +2,7 @@
   "input_rows": 170635,
   "admitted": 46793,
   "unique_survey80": 38630,
-  "unique_records_with_80": 61063,
+  "unique_records_with_80": 61394,
   "repeated_dates_out_of_order": 3,
   "mentions": {
     "multibeam": 122,

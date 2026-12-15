@@ -6,7 +6,7 @@ import os
 import duckdb
 import pandas as pd
 
-from pipeline import admission, alaska, chart_assets, schema, wiid
+from pipeline import admission, alaska, chart_assets, offshore, schema, wiid
 from pipeline.acquire import atomic, sha
 from pipeline.normalize import LINKS
 from pipeline.product import APPROVED, CORE, OUT, save
@@ -67,6 +67,12 @@ def credits():
                 evidence=subset.license_url.iloc[0],
                 provider=raw,
             )
+    src["RAA"]["offshore"] = dict(
+        credit="Riksantikvarieämbetet, K-samsök. Records without county, reported positions. CC0 1.0.",
+        source=offshore.CREDIT,
+        provider=offshore.PROVIDER,
+        license="CC0-1.0",
+    )
     src["AUCHD"] = dict(
         credit=admission.CREDIT["AUCHD"],
         license="CC-BY-3.0-AU",
@@ -210,6 +216,7 @@ def inventory():
         schema="wreck-atlas/0.3",
         release="research_preview",
         navigation=False,
+        public_release_approved=False,
         files=files,
     )
 

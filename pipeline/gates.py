@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 
+from pipeline import prose
 from pipeline.acquire import sha
 
 
@@ -68,13 +69,17 @@ def summarize(manifest_hash, totals, transfer, validation, campaigns):
     ]
     if [r["cut"] for r in geographic] != [2015, 2020]:
         raise ValueError("Missing geographic alternative")
+    content = prose.audit()
+    if totals["unique80"] != content["normalized_distinct80"]:
+        raise ValueError("Narrative population mismatch")
     return {
         "manifest_sha256": manifest_hash,
         "public_release_approved": False,
         "core": {
-            "distinct_narratives_80": totals["unique80"],
+            "distinct_narratives_80": content["body_distinct80"],
+            "text_audit": content,
             "target": 35000,
-            "missing_to_target": max(0, 35000 - totals["unique80"]),
+            "missing_to_target": max(0, 35000 - content["body_distinct80"]),
             "review": review,
             "documentary_only_f1": {
                 k: v["all"]["mutual_050"]["f1"] for k, v in transfer["open_set"].items()

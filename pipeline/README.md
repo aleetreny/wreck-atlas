@@ -38,10 +38,11 @@ La lectura de MaSS y AUCHD dura varias horas por las pausas entre peticiones. Lo
 ```sh
 "$p" -m pipeline.acquire
 "$p" -m pipeline.wiid
-"$p" -c 'from pipeline.extra_na.acquire import acquire_boem_alaska, make_session; acquire_boem_alaska(make_session())'
+"$p" -m pipeline.extra_na.run --acquire-only
 "$p" -m pipeline.gazetteer
 "$p" -m pipeline.historic_ports
 "$p" -m pipeline.regional.run
+"$p" -m pipeline.extra_eu.acquire
 "$p" -m pipeline.acquire mass_details
 "$p" -m pipeline.australia
 ```
@@ -68,6 +69,10 @@ done
 Tras completar el lector, verificar cada entrada de la cola y el contraste histórico. La primera vez se obtienen el libro histórico, sus metadatos y los PDF oficiales filtrados por procedencia. En repeticiones sin red añadir `--offline` al último comando.
 
 ```sh
+"$p" -m pipeline.extra_na.run --verify-only
+"$p" -m pipeline.extra_eu.audit
+"$p" -m pipeline.documentary
+"$p" -m pipeline.documentary --verify
 "$p" -m pipeline.reader_audit
 "$p" -m pipeline.link_transfer
 "$p" -m pipeline.link_transfer --verify

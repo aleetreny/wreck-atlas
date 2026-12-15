@@ -1,0 +1,124 @@
+{
+  "extra_eu": {
+    "inventory": "1b276c26568c359d65e4963f11828f4dc2b51ccca247dc537a361193723c7963",
+    "verified": 37
+  },
+  "extra_na": {
+    "inventory": "6fad3b0b14bc2d7b0481acbce33341c490c98b0e01e3725a1c96d81c24cc81b1",
+    "verified": 661
+  },
+  "extract_sha256": "01649d332c79eafb4295415f92a2df4a2ee8e54bd661ccab35d19c21011b0dde",
+  "indexes": {
+    "ADS": {
+      "distinct80": 108,
+      "fields": {
+        "attacking_vessel": 3,
+        "build_city": 11,
+        "cargo_category": 17,
+        "cause_primary": 58,
+        "cause_secondary": 19,
+        "destination_port": 29,
+        "engine_hp": 0,
+        "lives_lost": 5,
+        "origin_port": 22,
+        "owner": 3,
+        "propulsion_type": 25,
+        "shipyard": 13,
+        "year_built": 40
+      },
+      "records": 116
+    },
+    "CRHP": {
+      "distinct80": 7,
+      "fields": {
+        "attacking_vessel": 0,
+        "build_city": 0,
+        "cargo_category": 0,
+        "cause_primary": 2,
+        "cause_secondary": 1,
+        "destination_port": 2,
+        "engine_hp": 0,
+        "lives_lost": 0,
+        "origin_port": 1,
+        "owner": 0,
+        "propulsion_type": 3,
+        "shipyard": 0,
+        "year_built": 1
+      },
+      "records": 7
+    },
+    "DANS": {
+      "distinct80": 520,
+      "fields": {
+        "attacking_vessel": 0,
+        "build_city": 0,
+        "cargo_category": 0,
+        "cause_primary": 6,
+        "cause_secondary": 0,
+        "destination_port": 0,
+        "engine_hp": 0,
+        "lives_lost": 0,
+        "origin_port": 0,
+        "owner": 0,
+        "propulsion_type": 1,
+        "shipyard": 0,
+        "year_built": 1
+      },
+      "records": 530
+    },
+    "noaa_onms_pd": {
+      "distinct80": 224,
+      "fields": {
+        "attacking_vessel": 0,
+        "build_city": 22,
+        "cargo_category": 49,
+        "cause_primary": 163,
+        "cause_secondary": 68,
+        "destination_port": 59,
+        "engine_hp": 5,
+        "lives_lost": 19,
+        "origin_port": 50,
+        "owner": 14,
+        "propulsion_type": 126,
+        "shipyard": 25,
+        "year_built": 80
+      },
+      "records": 224
+    },
+    "nps_shipwrecks_pd": {
+      "distinct80": 15,
+      "fields": {
+        "attacking_vessel": 0,
+        "build_city": 2,
+        "cargo_category": 1,
+        "cause_primary": 8,
+        "cause_secondary": 2,
+        "destination_port": 0,
+        "engine_hp": 0,
+        "lives_lost": 2,
+        "origin_port": 0,
+        "owner": 1,
+        "propulsion_type": 10,
+        "shipyard": 3,
+        "year_built": 3
+      },
+      "records": 15
+    }
+  },
+  "nmhr_review_only": {
+    "attacking_vessel": 200,
+    "build_city": 7,
+    "cargo_category": 2160,
+    "cause_primary": 13383,
+    "cause_secondary": 5168,
+    "destination_port": 6628,
+    "distinct80": 15053,
+    "lives_lost": 33,
+    "origin_port": 6545,
+    "owner": 8,
+    "propulsion_type": 12691,
+    "rows80": 15673,
+    "shipyard": 11,
+    "year_built": 1932
+  }
+}

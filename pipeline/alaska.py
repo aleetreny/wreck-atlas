@@ -5,8 +5,8 @@ import json
 import re
 import subprocess
 import xml.etree.ElementTree as ET
-from pathlib import Path
 from collections import Counter
+from pathlib import Path
 
 from pipeline.acquire import atomic, sha
 
@@ -90,10 +90,10 @@ URL = "https://www.boem.gov/regions/alaska-ocs-region/alaska-shipwrecks-1729-200
 DOCUMENT = "https://www.boem.gov/sites/default/files/uploadedFiles/BOEM/About_BOEM/BOEM_Regions/Alaska_Region/Ships/2011_Shipwreck.pdf"
 GRID_SHA = "d359ba19cb1336172097045aeb5d87a66dff5327bfd9a491e764047a257e948a"
 SOURCE = "BOEM_AK"
-BANNED = re.compile(r"wrecksite|gmwd|uboat[.]net|wikipedia|wikimedia", re.I)
+BANNED = re.compile(r"wrecksite|gmwd|uboat[.]net|wikipedia|wikimedia", re.IGNORECASE)
 RECOVERY = re.compile(
     r"\b(?:not (?:a )?total loss|salvaged|refloated|re-floated|got off|saved the vessel|towed (?:it )?(?:back )?to|raised the (?:tug|vessel)|returned to service|repaired)\b",
-    re.I,
+    re.IGNORECASE,
 )
 
 
@@ -224,6 +224,7 @@ def reconcile(d):
 
 def table(obs, fields):
     import pandas as pd
+
     from pipeline.extract import FIELDS
 
     raw = obs.loc[obs.source.eq(SOURCE)]
@@ -257,7 +258,9 @@ def table(obs, fields):
 
 def receipt():
     import pandas as pd
-    from pipeline.normalize import NAMELESS, WORK as ROOT
+
+    from pipeline.normalize import NAMELESS
+    from pipeline.normalize import WORK as ROOT
 
     frame = pd.read_parquet(
         ROOT / "observations.parquet", filters=[("source", "=", SOURCE)]

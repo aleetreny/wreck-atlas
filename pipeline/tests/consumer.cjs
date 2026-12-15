@@ -13,6 +13,11 @@ async function run(){
   for(const name of ['globalwrecks.parquet','routes.parquet','ports.parquet','globalwrecks.duckdb'])db.registerFileBuffer(name,buf(name))
   db.registerFileBuffer('unlocated.parquet',buf('../satellites/unlocated.parquet'))
   db.registerFileBuffer('alaska_events.parquet',buf('../satellites/alaska_events.parquet'))
+  const kinds={by3:'CC-BY-3.0',by4:'CC-BY-4.0',cc0:'CC0-1.0',pd_us:'PD-US',ogl_ca:'OGL-Canada'}
+  for(const code of Object.keys(kinds)){
+    const filename='documents_'+code+'.parquet'
+    db.registerFileBuffer(filename,buf('../satellites/'+filename))
+  }
   const con=db.connect()
   const n=query=>Number(con.query(query).get(0).n)
   const total=n("select count(*) n from read_parquet('globalwrecks.parquet')")
@@ -43,6 +48,19 @@ async function run(){
   assert.equal(n("select count(*) n from 'alaska_events.parquet' a join atlas.observations o using(rid)"),0)
   assert.equal(n("select count(*) n from 'alaska_events.parquet' where source='BOEM_AK' and license='PD-US' and page between 1 and end_page and end_page<=609 and event_year between 1729 and 2000 and (year_built is null or year_built<=event_year)"),events)
   console.log('Alaska historical incidents',events)
+  const manifest=JSON.parse(fs.readFileSync(path.join(root,'../manifest.json')))
+  assert.equal(manifest.release,'research_preview')
+  assert.equal(manifest.public_release_approved,false)
+  assert.equal(manifest.navigation,false)
+  const inventory=manifest.files
+  let references=0
+  for(const [code,license] of Object.entries(kinds)){
+    const filename='documents_'+code+'.parquet'
+    const count=n("select count(distinct doc_id) n from '"+filename+"' where license='"+license+"' and length(credit)>0 and starts_with(terms,'https://') and length(text_sha256)=64")
+    assert.equal(count,inventory['satellites/'+filename].rows)
+    references+=count
+  }
+  console.log('References by licence',references)
   const ocean=n("select sum(observed_count) n from atlas.ocean_r4")
   assert.ok(ocean>0 && ocean<=total)
   for (const res of [2,3]) assert.equal(n("select sum(observed_count) n from atlas.ocean_r"+res),ocean)

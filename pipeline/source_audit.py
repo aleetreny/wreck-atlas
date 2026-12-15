@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 from scipy.spatial import cKDTree
 
-from pipeline import alaska
+from pipeline import alaska, offshore
 from pipeline.acquire import RAW, atomic, sha
 from pipeline.basins import sphere
 from pipeline.normalize import NAMELESS, WORK
@@ -179,6 +179,7 @@ def inspect(strict):
         details=identifiers(),
         wiid=ireland(),
         alaska=alaska.receipt(),
+        offshore=offshore.receipt(),
         regional_rows=len(regional),
         regional_sha256=digest,
         ontario_chart_overlap=ontario(),

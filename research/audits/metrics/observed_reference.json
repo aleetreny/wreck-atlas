@@ -1,7 +1,7 @@
 {
   "code": "ae4d96b5d42407776217352951797db3c04a6c382e158ac008d36fd11a650b90",
   "reference": "9e0ebbae3e719acac6eb3e35772af0c8ed2edb6f9ec75bc4679c1b0299806ca8",
-  "validation": "43358f528b5db1dc222da071f2947750f65b7b1ed90fbd88500249a9e08bf151",
+  "validation": "1b0b2a8c9162d1dc8458cb5e6a820cd612050d6875d4d9997f62362af1526ba5",
   "weights": {
     "fold_0/both.ubj": "b32cd5aa2dc82e23e3df085b4d1498c80476c04462ea8700c5b1ed4115177813",
     "fold_0/model.json": "7378db8daceb22572e3fa5eebc2f58cbd932e9f3ea8d7508933281bf23de7e9b",

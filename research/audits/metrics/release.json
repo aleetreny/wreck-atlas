@@ -1,15 +1,15 @@
 {
-  "content_bytes": 433309797,
+  "content_bytes": 432833490,
   "details": {
-    "entities": 123131,
-    "features": 916802,
-    "observations": 135388,
+    "entities": 123676,
+    "features": 920617,
+    "observations": 135933,
     "observed_in_ocean": 67412,
     "ports": 13689,
     "routes": 2136,
-    "tiles": 98465
+    "tiles": 98754
   },
-  "files": 8963,
+  "files": 8968,
   "gallery_entities": 2383,
   "gallery_rows": 2972,
   "human_review": {
@@ -20,9 +20,9 @@
     "generalized": 5462,
     "heritage": 13864,
     "hydrographic": 69616,
-    "report": 34189
+    "report": 34734
   },
-  "manifest_sha256": "31ffe8a323da3db8a1f4b1ec7dc9e18cac2adea8fc3cc906ffe015d3ab8982d9",
+  "manifest_sha256": "94fc327ca017b6bdfb4c4acadde703a5da10de8d5f2e22aef0d00151ce7e2a58",
   "modal_spend_usd": "0.02244843",
   "named": 58594,
   "navigation": false,
@@ -40,21 +40,21 @@
   "tier": {
     "1": 100,
     "2": 50065,
-    "3": 72966
+    "3": 73511
   },
   "verified_sources_in_catalogue": 22,
   "weights_sha256": {
-    "spatial/weights/full.npz": "79243b5d2084f4a903f53826b1beac5a2304ef382a69f814a714528a787084d3",
-    "spatial/weights/modern_1946_plus.npz": "1328d3e3705edd16a71fd9538e9b11ebfc8294fc09e4b2ff577fe251e0cf6fa1",
-    "spatial/weights/phys.npz": "7a6015e8c2541d467b8785c45f9009b0083f3a47b5e99f354f1ca9856cc95a7f",
-    "spatial/weights/pre1914_sail_steam.npz": "a73928ce6004f9c02254bf59b610af6c698c9d6bd16d1daf22e8aa09fbc1eddd",
-    "spatial/weights/world_wars_1914_1945.npz": "9b14855f6821447db360d678844157590ec2f984d0e5d26da82c83cbb4c4f50b",
-    "temporal/weights/campaigns_2015.npz": "91f1e85eaf4190c1276dd89d812582765d6f7b648e3ee0980fafe750189a281c",
-    "temporal/weights/campaigns_2020.npz": "aad5e1ad27c9ad72bc264f1e0f5d74ab0e37926b16b7ca3d03eba7296d1bbd0b",
+    "spatial/weights/full.npz": "8cc1e27b9c7051ade436e49d9c74535dd563faf893bd244be8a6e795c85ac41b",
+    "spatial/weights/modern_1946_plus.npz": "e90f3db5232890c1e6eb6988e797f663b0cf575487908eed02ef82c3c9ea7272",
+    "spatial/weights/phys.npz": "9fb52b091ea9f705f8869b6485673a51535180aa722f521c0d59936c9c1552b9",
+    "spatial/weights/pre1914_sail_steam.npz": "28f160e6e6012e91dfffa8659e4548fa69e100941e95a4990e4e5a5411768fa6",
+    "spatial/weights/world_wars_1914_1945.npz": "1ba4395f61c464a62520e6c3d2b075639a311770c95fd9a46b904cd2c3fc9f4d",
+    "temporal/weights/campaigns_2015.npz": "32f84fad66334ef5113650fe16815d6ee599792467a9cb87600160b0e6ee12df",
+    "temporal/weights/campaigns_2020.npz": "38a6001026be50ddd886500d0fa240995a11377ac3c7952326c2f0ae959793de",
     "temporal/weights/dated_2015.npz": "4316dfe2b03c66c1a07401783ea4be11c2a29d0e928133134dcb65084d869fd7",
     "temporal/weights/dated_2020.npz": "8f3825733339005bcc23d5ba11d23971ea2230651f4fec851e9fcec55cbc74d5",
     "temporal/weights/dated_relief_2015.npz": "581c08f7d0732b4bc6309941e263066715e01c3d37ca5f79fbf471e65f533da8",
-    "temporal/weights/dated_relief_2020.npz": "ac3f81f411b0eabcc7870fa18c7e9aa67cff31045c6604737ec520781681858d"
+    "temporal/weights/dated_relief_2020.npz": "0f010b561b8e11cec77f387b9a02867d4f1f881083599e511cd63643da932a49"
   },
   "with_loss_year": 28372
 }

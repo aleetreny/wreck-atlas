@@ -1,10 +1,10 @@
 {
   "historical_texts_80": {
-    "active": 30708,
+    "active": 31036,
     "unlocated": 2337,
     "retired": 3539,
-    "active_plus_unlocated": 33045,
-    "all_distinct": 36470
+    "active_plus_unlocated": 33373,
+    "all_distinct": 36798
   },
   "cross_references": {
     "HED": {
@@ -570,10 +570,10 @@
     }
   },
   "reader": {
-    "unique": 64414,
-    "processed": 64414,
-    "valid": 62321,
-    "rejected": 2093,
+    "unique": 64797,
+    "processed": 64797,
+    "valid": 62692,
+    "rejected": 2105,
     "in_sample": 583,
     "rule_agreement_with_reader": {
       "year_built": {
@@ -778,15 +778,15 @@
       }
     }
   },
-  "clusters": 123131,
-  "rows": 135388,
+  "clusters": 123676,
+  "rows": 135933,
   "sources": 22,
-  "unique80": 30708,
+  "unique80": 31036,
   "review": {
     "pairs": {
       "n": 1000,
-      "sha256": "76c2f87eb8b571a6780b18cf7c802cb5905ef4fac05750948d81375fb7201b8f",
-      "blind_sha256": "a1cfb3f1112f8f7fe21615955214577ee8d1e4d37347768e22bf964014072ca3",
+      "sha256": "84ecb1fd69e71da3b608e35e94786e89fc07220bc0be24848b3c3004a5ce436f",
+      "blind_sha256": "bfa7457d90e7f5c14a774bbff0e87bba19fc14373a8c724d574f6909269ca69d",
       "status": "missing",
       "reviewed": 0
     },

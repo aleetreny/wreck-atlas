@@ -101,6 +101,16 @@
       "destination_id": 68
     }
   },
+  "offshore": {
+    "license": "CC0-1.0",
+    "source": "https://www.raa.se/hitta-information/oppna-data/riksantikvarieambetets-oppna-data/",
+    "rows": 545,
+    "total_raa": 8961,
+    "archive_sha256": "5f0abe250b45ca68a83ed7f60b9684631f2c82a5727b800ff79de87cfc36ce36",
+    "facet_sha256": "699392832b40d0f8f85500038301ad1e421c8db5f7696c7428d39c144d772e8d",
+    "narratives": 402,
+    "distinct80": 328
+  },
   "regional_rows": 71029,
   "regional_sha256": "ff82f0a2fa997a058e9cf0604425dfbea27f6f82cb0a9313ef04c328151ab412",
   "ontario_chart_overlap": {

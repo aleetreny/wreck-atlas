@@ -24,13 +24,13 @@
     "reference": "catalogue associations only"
   },
   "core": {
-    "distinct_narratives_80": 30708,
+    "distinct_narratives_80": 28069,
     "documentary_only_f1": {
       "HED": 0.9779005524861878,
       "HERITAGE": 0.9284236657012825,
       "NMRW": 0.947209653092006
     },
-    "missing_to_target": 4292,
+    "missing_to_target": 6931,
     "review": {
       "narratives": {
         "passes_numeric_thresholds": null,
@@ -43,9 +43,149 @@
         "status": "missing"
       }
     },
-    "target": 35000
+    "target": 35000,
+    "text_audit": {
+      "body_casefold80": 28066,
+      "body_distinct80": 28069,
+      "by_source": {
+        "ADRI": {
+          "body_distinct80": 0,
+          "body_rows80": 0,
+          "normalized_distinct80": 104,
+          "rows": 105
+        },
+        "AUCHD": {
+          "body_distinct80": 3278,
+          "body_rows80": 3291,
+          "normalized_distinct80": 3278,
+          "rows": 3421
+        },
+        "AWOIS": {
+          "body_distinct80": 5722,
+          "body_rows80": 5764,
+          "normalized_distinct80": 5722,
+          "rows": 6119
+        },
+        "DARMC": {
+          "body_distinct80": 182,
+          "body_rows80": 198,
+          "normalized_distinct80": 182,
+          "rows": 664
+        },
+        "ENC": {
+          "body_distinct80": 10,
+          "body_rows80": 18,
+          "normalized_distinct80": 10,
+          "rows": 707
+        },
+        "FHA": {
+          "body_distinct80": 88,
+          "body_rows80": 94,
+          "normalized_distinct80": 485,
+          "rows": 706
+        },
+        "FKNMS": {
+          "body_distinct80": 0,
+          "body_rows80": 0,
+          "normalized_distinct80": 0,
+          "rows": 0
+        },
+        "HED": {
+          "body_distinct80": 16,
+          "body_rows80": 16,
+          "normalized_distinct80": 37,
+          "rows": 447
+        },
+        "HELCOM": {
+          "body_distinct80": 17,
+          "body_rows80": 26,
+          "normalized_distinct80": 17,
+          "rows": 645
+        },
+        "HERITAGE": {
+          "body_distinct80": 1816,
+          "body_rows80": 1826,
+          "normalized_distinct80": 1816,
+          "rows": 3777
+        },
+        "INFOMAR": {
+          "body_distinct80": 0,
+          "body_rows80": 0,
+          "normalized_distinct80": 0,
+          "rows": 30
+        },
+        "KART": {
+          "body_distinct80": 0,
+          "body_rows80": 0,
+          "normalized_distinct80": 0,
+          "rows": 0
+        },
+        "MKA": {
+          "body_distinct80": 0,
+          "body_rows80": 0,
+          "normalized_distinct80": 0,
+          "rows": 115
+        },
+        "NHLE": {
+          "body_distinct80": 0,
+          "body_rows80": 0,
+          "normalized_distinct80": 0,
+          "rows": 0
+        },
+        "NMRW": {
+          "body_distinct80": 0,
+          "body_rows80": 0,
+          "normalized_distinct80": 0,
+          "rows": 0
+        },
+        "NRHE": {
+          "body_distinct80": 0,
+          "body_rows80": 0,
+          "normalized_distinct80": 0,
+          "rows": 0
+        },
+        "NS": {
+          "body_distinct80": 334,
+          "body_rows80": 335,
+          "normalized_distinct80": 787,
+          "rows": 1031
+        },
+        "RAA": {
+          "body_distinct80": 6159,
+          "body_rows80": 6315,
+          "normalized_distinct80": 7526,
+          "rows": 8502
+        },
+        "UKHO": {
+          "body_distinct80": 9968,
+          "body_rows80": 10070,
+          "normalized_distinct80": 9968,
+          "rows": 13427
+        },
+        "WAM": {
+          "body_distinct80": 12,
+          "body_rows80": 12,
+          "normalized_distinct80": 614,
+          "rows": 868
+        },
+        "WIID": {
+          "body_distinct80": 435,
+          "body_rows80": 451,
+          "normalized_distinct80": 435,
+          "rows": 594
+        },
+        "ZUID": {
+          "body_distinct80": 32,
+          "body_rows80": 32,
+          "normalized_distinct80": 55,
+          "rows": 76
+        }
+      },
+      "normalized_distinct80": 31036,
+      "numeric_template80": 27235
+    }
   },
-  "manifest_sha256": "31ffe8a323da3db8a1f4b1ec7dc9e18cac2adea8fc3cc906ffe015d3ab8982d9",
+  "manifest_sha256": "94fc327ca017b6bdfb4c4acadde703a5da10de8d5f2e22aef0d00151ce7e2a58",
   "public_release_approved": false,
   "spatial": {
     "geographic_alternative": [
@@ -53,7 +193,7 @@
         "corrected": {
           "auc": 0.9411173182275903,
           "average_precision": 0.5864381640048834,
-          "nats_per_detection": -5.1987258650378445
+          "nats_per_detection": -5.198725864897108
         },
         "cut": 2015,
         "events": 4362,
@@ -68,7 +208,7 @@
         "corrected": {
           "auc": 0.9246949261400129,
           "average_precision": 0.5623136720266705,
-          "nats_per_detection": -3.7423762827912976
+          "nats_per_detection": -3.7423762864991486
         },
         "cut": 2020,
         "events": 1077,
@@ -116,9 +256,9 @@
         "cut": 2020,
         "dated": {
           "corrected": {
-            "auc": 0.9989527130244702,
+            "auc": 0.9989527130244703,
             "average_precision": 0.07901454292967641,
-            "nats_per_detection": -7.40386357415275
+            "nats_per_detection": -7.403863572210205
           },
           "events": 13,
           "higher_on_both": false,

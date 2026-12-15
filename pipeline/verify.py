@@ -186,7 +186,9 @@ def verify():
     core = pd.read_parquet(CORE / "globalwrecks.parquet")
     orig = pd.read_parquet(WORK / "observations.parquet").set_index("rid")
     verify_unlocated(orig)
-    from pipeline import alaska
+    from pipeline import alaska, documentary
+
+    documentary.evaluate(verify=True)
 
     alaska_events = pd.read_parquet(OUT / "satellites/alaska_events.parquet")
     pd.testing.assert_frame_equal(

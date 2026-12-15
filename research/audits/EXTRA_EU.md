@@ -7,6 +7,8 @@
 
 ---
 
+El inventario corresponde al corte anterior a la incorporación de las 545 fichas suecas. Véanse las [decisiones de uso posteriores](AUDIT_WAVE_0.md) y el [recuento después del enlace y del control de metadatos](AUDIT_WAVE_1.md).
+
 ## 1. Resumen ejecutivo y línea base del núcleo
 
 Según el corte vigente de [AUDIT_WAVE_1.md](AUDIT_WAVE_1.md) (verificado en vivo sobre `data/interim/observations.parquet`), el núcleo admitido de GlobalWrecks contiene **135.388 observaciones** (`31.999` filas con narrativa no oculta ≥ 80 caracteres) y **30.708 relatos distintos ≥ 80 caracteres** por igualdad exacta (**30.695** en `casefold`), es decir, un **déficit de 4.292** respecto al objetivo de **35.000** (`4.305` en `casefold`). Los **38.630** textos técnicos de sondeo UKHO ≥ 80 caracteres permanecen separados, y el satélite `unlocated` (`exclusion = 'no_position'`, `15.900` filas tras la carga completa de Irlanda) reúne `2.337` textos distintos ≥ 80 caracteres (`casefold`). *(Nota operativa: durante la auditoría, `observations.parquet` registró `333.915` filas totales frente a `327.506` en el texto previo de `AUDIT_WAVE_1.md` por filas no admitidas en curso fuera de este encargo; el núcleo admitido de `135.388` / `30.708` permaneció idéntico.)*

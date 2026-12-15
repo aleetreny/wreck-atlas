@@ -1,19 +1,19 @@
 {
-  "distinct": 64414,
-  "input_sha256": "bfa2af3f982160169460207b0cfde5f11c4cd88f5745eecf8c49df58426a7622",
-  "log_sha256": "e796ab45395a8e503b9266d7976e6b333c60ef8c42bdfd4d96f3d32b677b86df",
-  "narratives": 92152,
+  "distinct": 64797,
+  "input_sha256": "6d6f4df98adfa8dba331fb218625efc1b11e5ca198a874d44a6ce7547fa6fb1e",
+  "log_sha256": "9ff2fb8e171574c2f284986877bc5238285df9c4ed3f67661ed04f9ee2785600",
+  "narratives": 92554,
   "prompt": "d6dda9f1c2b1",
   "reasons": {
     "Expecting value: line 1 column 4 (char 3)": 1,
     "Unterminated string starting at: line 1 column 35 (char 34)": 1,
-    "code": 1897,
-    "schema": 9,
+    "code": 1908,
+    "schema": 10,
     "unsubstantiated port": 84,
     "year": 101
   },
-  "rejected": 2093,
-  "retried": 2294,
+  "rejected": 2105,
+  "retried": 2306,
   "revision": "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b",
   "sources": {
     "ADRI": {
@@ -97,9 +97,9 @@
       "valid": 594
     },
     "RAA": {
-      "narratives": 8375,
-      "unique": 7419,
-      "valid": 8219
+      "narratives": 8777,
+      "unique": 7802,
+      "valid": 8609
     },
     "UKHO": {
       "narratives": 20943,
@@ -167,5 +167,5 @@
       "valid": 3332
     }
   },
-  "valid": 62321
+  "valid": 62692
 }

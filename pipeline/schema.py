@@ -42,6 +42,11 @@ FIXED = {
         "shom_by_sa.parquet",
         "unlocated.parquet",
         "alaska_events.parquet",
+        "documents_by3.parquet",
+        "documents_by4.parquet",
+        "documents_cc0.parquet",
+        "documents_pd_us.parquet",
+        "documents_ogl_ca.parquet",
         "norway_nlod.parquet",
     },
     "ocean": {

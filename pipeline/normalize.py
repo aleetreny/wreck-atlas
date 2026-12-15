@@ -632,7 +632,7 @@ def protect_lineage(frame):
 
 
 def build():
-    from pipeline import alaska
+    from pipeline import alaska, offshore
     from pipeline.wiid import unlocated
 
     frame = pd.DataFrame.from_records(
@@ -647,6 +647,7 @@ def build():
             admission.rows,
             unlocated,
             alaska.observations,
+            offshore.rows,
         )
         for r in func()
     )

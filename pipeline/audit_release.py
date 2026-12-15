@@ -151,7 +151,7 @@ def run():
         "overlap500m",
     ]:
         archive(VALIDATION / (name + ".csv"))
-    for name in ["summary", "source_receipts", "reader_receipts"]:
+    for name in ["summary", "source_receipts", "reader_receipts", "documentary"]:
         archive(VALIDATION / (name + ".json"))
     check(
         set(buffer["basin_id"])
@@ -173,7 +173,7 @@ def run():
         schema=manifest["schema"],
         release=manifest["release"],
         navigation=manifest["navigation"],
-        public_release_approved=False,
+        public_release_approved=manifest["public_release_approved"],
         content_bytes=sum(i["bytes"] for i in manifest["files"].values()),
         files=len(manifest["files"]),
         manifest_sha256=sha(contract.MANIFEST),
