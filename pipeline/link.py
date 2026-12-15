@@ -11,6 +11,7 @@ import pandas as pd
 import splink.comparison_library as cl
 from splink import DuckDBAPI, Linker, SettingsCreator, block_on
 
+from pipeline import gb_links
 from pipeline.admission import GENERAL, KIND
 from pipeline.normalize import WORK
 
@@ -53,6 +54,12 @@ def feature_table(d):
             src=d.source,
         )
     )
+    gb = x.src.isin(["HED", "NMRW"])
+    x.loc[gb, "nm"] = (
+        d.loc[gb, "name"].str.replace(gb_links.WELSH, "", regex=True).map(canonical)
+    )
+    if x.loc[gb, "nm"].str.contains("UKHO", na=False).any():
+        raise ValueError("Unmasked UKHO reference")
     enc = x.src.eq("ENC")
     x.loc[enc, "src"] = d.loc[enc, "source_id"].str.split("_").str[0]
     x["single_pos"] = ~x.duplicated(["src", "lat", "lon"], keep=False) & ~x.src.isin(
@@ -230,7 +237,7 @@ def distance(lat1, lon1, lat2, lon2):
     )
 
 
-def cluster(x, p, official=None):
+def cluster(x, p, official=None, sites=None):
     p = p.copy()
     p["metres"] = distance(p.lat_l, p.lon_l, p.lat_r, p.lon_r)
     p["named"] = p.nm_l.notna() & p.nm_r.notna()
@@ -259,15 +266,35 @@ def cluster(x, p, official=None):
         ["unique_id_l", "src_r"], keep=False
     ) | ambiguous.duplicated(["unique_id_r", "src_l"], keep=False)
     p.loc[unresolved[unresolved].index, "rule"] = "ambiguous"
+    gb_pairs = (p.src_l.isin(["NMRW", "HED"]) & p.src_r.eq("UKHO")) | (
+        p.src_r.isin(["NMRW", "HED"]) & p.src_l.eq("UKHO")
+    )
+    conflict = gb_pairs & p.named & p.gamma_nm.eq(0)
+    denied = {}
+    if sites is not None:
+        near = gb_links.proximity(p) & (
+            p.unique_id_l.isin(sites) | p.unique_id_r.isin(sites)
+        )
+        p.loc[
+            near
+            & ~date_conflict
+            & ~conflict
+            & p.rule.isin(["unresolved", "ambiguous"]),
+            "rule",
+        ] = "chart"
+        for a, b in zip(p.unique_id_l[conflict], p.unique_id_r[conflict]):
+            denied.setdefault(a, set()).add(b)
     p["official"] = False
     if official is not None:
         left = p.unique_id_l.map(official)
         right = p.unique_id_r.map(official)
-        known = left.notna() & right.notna()
+        known = left.notna() & right.notna() & left.str[:3].eq(right.str[:3])
         p.loc[known, "rule"] = "conflict"
-        p.loc[known & left.eq(right) & ~date_conflict & p.metres.le(4), "rule"] = (
-            "official"
-        )
+        bound = np.where(left.str.startswith("GB:", na=False), 500, 4)
+        p.loc[
+            known & left.eq(right) & ~date_conflict & ~conflict & p.metres.le(bound),
+            "rule",
+        ] = "official"
         p["official"] = p.rule.eq("official")
     candidates = p[p.rule.isin(["splink", "chart", "name", "official"])].sort_values(
         ["official", "match_probability", "metres", "unique_id_l", "unique_id_r"],
@@ -283,10 +310,19 @@ def cluster(x, p, official=None):
         merged = a | b
         if len({attrs[i]["src"] for i in merged}) != len(merged):
             continue
-        if (
-            official is not None
-            and len({official[i] for i in merged if i in official}) > 1
+        if official is not None and any(
+            len(
+                {
+                    official[i]
+                    for i in merged
+                    if i in official and official[i].startswith(scope)
+                }
+            )
+            > 1
+            for scope in ["IE:", "GB:"]
         ):
+            continue
+        if any(i in denied and not denied[i].isdisjoint(merged) for i in merged):
             continue
         years = [attrs[i]["yr"] for i in merged if pd.notna(attrs[i]["yr"])]
         if years and max(years) - min(years) > 1:
@@ -322,15 +358,36 @@ def run():
     held = d.source.eq("WIID") | (
         d.source.eq("HERITAGE") & d.original_id.str.fullmatch("W[0-9]+", na=False)
     )
-    p = score(x, held)
+    cited = gb_links.labels(d).dropna().unique()
+    withheld = d.source.isin(["HED", "NMRW"]) | (
+        d.source.eq("UKHO") & d.original_id.isin(cited)
+    )
+    p = score(x, held | withheld)
     # Freeze probabilistic results before applying authoritative crosswalks to production.
-    before, blind = cluster(x, p)
+    original, _ = cluster(x, p)
+    d["baseline_anchor"] = d.rid.map(original)
+    welsh = (
+        d.source.eq("NMRW")
+        & d.status.str.contains("Wreck", na=False)
+        & d.position_quality.isin(
+            [
+                "Grid reference converted from a latitude and longitude coordinate",
+                "Grid reference taken at centre of site",
+            ]
+        )
+    )
+    hed = d.source.eq("HED") & ~d.position_quality.str.contains(
+        "Unreliable|Approximate", case=False, na=False
+    )
+    sites = set(d.rid[welsh | hed])
+    before, blind = cluster(x, p, sites=sites)
     d["blind_anchor"] = d.rid.map(before)
     official = {
-        r.rid: (r.original_id if r.source == "HERITAGE" else r.source_id)
+        r.rid: "IE:" + (r.original_id if r.source == "HERITAGE" else r.source_id)
         for r in d[held].itertuples()
     }
-    roots, p = cluster(x, p, official)
+    official.update(gb_links.official_links(d))
+    roots, p = cluster(x, p, official, sites)
     p["blind_cluster"] = blind.same_cluster
     p["blind_rule"] = blind.rule
     d["anchor"] = d.rid.map(roots)

@@ -500,12 +500,25 @@ def extra():
             else None,
         )
     for _, r, g in arc_iter(RAW / "wales"):
+        label = clean(r["name"]) or ""
+        anywhere = re.findall(r"(?i)\bUKHO\s+(\d+)\b", label)
+        code = anywhere[0] if len(anywhere) == 1 else None
+        label = re.sub(r"(?i)^U[KJ]HO\s+\d+\s*\((.*)\)$", r"\1", label)
+        label = re.sub(r"(?i)\s*\(UKHO\s+\d+\)\s*$", "", label)
+        non_vessel = bool(
+            re.search(
+                r"(?i)\b(?:obstruction|geological feature|non shipwreck|fisher(?:men)?[’']s fastening)\b",
+                label,
+            )
+        )
         yield row(
             "NMRW",
             r["nprn"],
             r["lat"],
             r["long"],
-            name=r["name"],
+            name=label,
+            original_id=code,
+            exclusion="non_vessel" if non_vessel else None,
             source_url=r["url"] or LINKS["NMRW"],
             status=r["evidence"],
             position_quality=r["location"],

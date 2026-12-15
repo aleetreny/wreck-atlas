@@ -136,6 +136,16 @@ def sample(d, p):
         pairs = pairs.join(
             d.set_index("rid")[cols].add_suffix("_" + side), on="unique_id_" + side
         )
+        # Do not show source-authored keys during the blind adjudication.
+        from pipeline.gb_links import NI, WELSH
+
+        for column in ("name_" + side, "narrative_" + side):
+            pairs[column] = (
+                pairs[column]
+                .str.replace(NI, "", regex=True)
+                .str.replace(WELSH, "", regex=True)
+                .str.rstrip()
+            )
     pairs["sample_id"] = [
         key(
             json.dumps(
@@ -340,7 +350,10 @@ def run():
         stats.insert(0, "n", g.size())
         stats.to_csv(CHECKS / (axis + ".csv"), na_rep="unknown")
     pairs, texts = sample(d, p)
+    from pipeline import gb_links
+
     report = dict(
+        cross_references=gb_links.evaluate(records, d, p),
         linkage=crosswalk(d, p),
         reader=reader_stats(d, texts),
         clusters=len(core),
