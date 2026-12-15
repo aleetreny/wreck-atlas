@@ -271,6 +271,44 @@ def profile(z, rel, dx, dy, info):
     )
 
 
+@lru_cache(maxsize=128)
+def bound_bag(crs):
+    """GeoTIFF may omit a BAG's explicit transform to WGS84 even for a named EPSG CRS."""
+    from pyproj import CRS
+
+    source = CRS.from_user_input(crs)
+    epsg = (
+        source.source_crs.to_epsg()
+        or {
+            "UTM-16N-Nad83": 26916,
+            "UTM-18N-Nad83": 26918,
+            "UTM-19N-Nad83": 26919,
+            "UTM-17N": 32617,
+        }[source.source_crs.name]
+    )
+    if source.target_crs.to_epsg() != 4326:
+        raise ValueError("Unexpected geodetic reference")
+    return (
+        f"EPSG:{epsg}",
+        Transformer.from_crs(source, 4326, always_xy=True, allow_ballpark=False),
+        Transformer.from_crs(4326, epsg, always_xy=True, allow_ballpark=False),
+    )
+
+
+def encode_bag(crs, tr, shape):
+    # Change only the origin of this small window, never a sample, axis or spacing.
+    # verify.py independently compares all pixel centres and the four corners.
+    target, to_geo, to_grid = bound_bag(crs)
+    h, w = shape
+    x, y = tr @ (w / 2, h / 2)
+    u, v = to_grid.transform(*to_geo.transform(x, y, errcheck=True), errcheck=True)
+    distance = np.hypot(u - x, v - y)
+    if not distance < 3:
+        raise ValueError("Unexpected BAG datum shift")
+    output = tr if distance < 0.0001 else Affine.translation(u - x, v - y) @ tr
+    return target, output
+
+
 def write(m, obs):
     z, tr, crs = surface(m)
     err = validate(z, tr, crs, obs, m)
@@ -279,9 +317,14 @@ def write(m, obs):
     raw, info = mesh(z)
     name = key("v2." + obs.rid)[:24]
     paths = {k: Path(name[:2]) / (name + "." + ext) for k, ext in ASSETS.items()}
+    sections = profile(z, res, dx, dy, info)
+    if m["product"] == "BAG" and str(crs).startswith("BOUNDCRS["):
+        sections["source_grid"] = {"wkt": str(crs), "affine": list(tr)[:6]}
+        crs, tr = encode_bag(crs, tr, z.shape)
+        validate(z, tr, crs, obs, m)
     for k, data in [
         ("mesh", raw),
-        ("profile", json_bytes(profile(z, res, dx, dy, info))),
+        ("profile", json_bytes(sections)),
     ]:
         atomic(WORK / paths[k], data)
     img.save(WORK / paths["png"], compress_level=6)

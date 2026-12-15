@@ -204,6 +204,30 @@ class Contract(unittest.TestCase):
             ["cause_primary"],
         )
 
+    def test_bag_coordinate_conversion(self):
+        from pyproj import CRS
+        from rasterio.transform import from_origin
+        from pipeline.phase1b.verify import bag_crs_error
+
+        def declared(shift):
+            original = CRS.from_proj4(
+                f"+proj=utm +zone=18 +datum=NAD83 +towgs84={shift},0,0,0,0,0,0 +units=m +type=crs"
+            )
+            return original.to_wkt().replace(
+                'PROJCRS["unknown"', 'PROJCRS["UTM-18N-Nad83"'
+            )
+
+        args = from_origin(500000, 4400000, 1, 1), (8, 8)
+        self.assertLess(bag_crs_error(declared(0), 26918, *args), 0.001)
+        with self.assertRaises(ValueError):
+            bag_crs_error(declared(0), 26919, *args)
+        # A matching zone name cannot authorize a change in geodetic position.
+        with self.assertRaisesRegex(ValueError, "millimetre"):
+            bag_crs_error(declared(1), 26918, *args)
+        code, grid = gallery.encode_bag(declared(1), *args)
+        self.assertNotEqual(grid, args[0])
+        self.assertLess(bag_crs_error(declared(1), code, *args, grid), 0.001)
+
     def test_native_bag_windows(self):
         import rasterio
         from rasterio.windows import Window

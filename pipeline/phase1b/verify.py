@@ -60,6 +60,47 @@ def verify_credits(path, rows):
     return variants
 
 
+def bag_crs_error(original, encoded, transform, shape, output=None):
+    """Check bound BAG WKT against the delivered grid at every pixel and corner."""
+    from pyproj import CRS, Geod, Transformer
+
+    before, after = CRS.from_user_input(original), CRS.from_user_input(encoded)
+    variants = {
+        "UTM-16N-Nad83": 26916,
+        "UTM-18N-Nad83": 26918,
+        "UTM-19N-Nad83": 26919,
+        "UTM-17N": 32617,
+    }
+    check(
+        before.is_bound
+        and before.target_crs.to_epsg() == 4326
+        and after.to_epsg() is not None
+        and (before.source_crs.to_epsg() or variants.get(before.source_crs.name))
+        == after.to_epsg(),
+        "Unknown source or exported BAG CRS",
+    )
+    h, w = shape
+    y, x = np.indices(shape, dtype=float)
+    pixels = (
+        np.r_[x.ravel() + 0.5, 0, w, w, 0],
+        np.r_[y.ravel() + 0.5, 0, 0, h, h],
+    )
+
+    def position(crs, grid):
+        projection = Transformer.from_crs(
+            crs, 4326, always_xy=True, allow_ballpark=False
+        )
+        return projection.transform(*(grid @ pixels), errcheck=True)
+
+    _, _, distance = Geod(ellps="WGS84").inv(
+        *position(before, transform),
+        *position(after, output if output is not None else transform),
+    )
+    error = float(np.max(distance))
+    check(error < 0.001, "Georeferencing differs by at least a millimetre")
+    return error
+
+
 def verify_gallery(root, trial):
     idx = pd.read_parquet(root / "unified/gallery.parquet")
     d = (pd.read_parquet(OBS) if trial else observations()).set_index("rid")
@@ -72,6 +113,7 @@ def verify_gallery(root, trial):
         "Dangling gallery files",
     )
     tolerance = 0.0
+    bag_offsets, changes = [], []
     for r in idx.itertuples():
         obs = d.loc[r.rid]
         check(
@@ -81,6 +123,7 @@ def verify_gallery(root, trial):
         files = {k: root / "gallery" / getattr(r, k) for k in ASSETS}
         for k, f in files.items():
             check(sha(f) == getattr(r, k + "_sha256"), "Media checksum")
+        profile = json.loads(files["profile"].read_bytes())
         with rio.open(files["cog"]) as src:
             check(
                 src.count == 1
@@ -105,12 +148,28 @@ def verify_gallery(root, trial):
                 "Mismatched gallery metadata",
             )
             a, tr, crs = surface(original)
-            check(
-                src.transform.almost_equals(tr)
-                and src.crs == crs
-                and np.array_equal(z, a, equal_nan=True),
-                "Altered source elevations",
-            )
+            check(np.array_equal(z, a, equal_nan=True), "Altered source elevations")
+            if r.product == "BAG" and str(crs).startswith("BOUNDCRS["):
+                check(
+                    profile["source_grid"] == dict(wkt=str(crs), affine=list(tr)[:6])
+                    and (
+                        src.transform.a,
+                        src.transform.b,
+                        src.transform.d,
+                        src.transform.e,
+                    )
+                    == (tr.a, tr.b, tr.d, tr.e),
+                    "Source grid missing or sampling changed",
+                )
+                if src.transform != tr:
+                    changes.append(
+                        np.hypot(src.transform.c - tr.c, src.transform.f - tr.f)
+                    )
+                bag_offsets.append(
+                    bag_crs_error(crs, src.crs, tr, z.shape, src.transform)
+                )
+            else:
+                check(src.transform == tr and src.crs == crs, "Grid mismatch")
             validate(z, src.transform, src.crs, obs, original)
         with Image.open(files["png"]) as img:
             check(img.mode == "RGBA" and img.format == "PNG", "Invalid relief")
@@ -121,7 +180,6 @@ def verify_gallery(root, trial):
                 np.array_equal(np.asarray(img), np.asarray(expected)),
                 "Relief image differs from measured elevation",
             )
-        profile = json.loads(files["profile"].read_bytes())
         for k, v, delta in [
             ("west_east", z[len(z) // 2], r.dx_m),
             ("north_south", z[:, z.shape[1] // 2], r.dy_m),
@@ -173,6 +231,10 @@ def verify_gallery(root, trial):
             ~idx.partial_coverage & idx.is_multibeam, "wreck_id"
         ].nunique(),
         mesh_max_error_m=tolerance,
+        bag_crs_reencoded=len(bag_offsets),
+        bag_grid_adjustments=len(changes),
+        bag_max_grid_shift_m=float(max(changes, default=0.0)),
+        bag_crs_max_displacement_m=max(bag_offsets, default=0.0),
         neutral_centres=True,
         products=idx["product"].value_counts().to_dict(),
         sensors=idx["source_kind"].value_counts().to_dict(),

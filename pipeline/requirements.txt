@@ -17,6 +17,7 @@ pyclipper==1.4.0
 pyogrio==0.13.0
 pyproj==3.8.0
 rapidfuzz==3.14.7
+affine==3.0.1
 rasterio==1.5.2
 requests==2.34.2
 scikit-learn==1.10.0
