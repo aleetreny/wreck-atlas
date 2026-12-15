@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from pipeline import budget, contract, reader_audit, source_audit
+from pipeline import budget, contract, link_transfer, reader_audit, source_audit
 from pipeline.acquire import atomic, sha
 from pipeline.product import CORE, OUT, WORK
 from pipeline.redteam_spatial import campaigns, distance
@@ -87,6 +87,39 @@ def run():
             sha(VALIDATION / (group + ".jsonl")) == items["sha256"],
             "Changed reviewer packet",
         )
+        if "blind_sha256" in items:
+            digest = items["blind_sha256"]
+            check(
+                sha(VALIDATION / f"{group}_blind_{digest[:12]}.jsonl") == digest,
+                "Blind packet mismatch",
+            )
+        inputs = {
+            name: sha(VALIDATION / (name + ".jsonl"))
+            for name in (
+                group + "_reader_a",
+                group + "_reader_b",
+                group + "_adjudication",
+            )
+            if (VALIDATION / (name + ".jsonl")).exists()
+        }
+        check(inputs == items.get("input_sha256", {}), "Stale review report")
+        legacy = VALIDATION / f"{group}_review.jsonl"
+        check(
+            (sha(legacy) if legacy.exists() else None) == items.get("review_sha256"),
+            "Stale single review",
+        )
+    transfer = link_transfer.run(verify=True, verbose=False)
+    for key, score in transfer["domains"].items():
+        ref = (
+            totals["linkage"]
+            if key == "HERITAGE"
+            else totals["cross_references"][key]["all"]
+        )
+        check(
+            score["all"]["splink_095"] == ref["splink_at_095"],
+            "Different transfer population",
+        )
+    archive(link_transfer.RECEIPT)
     receipt = json.loads((WORK / "historical_check/MANIFEST.json").read_bytes())
     for name, digest in receipt["inputs_sha256"].items():
         check(sha(Path(name)) == digest, "Outdated historical comparison")
@@ -153,7 +186,10 @@ def run():
         tier=data.tier.value_counts().to_dict(),
         kind=data.kind.value_counts().to_dict(),
         verified_sources_in_catalogue=totals["sources"],
-        human_review={k: v["reviewed"] for k, v in totals["review"].items()},
+        human_review={
+            k: v["reviewed"] if v.get("read_twice") else 0
+            for k, v in totals["review"].items()
+        },
         named=int(data.name.notna().sum()),
         with_loss_year=int(data.year_sunk.notna().sum()),
         weights_sha256={

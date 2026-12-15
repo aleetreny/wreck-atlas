@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 from scipy.spatial import cKDTree
 
+from pipeline import review
 from pipeline.acquire import atomic, sha
 from pipeline.extract import FIELDS, extract
 from pipeline.llm import VERSION, key
@@ -219,10 +220,31 @@ def reader_stats(d, texts):
 
 def reviewed(label, packet, p):
     path = CHECKS / (label + "_review.jsonl")
-    if not path.exists():
-        return {"status": "missing", "reviewed": 0}
-    with path.open() as f:
-        rows = [json.loads(row) for row in f]
+    metadata = {}
+    # Legacy, single-reader imports are diagnostic only. They can never qualify as gold.
+    if path.exists():
+        if any(
+            (CHECKS / f"{label}_{k}.jsonl").exists()
+            for k in ["reader_a", "reader_b", "adjudication"]
+        ):
+            raise ValueError("Mixed review formats")
+        with path.open() as f:
+            rows = [
+                json.loads(row, object_pairs_hook=review.strict_object) for row in f
+            ]
+        metadata["review_sha256"] = sha(path)
+        dual = False
+    else:
+        digest = review.blind_packet(CHECKS, label, packet)
+        metadata["blind_sha256"] = digest
+        result = review.resolve(CHECKS, label, packet, digest)
+        if result is None:
+            return {**metadata, "status": "missing", "reviewed": 0}
+        rows, info = result
+        metadata.update(info)
+        if not rows:
+            return {**metadata, "reviewed": 0}
+        dual = True
     if not rows:
         return {"status": "missing", "reviewed": 0}
     if any(not isinstance(r.get("reviewer"), str) for r in rows):
@@ -244,9 +266,10 @@ def reviewed(label, packet, p):
             for r in rows
         ):
             raise ValueError("Every match must be a boolean or null")
-        ref = ref[ref.match.notna()].merge(
-            p, on=["unique_id_l", "unique_id_r"], validate="1:1"
-        )
+        eligible = ref[ref.match.notna()]
+        ref = eligible.merge(p, on=["unique_id_l", "unique_id_r"], validate="1:1")
+        if len(ref) != len(eligible):
+            raise ValueError("Reviewed pair absent from predictions")
         if not all(type(r) == bool for r in ref.match):
             raise ValueError("Expected boolean gold")
 
@@ -275,13 +298,26 @@ def reviewed(label, packet, p):
             raise ValueError("Use an explicit null for missing fields")
         scores = compare(ref, estimates, FIELDS)
         strata = ref.rid.str.split(":").str[0].value_counts().to_dict()
+    status = review.strata_status(label, packet, ref) if dual else "single_reader"
+    targets = (
+        {"splink": 0.92}
+        if label == "pairs"
+        else {
+            k: 0.85 if k in {"origin_port", "destination_port"} else 0.90 for k in HEAD
+        }
+    )
     return dict(
-        status="sufficient_n" if len(ref) >= 300 else "insufficient_n",
+        status=status,
+        passes_numeric_thresholds=status == "sufficient_n"
+        and all(
+            scores[k]["f1"] is not None and scores[k]["f1"] >= v
+            for k, v in targets.items()
+        ),
         reviewed=len(ref),
         unevaluable=len(rows) - len(ref),
         reviewed_by_source=strata,
-        review_sha256=sha(path),
         metrics=scores,
+        **metadata,
     )
 
 
@@ -352,7 +388,34 @@ def run():
     pairs, texts = sample(d, p)
     from pipeline import gb_links
 
+    historical = records.loc[
+        records.exclusion.eq("no_position")
+        & records.rid.isin(
+            pd.read_parquet(
+                CORE.parent / "satellites/unlocated.parquet", columns=["rid"]
+            ).rid
+        )
+    ]
+    retired = records.loc[
+        records.rid.isin(
+            pd.read_parquet(
+                CORE.parent / "satellites/retired_ukho.parquet", columns=["rid"]
+            ).rid
+        )
+    ]
+
+    def long_texts(part):
+        return set(part.narrative[part.narrative.str.len().ge(80)])
+
+    active, archive, past = map(long_texts, [d, historical, retired])
     report = dict(
+        historical_texts_80={
+            "active": len(active),
+            "unlocated": len(archive),
+            "retired": len(past),
+            "active_plus_unlocated": len(active | archive),
+            "all_distinct": len(active | archive | past),
+        },
         cross_references=gb_links.evaluate(records, d, p),
         linkage=crosswalk(d, p),
         reader=reader_stats(d, texts),

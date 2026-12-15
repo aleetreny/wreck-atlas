@@ -36,6 +36,7 @@ La lectura de MaSS y AUCHD dura varias horas por las pausas entre peticiones. Lo
 
 ```sh
 "$p" -m pipeline.acquire
+"$p" -m pipeline.wiid
 "$p" -m pipeline.gazetteer
 "$p" -m pipeline.historic_ports
 "$p" -m pipeline.regional.run
@@ -64,6 +65,8 @@ Tras completar el lector, verificar cada entrada de la cola y el contraste hist√
 
 ```sh
 "$p" -m pipeline.reader_audit
+"$p" -m pipeline.link_transfer
+"$p" -m pipeline.link_transfer --verify
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 "$p" -m pipeline.historical_check.run_all
 ```
 
