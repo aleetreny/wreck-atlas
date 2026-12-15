@@ -1,0 +1,4 @@
+tier,n,name,length_m,depth_m,year_sunk,flag,ship_type,origin_id,destination_id,origin_port,destination_port,year_built,shipyard,build_city,owner,propulsion_type,engine_hp,engine_hp_unit,cause_primary,cause_secondary,attacking_vessel,lives_lost,cargo_category,ppw_risk_proxy
+1,102,100.0,100.0,41.176,100.0,100.0,100.0,100.0,100.0,100.0,100.0,94.118,72.549,51.961,79.412,79.412,40.196,40.196,100.0,15.686,23.529,100.0,71.569,73.529
+2,50100,100.0,30.563,19.293,54.064,30.267,88.553,9.176,8.784,21.124,20.529,23.531,12.705,16.693,11.355,32.531,5.653,5.653,31.858,4.649,2.489,9.154,12.79,10.972
+3,72966,11.552,2.557,28.528,1.667,0.454,24.069,0.037,0.021,0.118,0.1,0.036,0.021,0.019,0.023,1.291,0.023,0.023,2.069,0.28,0.011,0.107,0.293,0.178

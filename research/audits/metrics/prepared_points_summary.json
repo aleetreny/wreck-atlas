@@ -1,0 +1,74 @@
+{
+  "coverage_by_anchor": {
+    "4": {
+      "AWOIS": {
+        "outside": 392,
+        "inside": 5759
+      },
+      "ENC": {
+        "outside": 1512,
+        "inside": 14119
+      },
+      "INFOMAR": {
+        "outside": 0,
+        "inside": 214
+      },
+      "KART": {
+        "outside": 0,
+        "inside": 827
+      },
+      "UKHO": {
+        "outside": 300,
+        "inside": 46493
+      }
+    },
+    "5": {
+      "AWOIS": {
+        "outside": 612,
+        "inside": 5539
+      },
+      "ENC": {
+        "outside": 2143,
+        "inside": 13488
+      },
+      "INFOMAR": {
+        "outside": 1,
+        "inside": 213
+      },
+      "KART": {
+        "outside": 10,
+        "inside": 817
+      },
+      "UKHO": {
+        "outside": 1908,
+        "inside": 44885
+      }
+    }
+  },
+  "points_file": "model_points.parquet",
+  "points_sha256": "d80e5878836c5606b15823a21ed4b3b948f88a4e1671c0f03fd57b3a5c3f829b",
+  "already_deduplicated": true,
+  "dedup_radius_m": null,
+  "n_raw_valid": 73921,
+  "n_entities_dedup": 69616,
+  "n_ukho_entities": 46793,
+  "n_ukho_pre2015": 36368,
+  "n_ukho_post2015_hist": 55,
+  "n_ukho_post2015_sensor": 16,
+  "n_ukho_pre2020": 40480,
+  "n_ukho_post2020_hist": 28,
+  "n_ukho_post2020_sensor": 13,
+  "n_era_sail_pre1850": 128,
+  "n_era_steam_1850_1913": 921,
+  "n_era_ww_1914_1945": 6151,
+  "n_era_modern_1946p": 7375,
+  "n_h3_r4_occupied": 9667,
+  "n_h3_r5_occupied": 19979,
+  "by_source_raw": {
+    "UKHO": 46793,
+    "ENC": 15631,
+    "AWOIS": 6151,
+    "KART": 827,
+    "INFOMAR": 214
+  }
+}

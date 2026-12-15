@@ -1,0 +1,166 @@
+{
+  "distinct": 57287,
+  "input_sha256": "f9beaa984e0e7e76a78f63514ba6cd87d6309c3ea7a92b9c3b4a225598253a4f",
+  "log_sha256": "3fbcbe607b65095d08a4f175b90d731c0fcd6b4a9c4a8759f415882914493a91",
+  "narratives": 82842,
+  "prompt": "d6dda9f1c2b1",
+  "reasons": {
+    "Expecting value: line 1 column 4 (char 3)": 1,
+    "Unterminated string starting at: line 1 column 35 (char 34)": 1,
+    "code": 1793,
+    "schema": 9,
+    "unsubstantiated port": 85,
+    "year": 99
+  },
+  "rejected": 1988,
+  "retried": 2172,
+  "revision": "50d427756c6b1b2fe0c0a10f67fbda1fc8e82c1b",
+  "sources": {
+    "ADRI": {
+      "narratives": 109,
+      "unique": 107,
+      "valid": 108
+    },
+    "AUCHD": {
+      "narratives": 3421,
+      "unique": 3386,
+      "valid": 3260
+    },
+    "AWOIS": {
+      "narratives": 6256,
+      "unique": 5985,
+      "valid": 6123
+    },
+    "DARMC": {
+      "narratives": 664,
+      "unique": 548,
+      "valid": 661
+    },
+    "EMOD_WW": {
+      "narratives": 19732,
+      "unique": 18554,
+      "valid": 19059
+    },
+    "ENC": {
+      "narratives": 707,
+      "unique": 179,
+      "valid": 702
+    },
+    "FHA": {
+      "narratives": 706,
+      "unique": 547,
+      "valid": 706
+    },
+    "HED": {
+      "narratives": 474,
+      "unique": 430,
+      "valid": 474
+    },
+    "HELCOM": {
+      "narratives": 645,
+      "unique": 226,
+      "valid": 644
+    },
+    "HERITAGE": {
+      "narratives": 3851,
+      "unique": 3650,
+      "valid": 3798
+    },
+    "INFOMAR": {
+      "narratives": 30,
+      "unique": 20,
+      "valid": 30
+    },
+    "MASS": {
+      "narratives": 2492,
+      "unique": 2476,
+      "valid": 2222
+    },
+    "MKA": {
+      "narratives": 116,
+      "unique": 2,
+      "valid": 116
+    },
+    "NS": {
+      "narratives": 1377,
+      "unique": 1371,
+      "valid": 1336
+    },
+    "OXREP": {
+      "narratives": 597,
+      "unique": 571,
+      "valid": 594
+    },
+    "RAA": {
+      "narratives": 8377,
+      "unique": 7421,
+      "valid": 8220
+    },
+    "UKHO": {
+      "narratives": 20965,
+      "unique": 19641,
+      "valid": 20262
+    },
+    "VHD": {
+      "narratives": 780,
+      "unique": 780,
+      "valid": 778
+    },
+    "WAM": {
+      "narratives": 927,
+      "unique": 855,
+      "valid": 879
+    },
+    "WIID": {
+      "narratives": 595,
+      "unique": 508,
+      "valid": 584
+    },
+    "ZUID": {
+      "narratives": 79,
+      "unique": 76,
+      "valid": 79
+    },
+    "external_carib_bermuda": {
+      "narratives": 24,
+      "unique": 3,
+      "valid": 24
+    },
+    "external_es_galicia_ideg": {
+      "narratives": 20,
+      "unique": 8,
+      "valid": 20
+    },
+    "external_fr_shom": {
+      "narratives": 3872,
+      "unique": 3591,
+      "valid": 3807
+    },
+    "external_gl_lake_ontario": {
+      "narratives": 44,
+      "unique": 1,
+      "valid": 44
+    },
+    "external_gl_michigan_dnr": {
+      "narratives": 334,
+      "unique": 332,
+      "valid": 322
+    },
+    "external_gl_wisconsin_dnr": {
+      "narratives": 76,
+      "unique": 1,
+      "valid": 76
+    },
+    "external_jp_jcg_msil": {
+      "narratives": 1870,
+      "unique": 680,
+      "valid": 1870
+    },
+    "external_no_ra_kulturminner": {
+      "narratives": 3702,
+      "unique": 3631,
+      "valid": 3332
+    }
+  },
+  "valid": 55299
+}

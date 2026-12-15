@@ -1,0 +1,19 @@
+{
+  "input_rows": 170635,
+  "admitted": 46793,
+  "unique_survey80": 38637,
+  "unique_records_with_80": 61075,
+  "repeated_dates_out_of_order": 3,
+  "mentions": {
+    "multibeam": 122,
+    "side_scan": 153,
+    "wire_sweep": 2378,
+    "diver": 2866,
+    "magnetic": 3547,
+    "not_found": 1693,
+    "dispersal": 3087,
+    "burial": 1874,
+    "debris": 2917,
+    "intact": 4603
+  }
+}

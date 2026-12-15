@@ -6,14 +6,14 @@
         "events": 766,
         "methods": {
           "lgcp_observed": {
-            "auc": 0.9281490856883784,
-            "average_precision": 0.2968669361008345,
-            "nats_per_detection": -5.696916751427663
+            "auc": 0.9281488803542917,
+            "average_precision": 0.2968668886230107,
+            "nats_per_detection": -5.696916788225297
           },
           "lgcp_true": {
-            "auc": 0.9281248562661393,
-            "average_precision": 0.2969439383971164,
-            "nats_per_detection": -5.695155708554385
+            "auc": 0.9281248562661392,
+            "average_precision": 0.29694393839711636,
+            "nats_per_detection": -5.695155740320899
           },
           "maxent_logistic_naive": {
             "auc": 0.9269322758901644,
@@ -34,9 +34,9 @@
         "paired_gain_vs_xgb": {
           "blocks": 82,
           "effective_blocks": 6.0558984415316335,
-          "estimate": 0.21827585956576734,
-          "high": 0.4336834216138577,
-          "low": 0.013847021172305728,
+          "estimate": 0.21827582779925211,
+          "high": 0.4336834196590027,
+          "low": 0.01384701005397787,
           "max_share": 0.3368146214099217
         },
         "passes": false,
@@ -46,14 +46,14 @@
         "events": 4362,
         "methods": {
           "lgcp_observed": {
-            "auc": 0.9411049754121802,
-            "average_precision": 0.5865053220480009,
-            "nats_per_detection": -5.201679617991196
+            "auc": 0.9411048589705253,
+            "average_precision": 0.5865052743695273,
+            "nats_per_detection": -5.201679697848637
           },
           "lgcp_true": {
             "auc": 0.9411173182275903,
-            "average_precision": 0.5864381640048835,
-            "nats_per_detection": -5.198725814139268
+            "average_precision": 0.5864381640048834,
+            "nats_per_detection": -5.198725864944534
           },
           "maxent_logistic_naive": {
             "auc": 0.9382819639328961,
@@ -74,9 +74,9 @@
         "paired_gain_vs_xgb": {
           "blocks": 107,
           "effective_blocks": 5.466693099346653,
-          "estimate": -0.11235165887874889,
-          "high": 0.19368165604595333,
-          "low": -0.30355662264670585,
+          "estimate": -0.11235170968401555,
+          "high": 0.1936816234767835,
+          "low": -0.3035566789891106,
           "max_share": 0.38376891334250346
         },
         "passes": false,
@@ -99,12 +99,12 @@
           "lgcp_observed": {
             "auc": 0.9109932713411113,
             "average_precision": 0.3632174955754544,
-            "nats_per_detection": -4.017230505904573
+            "nats_per_detection": -4.017230531393662
           },
           "lgcp_true": {
             "auc": 0.9110835162296409,
             "average_precision": 0.3633863123021286,
-            "nats_per_detection": -4.016232425174308
+            "nats_per_detection": -4.016232439261425
           },
           "maxent_logistic_naive": {
             "auc": 0.9091053482730739,
@@ -125,9 +125,9 @@
         "paired_gain_vs_xgb": {
           "blocks": 31,
           "effective_blocks": 2.616414942396503,
-          "estimate": 0.1077045931503516,
-          "high": 0.3405612103780541,
-          "low": -0.15155389013251733,
+          "estimate": 0.1077045790632346,
+          "high": 0.3405611078626984,
+          "low": -0.1515540247340699,
           "max_share": 0.5989974937343359
         },
         "passes": false,
@@ -139,12 +139,12 @@
           "lgcp_observed": {
             "auc": 0.9246317529507143,
             "average_precision": 0.563025703731882,
-            "nats_per_detection": -3.745147966069627
+            "nats_per_detection": -3.745148011622598
           },
           "lgcp_true": {
             "auc": 0.9246949261400129,
             "average_precision": 0.5623136720266705,
-            "nats_per_detection": -3.7423762491580916
+            "nats_per_detection": -3.7423762827912976
           },
           "maxent_logistic_naive": {
             "auc": 0.9216731419185697,
@@ -165,9 +165,9 @@
         "paired_gain_vs_xgb": {
           "blocks": 47,
           "effective_blocks": 3.148686835783216,
-          "estimate": -0.012236689960582072,
-          "high": 0.18855205672025235,
-          "low": -0.4172821714776063,
+          "estimate": -0.012236723593787163,
+          "high": 0.18855208276205018,
+          "low": -0.41728232264373055,
           "max_share": 0.5376044568245125
         },
         "passes": false,
@@ -188,10 +188,10 @@
     "campaigns.py": "5529ce4331a3bb1ce3b0d664f9428d6f9d392d32e7a2fa154e9bd82840455fbb",
     "etopo1_r4.parquet": "c49a8f41476319ecb61a56144bf27eb80724b05155b065c93e40e3a26a4fc210",
     "h3_r4_ocean_features.parquet": "08ed6dab51875944a961c754734b518ce46af7d5a7e681591b785b280bbf165f",
-    "models_lgcp.py": "53d023c7ace993fc96b0ec8dfb67bdedc52996a1285488a26b23090285800d68",
+    "models_lgcp.py": "cc302f775565497021954204db441df91a619f480a1cb699f25a4307b13aee38",
     "prepared_entities.parquet": "17f57f492339248999fd334f0dc3ddf6917a7c6a703e9b6676c2ba3b88ccfd0f",
     "temporal.py": "20e1329fbd5c0073d7bb490a45cae48d87742ff3fa3fc27ae7ebb05fbcfec153",
-    "validate_spatial.py": "f518642dddf7a1c0ad28c1a4244955b96bc3695e5f47a69f6e20c23bb9a77180",
+    "validate_spatial.py": "ca2d115b87ec2f8985b8021671f39b7de5c860c4b03bba7fb57f7e609c6a87aa",
     "wreck_counts_h3_r4.parquet": "7ce130cdf223a227f51d72e96ae4a6d35e7e20711092931ac5514ca5282cbf97"
   },
   "scope": "Contemporary geographic transfer, not discovery"

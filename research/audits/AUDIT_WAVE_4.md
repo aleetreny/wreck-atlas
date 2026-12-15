@@ -1,0 +1,30 @@
+# Oleada 4 · Verificación del paquete estático
+
+El directorio `data/processed/` se destina exclusivamente a pruebas locales de consumo. La versión `wreck-atlas/0.3` tiene estado `research_preview`, sin autorización de publicación ni uso para navegación. El [contrato](../../docs/FRONTEND_DATA_CONTRACT.md) contiene los tamaños, esquemas, rangos, claves, unidades, atribuciones, ejemplos de consulta y límites de lectura. El [recibo del corte](metrics/release.json) identifica el manifiesto raíz por SHA-256, registra los artefactos de la reconstrucción y resume las pruebas del paquete. Los ficheros grandes se conservan fuera de Git.
+
+## Criterios de aceptación técnica
+
+| Objeto | Comprobación | Evidencia |
+|---|---|---|
+| Pertenencia y procedencia | Unicidad de claves, igualdad de conjuntos tras exclusiones, pertenencia de anclas y origen de cada grupo de campos a la misma entidad. Coordenadas sin movimiento respecto al ancla. Atribución y licencia de cada observación | [Verificador](../../pipeline/verify.py) y [control de activos](../../pipeline/check_ocean.py) |
+| Parquet, GeoParquet y DuckDB | Lectura de geometría, índices, cardinalidad e igualdad multiconjunto de cada tabla con el Parquet que la originó. La base se construye a partir de tablas explícitas | [Montaje](../../pipeline/bundle.py) y [verificación](../../pipeline/verify.py) |
+| PMTiles | Decodificación de las cinco capas vectoriales, comprobación de coordenadas proyectadas y conteos por zoom. Lectura de la cabecera y capas desde JavaScript | [Prueba de lectura](../../pipeline/tests/consumer.cjs) |
+| Grafo | Puerto de salida y llegada distintos, relación con la misma entidad y diccionario de puertos completo, independiente de la selección de narrativas | [Pruebas del contrato](../../pipeline/tests/test_release.py) |
+| Columna | 6.896 niveles enteros desde 0 hasta 6.895 m con presión absoluta creciente. Seis contornos métricos esquemáticos. Enlaces externos conservan creador, editor, método y licencia | [Constructor](../../pipeline/abyss.py) |
+| Mallas oceánicas | Correspondencia con el ajuste, claves únicas, sumas de recuentos, superficies, contribuciones y denominadores. Igualdad de los campos ambientales con las entradas verificadas. Se conservan predicciones de referencia fuera del entrenamiento y ajustes completos | [Pruebas espaciales](../../pipeline/check_ocean.py) y [recarga](../../pipeline/reference.py) |
+| Galería | Índices de origen y archivos por hash, contexto oficial, unión por `rid` y `wreck_id`, distinción entre centro medido y cobertura del recorte. Solo sitios ya registrados | [Índices](../../pipeline/chart_assets.py), [prueba de Florida](TRANSFER.md) y [control multihaz](AUDIT_WAVE_3.md) |
+| Aislamiento | Lista explícita de archivos admisibles, rechazo de enlaces simbólicos, exclusión de coordenadas de tablas satélite y comparación del material privado con archivos públicos y Git | [Esquema](../../pipeline/schema.py) y [control de expedientes](DOSSIERS.md) |
+
+Se comparan también las representaciones JSON y Parquet de rutas, puertos, columna, modelos enlazados y coeficientes. Se conserva el orden, el conjunto completo de campos y la posición de los nulos. Los números serializados a ocho decimales admiten el error de redondeo correspondiente. El verificador rechaza nombres inesperados en el directorio de entrega aun si tienen una extensión admitida.
+
+## Alcance real
+
+La prueba de DuckDB-Wasm se ejecuta bajo Node con archivos locales. No comprueba CORS, caché, límites de memoria de un móvil, respuestas HTTP 206 ni un despliegue concreto en R2. El [procedimiento de reconstrucción](../../pipeline/README.md) incluye las pruebas repetibles. La futura distribución exige conservar los créditos de fuentes y revisar cada capa por separado. No se transfirieron credenciales, pesos, imágenes privadas ni datos del catálogo a un servidor de publicación.
+
+Los recuentos de cobertura y la evaluación de los modelos constan en las oleadas [1](AUDIT_WAVE_1.md), [2](AUDIT_WAVE_2.md) y [3](AUDIT_WAVE_3.md). El empaquetado puede superar los controles técnicos aunque siga pendiente la validación científica.
+
+## Medidas finales
+
+**Controles técnicos superados. Publicación pendiente.** El manifiesto cubre 8.962 archivos por 432.124.687 bytes. El propio manifiesto ocupa otros 1.500.104 bytes. Se leyeron 98.500 teselas con 917.079 objetos acumulados entre niveles de zoom. Hay 1.798 agrupaciones r5 que cumplen el criterio de concentración. Los 123.168 registros de entidades y los 2.139 viajes coincidieron al leerse como Parquet y desde DuckDB-Wasm. Se validaron los 13.689 puertos, las cuatro resoluciones oceánicas, las 211.667 filas de las predicciones de referencia y los 2.404 perfiles con cobertura de al menos el 50 %. Las otras 568 entradas están marcadas como parciales. Se comprobaron 26 enlaces de modelos con atribución y licencia CC BY 4.0. Los enlaces no contienen los archivos tridimensionales.
+
+Las 73 pruebas automatizadas incluyen 35 del catálogo, del contrato y de la parte espacial, siete del conjunto MBES inicial, 26 de refinamiento, cola privada, arrecifes y clima, y cinco de transferencia. Los verificadores sobre datos completos y la lectura de Node son comprobaciones adicionales a esas pruebas unitarias.

@@ -1,0 +1,43 @@
+{
+  "sources": {
+    "catalog": {
+      "n": 10048,
+      "retained_bytes": 1200599287,
+      "inventory_sha256": "84e5818cf03a303e1cecf35f6cb877274ff99287a9b210c85bad4fdecf633ed0"
+    },
+    "regional": {
+      "n": 247,
+      "retained_bytes": 325802885,
+      "inventory_sha256": "947e683b4d79c21340778f82836f6401fc30ca5af64d855a1f8cbb72d1580529"
+    },
+    "spatial": {
+      "n": 26,
+      "retained_bytes": 6234837971,
+      "inventory_sha256": "b0a2cbb11b4d97f0e976076e3ee553e8c019d303a5342905f60f1084dd4f8d52"
+    }
+  },
+  "details": {
+    "au_history": {
+      "expected": 7157,
+      "received": 7157,
+      "missing": 0
+    },
+    "mass": {
+      "expected": 2586,
+      "received": 2586,
+      "missing": 0
+    }
+  },
+  "regional_rows": 71029,
+  "regional_sha256": "ff82f0a2fa997a058e9cf0604425dfbea27f6f82cb0a9313ef04c328151ab412",
+  "ontario_chart_overlap": {
+    "records": 44,
+    "within_m": {
+      "100": 1,
+      "250": 1,
+      "500": 2,
+      "1000": 2,
+      "2000": 3
+    }
+  }
+}
