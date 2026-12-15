@@ -1,5 +1,30 @@
 # Bloque E · El Océano Invisible v2
 
+## Resultado definitivo del bloque E · fase 1B
+
+El [control sobre los archivos reconstruidos](metrics/v2/spatial.json) sustituye las cifras del ensayo que se conserva más abajo. `bash pipeline/ocean_v2/run.sh` ejecuta pruebas, ajusta de nuevo todos los pliegues y modelos, vuelve a abrir los pesos y genera 52 archivos verificados. `python -m pipeline.phase1b.spatial_audit` contrasta sus hashes con las entradas de esta entrega, reconstruye los pliegues y comprueba por celda las áreas, los recuentos y los límites de las capas temáticas. Se han repetido los ajustes en CPU. Puede variar ligeramente el cálculo variacional multihilo, por lo que el manifiesto identifica cada ejecución.
+
+De 208.094 entidades enlazadas, 65.749 tienen ancla hidrográfica elegible. Se conservan 64.014 en r4 y 61.794 en el dominio costero r5. Las 1.735 restantes de r4 se dejan fuera de la máscara oceánica. En r4 hay 125.755 sitios en total, incluidos los de localización aproximada. No se interpretan como blancos del detector. La resolución 2 tiene 4.684 celdas, r3 tiene 31.123, r4 tiene 211.667 y r5 tiene 352.222. R4 incluye 10.341 anclas con causa y 5.545 con indicadores PPW. Los indicadores se basan en documentación y características del buque, sin medición física de combustible.
+
+| Modelo fuera de muestra | ROC AUC | AP | Brier | ECE en deciles | Log NB2 por celda |
+|---|---:|---:|---:|---:|---:|
+| XGBoost ambiental | 0,9588 | 0,6355 | 0,02561 | 0,01012 | −0,19208 |
+| XGBoost con esfuerzo | 0,9605 | 0,6512 | 0,02489 | 0,00901 | −0,18921 |
+| Conteo bayesiano con Platt | 0,9549 | 0,6244 | 0,02568 | 0,00239 | −0,19080 |
+| LGCP adelgazado | 0,9511 | 0,6131 | 0,02714 | 0,01945 | −0,21081 |
+
+XGBoost con esfuerzo encabeza la discriminación y el logaritmo de verosimilitud de las observaciones retenidas. El LGCP permite estudiar por separado intensidad y detección bajo supuestos de identificación. Los mapas son escenarios descriptivos. La prevalencia en el extremo alto sigue sobreestimada incluso tras calibrar el modelo bayesiano. En 1.923 celdas con probabilidad de al menos 0,8 se estima 89,0 % y se observa 84,3 %. Ver los intervalos fijos de probabilidad en `validation_summary.json` además del resumen por deciles.
+
+Las anclas hidrográficas con época se reparten en 129 de vela, 934 de vapor, 6.169 de las guerras y 7.302 modernas. Se excluyen del reparto fechado 49.480 de época incierta. Antigüedad tiene cero anclas en r4 y conserva seis predicciones nulas. El análisis de sitios más amplio de r2 cuenta 1.671 casos de Antigüedad. No se extrapola ese recuento al dominio hidrográfico. Las fechas atribuidas a la extracción son 158 en r4, frente a 14.366 estructuradas y 10 intervalos. Las discrepancias de cronología quedan sin época.
+
+Los modelos separados de épocas y PPW son experimentales. Sus totales brutos ajustados en r4 fueron 44,69 para vela, 143,21 para vapor, 6.019,95 para guerras, 6.996,46 para la era moderna y 3.529,62 para PPW. El desequilibrio en las clases escasas impide interpretar estas salidas como estimaciones calibradas. Se conservan los diagnósticos de las dos últimas ventanas de optimización y los totales brutos en `scenarios.json`. El cambio relativo entre ventanas fue menor de 0,003 en los cinco ajustes. Ese diagnóstico no garantiza convergencia. Para el desglose descriptivo se ajustan las proporciones mediante ajuste proporcional iterativo con un resto sin fecha y un cálculo independiente para PPW. Los márgenes resultantes reproducen los totales observados por construcción. Los intervalos por celda condicionan en esas proporciones fijas y no recogen el error de estimación de la mezcla. Los pliegues y cortes retrospectivos se evalúan antes de cualquier ajuste de márgenes.
+
+Los cortes de 2015 y 2020 contienen respectivamente 17.999 y 25.457 casos de entrenamiento. La última enmienda incluida es de 2014 y 2019. Se recuperan 3 y 8 detecciones físicas con pérdida previa estructurada. Al admitir también fechas enlazadas o extraídas pasan a 6 y 8. En las trazas DCDB nuevas quedan cero en ambos grupos y cortes. Al incluir pérdidas de fecha desconocida aparecen 4 y 47 en esas trazas. Tal ampliación no demuestra que la pérdida fuera previa al sondeo. Las celdas sin positivos carecen de métricas de discriminación. La información de archivo disponible hoy impide certificar el conjunto exacto que se conocía al corte.
+
+El control [adversarial](OCEAN_RED_TEAM_1B.md) detalla la revisión. La evidencia sostiene el uso descriptivo con identificación explícita de las incertidumbres. La estimación prospectiva de hallazgos sigue sin demostrarse.
+
+---
+
 ## Estado del ensayo de integración del 15 de diciembre de 2026
 
 **Ensayo local con enlaces y campos v1, más observaciones públicas provisionales.** Las cifras de esta sección sirven para comprobar el flujo. El enlace 1B y su extracción final aún estaban en preparación. Para reemplazar el ensayo se ejecuta `bash pipeline/ocean_v2/run.sh` desde la raíz. El [contrato de integración](../../pipeline/ocean_v2/README.md) indica los archivos, su significado y las comprobaciones de entrega.

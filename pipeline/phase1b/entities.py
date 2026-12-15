@@ -12,7 +12,11 @@ from pipeline.acquire import atomic, sha
 from pipeline.cloud.language import ROOT, key, pack
 from pipeline.phase1b.queues import OBS, collect
 from pipeline.validation import metrics
-from pipeline.phase1b.measurements import observations, repeats as norway_repeats
+from pipeline.phase1b.measurements import (
+    observations,
+    repeats as norway_repeats,
+    enc_repeats,
+)
 from pipeline.phase1b.transfer import scale_repeats, rerank
 
 TRIAL = ROOT / "scores.parquet"
@@ -157,7 +161,8 @@ def resolve(d, sites, x, p, answers):
     transferred, models = rerank(sites, p)
     linz = scale_repeats(d)
     norwegian = norway_repeats(d)
-    repeats = linz | norwegian
+    enc = enc_repeats(d)
+    repeats = linz | norwegian | enc
     proposal = p.loc[
         (p.metres <= 2000)
         & ~(p.unique_id_l.isin(repeats) | p.unique_id_r.isin(repeats))
@@ -226,6 +231,7 @@ def resolve(d, sites, x, p, answers):
         documentary=stats,
         transfer=models,
         repeated_linz_scales=len(linz),
+        repeated_enc_marks=len(enc),
         repeated_norwegian_references=len(norwegian),
         decisions=verdict.value_counts().to_dict(),
         promoted=int(positive.sum()),

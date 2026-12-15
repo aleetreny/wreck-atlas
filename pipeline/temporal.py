@@ -111,25 +111,13 @@ def inputs(d, cut, terrain=False):
 
 
 def audit_dates(c):
-    raw = pd.read_csv(
-        WORK.parent / "raw/catalog/ukho.zip",
-        sep="\t",
-        dtype=str,
-        keep_default_na=False,
-        usecols=["wreck_id", "last_amended_date", "last_detection_year"],
-    )
-    g = raw.groupby("wreck_id")
-    raw["source_id"] = raw.wreck_id.where(
-        g.wreck_id.transform("size").eq(1),
-        raw.wreck_id + "." + (g.cumcount() + 1).astype(str),
-    )
-    raw["amended"] = pd.to_datetime(
-        raw.last_amended_date, format="%Y%m%d", errors="coerce"
-    ).dt.year
-    raw["latest"] = pd.to_numeric(raw.last_detection_year, errors="coerce")
+    from pipeline.ukho_dates import archive
+
+    raw = archive(WORK.parent / "raw/catalog/ukho.zip")
     m = c.merge(raw, on="source_id", how="left", validate="1:1")
     if m.wreck_id.isna().any() or not m.wreck_id.eq(m.original_id).all():
         raise ValueError("Missing UKHO detection date record")
+    m["discovery_year"] = m.first_valid.mask(m.first_valid.lt(m.year_sunk).fillna(False))
     return m
 
 

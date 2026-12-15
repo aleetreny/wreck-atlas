@@ -203,7 +203,7 @@
 
 - `det`: `cargo_category`: 305, `ppw_risk_proxy`: 595, `propulsion_type`: 268
 - `leg4B+ext`: `cargo_category`: 305, `ppw_risk_proxy`: 595, `propulsion_type`: 268
-- `v2`: `cargo_category`: 294, `ppw_risk_proxy`: 593, `propulsion_type`: 259
+- `v2`: `cargo_category`: 294, `ppw_risk_proxy`: 582, `propulsion_type`: 259
 
 **Bootstrap pareado por narración — Auckland primario (`unmasked`, `all_ref`):**
 
@@ -463,11 +463,11 @@
 | Estrato | `n` | `masked` (`det` / `leg4B+ext` / `v2`) | `unmasked` (`det` / `leg4B+ext` / `v2`) |
 |---|---:|---|---|
 | `cargo_or_other__gt_ge_400=False` | 34 | 0 (0.0%) / 0 (0.0%) / 0 (0.0%) | 13 (38.2%) / 13 (38.2%) / 13 (38.2%) |
-| `cargo_or_other__gt_ge_400=True` | 520 | 3 (0.6%) / 3 (0.6%) / 3 (0.6%) | 487 (93.7%) / 487 (93.7%) / 487 (93.7%) |
-| `coal_boat__gt_ge_400=True` | 41 | 1 (2.4%) / 1 (2.4%) / 1 (2.4%) | 37 (90.2%) / 37 (90.2%) / 37 (90.2%) |
+| `cargo_or_other__gt_ge_400=True` | 520 | 3 (0.6%) / 3 (0.6%) / 10 (1.9%) | 487 (93.7%) / 487 (93.7%) / 487 (93.7%) |
+| `coal_boat__gt_ge_400=True` | 41 | 1 (2.4%) / 1 (2.4%) / 1 (2.4%) | 37 (90.2%) / 37 (90.2%) / 38 (92.7%) |
 | `fishing_or_tug__gt_ge_400=False` | 24 | 0 (0.0%) / 0 (0.0%) / 0 (0.0%) | 0 (0.0%) / 0 (0.0%) / 0 (0.0%) |
 | `fishing_or_tug__gt_ge_400=True` | 5 | 0 (0.0%) / 0 (0.0%) / 0 (0.0%) | 0 (0.0%) / 0 (0.0%) / 0 (0.0%) |
-| `tanker__gt_ge_400=True` | 59 | 0 (0.0%) / 0 (0.0%) / 2 (3.4%) | 59 (100.0%) / 59 (100.0%) / 59 (100.0%) |
+| `tanker__gt_ge_400=True` | 59 | 0 (0.0%) / 0 (0.0%) / 12 (20.3%) | 59 (100.0%) / 59 (100.0%) / 59 (100.0%) |
 
 ## 6. Campos adicionales de v2 (exploratorio, separado de la comparación primaria)
 
@@ -513,7 +513,7 @@ OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
 
 | Artefacto | Tipo | SHA-256 |
 |---|---|---|
-| `/Users/alejandrotreny/Proyectos/wreck-atlas/pipeline/phase1b/fields.py` | entrada | `ad4ce25d2faa6b8864fe7a7c9add2ad4c5d68c94b6715c49f0dcd6f42f49dad5` |
+| `/Users/alejandrotreny/Proyectos/wreck-atlas/pipeline/phase1b/fields.py` | entrada | `f849651600306394ab0802b70e43ab3e7cbdcf3e3bc84fdc06e4c965a55d44cd` |
 | `data/interim/linked.parquet` | entrada | `9532281f1a97cd6c2dce82968314f1d92782034f6f7cd456c22bc02172655920` |
 | `data/interim/observations.parquet` | entrada | `4ed2f4b68ca65374af164598d119bf5477ca803c0732e2c2128aae401fbdeba3` |
 | `data/interim/reader-d6dda9f1c2b1.jsonl` | entrada | `9ff2fb8e171574c2f284986877bc5238285df9c4ed3f67661ed04f9ee2785600` |
@@ -528,11 +528,11 @@ OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
 | `pipeline/tests/development_hashes.txt` | entrada | `d41dae2ae10b4645ab956c52c99e229d5245dee9d9b4588d4c601f138b241346` |
 | `data/interim/language_check_v2/auckland_field_metrics.csv` | salida | `71f40e1d3f0c7544f211ea8756c3672f6cd2370c8d68bbcc2552f9c73d2a6147` |
 | `data/interim/language_check_v2/auckland_paired_bootstrap.csv` | salida | `526af5a3791f5c7293ea84c446fb19f4dfa02535e3553f414b1d1de1011d045e` |
-| `data/interim/language_check_v2/auckland_ppw_structural.csv` | salida | `36c8016d1b99ac4805d7d2c74f352c7710d367305f90780e5e8704ac06bcb03d` |
+| `data/interim/language_check_v2/auckland_ppw_structural.csv` | salida | `eac141d289915e972bfba5fdeb7534021c7c9a8ce9e72e5a92f6ba1ba828b04c` |
 | `data/interim/language_check_v2/proposal_coverage.csv` | salida | `20a70229beadd9bb37fd3fb90924f64274e981c4084543e24730d71e09e2b8cb` |
 | `data/interim/language_check_v2/rulet_awois_field_metrics.csv` | salida | `5b02be08a2889b5235291ce97648ac6b2f3c5f82faa3329e8071ebaa53bc0d8c` |
 | `data/interim/language_check_v2/rulet_awois_paired_bootstrap.csv` | salida | `d86e2851a99facb1ef7bd0bf6b1fae459b48d1b4fccffcc5a0261885d084a509` |
 | `data/interim/language_check_v2/rulet_ppw_binary_metrics.csv` | salida | `ddb1b57b1e32f2b67c0e08b20dcd78eeb36a4693c2e30b7bea653f453b5add7a` |
 | `data/interim/language_check_v2/rulet_ppw_metrics.csv` | salida | `76a1fcbc9be3e0acb19c97e841c1e07dff038b2fd25ae42ee0c03fc6e184adaa` |
 | `data/interim/language_check_v2/rulet_ppw_paired_bootstrap.csv` | salida | `53f0aa5f63acfe2c02e4d993681fabb7ba5a849e1c9c483fed22cd11fcd53b5f` |
-| `data/interim/language_check_v2/summary.json` | salida | `0cc91e2ad8559b3b73c1a77882e611ca382ba75906c65e2469b4d217d7bc9576` |
+| `data/interim/language_check_v2/summary.json` | salida | `d31f3db9b0e3777946e5d242a16a69adb67c39bc4404210365b39b588875e5eb` |

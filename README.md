@@ -1,6 +1,6 @@
 # WreckAtlas · GlobalWrecks · BathyWreck-Bench
 
-**El mayor archivo abierto, científicamente validado y museístico de naufragios históricos del mundo — unido a modelización estadística de sesgo de sondeo y visión por computador sobre batimetría multihaz abierta.**
+**Catálogo mundial de naufragios históricos, análisis del sesgo de sondeo y visión por computador sobre batimetría multihaz.** Las versiones de producto y los criterios de validación se documentan en [la especificación vigente](docs/GOAL_SPEC_V2.md).
 
 > Si eres un agente entrando a este repositorio, **empieza por [`AGENTS.md`](AGENTS.md)**.
 
@@ -8,19 +8,9 @@
 
 ## Visión de Triple Salida
 
-Este proyecto se articula en tres salidas que se retroalimentan desde un único pipeline reproducible:
-
-1. **Dataset Mundial Citable (`GlobalWrecks` · *Nature Scientific Data* / *ESSD*):**
-   - Armonización y deduplicación probabilística (`Splink`) de **~110.000–130.000+ pecios únicos** (UKHO OGL 67k–94k + NOAA AWOIS/ENC ~20k + EMODnet Heritage 7k + OXREP 1,8k + MaSS + INFOMAR + AUCHD + Wikidata).
-   - Extracción estructurada con LLMs abiertos auditados (clúster UCL) sobre **>50.000 narrativas hidrográficas** (`circumstan` de UKHO y `history` de NOAA), liberando el grafo mundial de **rutas origen → hundimiento → destino**, astilleros, propulsión, causa estandarizada y proxy de pecios potencialmente contaminantes (PPW).
-2. **Innovación Científica en Estadística Espacial + Computer Vision MBES:**
-   - **Paper Estadístico (*El Océano Invisible*):** Primer modelo global/multicuenca de **procesos puntuales espaciales adelgazados (LGCP)** que desacopla la intensidad real de naufragio `λ_true(s, e)` del esfuerzo de sondeo `p_detect(s)` usando la **malla TID de GEBCO_2026** (28,7 % medido por sonar vs. 71,3 % interpolado) + densidad multihaz IHO DCDB (*Communications Earth & Environment* / *PNAS Nexus* / *JAS*).
-   - **Paper ML / Visión (*BathyWreck-Bench* + *SeafloorSSL*):** Primer benchmark abierto multicuenca de batimetría multihaz (2.000–4.000+ pecios en UKHO CHP + NOAA BlueTopo/NCEI + INFOMAR + AusSeabed), preentrenamiento autosupervisado sobre **>500.000 km² de tensores `float32`** (LRM, BPI multiescala, curvatura, hillshades multi-azimut, incertidumbre) y barrido responsable de candidatos no cartografiados (*Remote Sensing of Environment* / *ISPRS* / *NeurIPS D&B*).
-3. **Web de Nivel Museo (*WreckAtlas*):**
-   - Alternativa abierta, gratuita y de calidad editorial (*Carta del Almirantazgo* + *NYT Graphics*, **cero aire de IA**) frente al paywall y la UI de 2005 de `wrecksite.eu`.
-   - Arcos de rutas de barcos que nunca llegaron, **Columna Abisal 1:1 (0 m a 6.895 m)** con presión hidrostática y siluetas de cascos, conmutador *«Pecios Descubiertos vs. Océano Invisible (corregido por sesgo)»* y galería de relieve multihaz real (0,5–4 m) para pecios públicos.
-
----
+1. **GlobalWrecks** reúne 243.293 observaciones de 48 fuentes en 208.094 entidades enlazadas. El catálogo incluye registros documentales y sucesos sin localización. Para contar pecios cartografiados hay que seleccionar el tipo de registro y la precisión. Unified combina licencias y casos sujetos a revisión. Core calcula sus atributos con las observaciones de licencia abierta verificada. Las rutas enlazan dos puertos documentados con el lugar registrado del siniestro.
+2. **El Océano Invisible y BathyWreck-Bench** estudian qué aparece en los catálogos y qué recuperan los detectores del relieve submarino. Las intensidades latentes dependen de los supuestos del modelo. Las curvas FROC miden coincidencias con referencias y falsas alarmas aparentes sobre áreas continuas. Los posibles hallazgos inéditos quedan fuera de Git y de los productos públicos.
+3. **El futuro atlas** consumirá datos precalculados. El [contrato de datos](docs/FRONTEND_DATA_CONTRACT.md) describe los formatos, consultas y restricciones. La interfaz queda para una fase posterior.
 
 ## Estructura del Repositorio
 
@@ -38,12 +28,12 @@ wreck-atlas/
 ├── research/
 │   ├── 00_literature_and_ml_audit.md   # Informe bibliográfico y técnico completo (30+ referencias DOI)
 │   └── 01_comparative_decision_context.md # Comparativa maestra frente a pharos-atlas
-├── pipeline/                           # Código reproducible de datos, NLP, LGCP y MBES CV (próximamente)
+├── pipeline/                           # Código reproducible de datos, NLP, LGCP y MBES CV
 └── web/                                # Atlas interactivo estático PMTiles/DuckDB-WASM (fase posterior)
 ```
 
 ---
 
-## Próximo Paso
+## Reproducción y auditoría
 
-Ejecutar las **5 pruebas Go/No-Go de la Semana 1** detalladas en [`docs/PLAN_VALIDACION_SEMANA_1.md`](docs/PLAN_VALIDACION_SEMANA_1.md) antes de escalar el cómputo masivo.
+La [guía de ejecución de 1B](pipeline/phase1b/README.md) separa las verificaciones locales de las tareas facturables. Consultar la [auditoría final](research/audits/FINAL_COMPLETENESS_AUDIT.md) para conocer los resultados, límites y estado de entrega. Los [paquetes ciegos](research/review_1b/README.md) quedan preparados para anotación humana. La base, los modelos y las superficies se conservan fuera de Git.

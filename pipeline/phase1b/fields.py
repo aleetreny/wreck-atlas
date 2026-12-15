@@ -71,6 +71,36 @@ ADMIN = re.compile(
 )
 
 
+def update_proxy(r, out, ev, added):
+    """Recompute on a single enriched observation, never pool partial evidence across sites."""
+    if out.get("ppw_risk_proxy") not in {None, "powered_gross_400_plus"}:
+        return
+    if out.get("cargo_category") == "petroleum" or re.search(
+        r"\btanker\b", out.get("vessel_type") or "", re.I
+    ):
+        basis = (
+            "cargo_category"
+            if out.get("cargo_category") == "petroleum"
+            else "vessel_type"
+        )
+        out["ppw_risk_proxy"] = "oil_cargo_or_tanker"
+        ev["ppw_risk_proxy"] = ev.get(basis, basis)
+        if basis in added:
+            added.add("ppw_risk_proxy")
+    elif (
+        str(r.tonnage_type).casefold() == "gross"
+        and (out.get("tonnage") or 0) >= 400
+        and (out.get("year_sunk") or 0) >= 1900
+        and out.get("propulsion_type") in ("motor", "steam", "turbine")
+    ):
+        out["ppw_risk_proxy"] = "powered_gross_400_plus"
+        ev["ppw_risk_proxy"] = "tonnage|tonnage_type|propulsion_type|year_sunk"
+    elif out.get("ppw_risk_proxy"):
+        out["ppw_risk_proxy"] = None
+        ev.pop("ppw_risk_proxy", None)
+        added.discard("ppw_risk_proxy")
+
+
 def extract_row(r, evidence):
     """Same function for masked external validation and production, no catalogue joins."""
     out = extract.extract(r)
@@ -225,6 +255,7 @@ def extract_row(r, evidence):
         ):
             out["ppw_risk_proxy"] = "fuel_reported"
             ev["ppw_risk_proxy"] = signal[0]
+    update_proxy(r, out, ev, added)
     out.update(
         evidence=pack(ev),
         crosscheck=pack(matched),
@@ -246,6 +277,8 @@ def process_row(r, proposals, loc):
     f = extract_row(r, proposals.get(h, {}))
     extract.regional_fields(r, f, loc.country)
     ev = json.loads(f["evidence"])
+    update_proxy(r, f, ev, set(f["model_fields"]))
+    f["evidence"] = pack(ev)
     structured = any(ev.get(s + "_port", "").startswith("source:") for s in SLOTS)
     if not structured:
         f["route_review_reason"] = voyage.review(

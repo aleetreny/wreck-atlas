@@ -1,0 +1,172 @@
+{
+  "eras": {
+    "modern": 7302,
+    "sail": 129,
+    "steam_industrial": 934,
+    "unknown": 49480,
+    "wwi_wwii": 6169
+  },
+  "h3": {
+    "r2": {
+      "anchors": 64014,
+      "cells": 4684,
+      "observed": 64014,
+      "ppw": 5545,
+      "supported": 4684,
+      "unique_cells": 4684,
+      "with_cause": 10341
+    },
+    "r3": {
+      "anchors": 64014,
+      "cells": 31123,
+      "observed": 64014,
+      "ppw": 5545,
+      "supported": 31123,
+      "unique_cells": 31123,
+      "with_cause": 10341
+    },
+    "r4": {
+      "anchors": 64014,
+      "cells": 211667,
+      "observed": 64014,
+      "ppw": 5545,
+      "supported": 211667,
+      "unique_cells": 211667,
+      "with_cause": 10341
+    },
+    "r5": {
+      "anchors": 61794,
+      "cells": 352222,
+      "observed": 61794,
+      "ppw": 4939,
+      "supported": 352222,
+      "unique_cells": 352222,
+      "with_cause": 9591
+    }
+  },
+  "inputs": {
+    "data/interim/phase1b/fields.parquet": "f454f984a5cbed8cbb67fbdbb789f0a9d9878ee7dcbca3140c5aaccc1fb9f289",
+    "data/interim/phase1b/linked.parquet": "53a426b8879aea25dec03b5d148f719b0f05d4d9eb9a118e39c897e61e73e1e7"
+  },
+  "manifest_files": 52,
+  "methods": {
+    "bayes": {
+      "average_precision": 0.6244,
+      "brier": 0.02568,
+      "ece_10bin": 0.00239,
+      "nb2_ll": -0.1908,
+      "roc_auc": 0.9549
+    },
+    "both": {
+      "average_precision": 0.6512,
+      "brier": 0.02489,
+      "ece_10bin": 0.00901,
+      "nb2_ll": -0.18921,
+      "roc_auc": 0.9605
+    },
+    "lgcp": {
+      "average_precision": 0.6131,
+      "brier": 0.02714,
+      "ece_10bin": 0.01945,
+      "nb2_ll": -0.21081,
+      "roc_auc": 0.9511
+    },
+    "naive": {
+      "average_precision": 0.6355,
+      "brier": 0.02561,
+      "ece_10bin": 0.01012,
+      "nb2_ll": -0.19208,
+      "roc_auc": 0.9588
+    }
+  },
+  "min_anchor_gap_km": [
+    127.57221136961283,
+    132.30420863789794,
+    126.79686356030369,
+    129.75301866293213,
+    128.23259007094288
+  ],
+  "min_gap_km": 170.00456768738118,
+  "temporal": {
+    "2015": {
+      "dcdb_structured": 0,
+      "dcdb_with_linked_or_extracted": 0,
+      "structured": 3,
+      "unknown_included": 908
+    },
+    "2020": {
+      "dcdb_structured": 0,
+      "dcdb_with_linked_or_extracted": 0,
+      "structured": 8,
+      "unknown_included": 648
+    }
+  },
+  "themes": {
+    "hydro_r4": {
+      "antiquity": null,
+      "modern": {
+        "adjusted": 7301.999991256107,
+        "n": 7302,
+        "raw": 6996.458845700936,
+        "svi_change": 0.0006792812952713075
+      },
+      "ppw": {
+        "adjusted": 5544.99998508863,
+        "n": 5545,
+        "raw": 3529.6235642367774,
+        "svi_change": 0.002345285213874504
+      },
+      "sail": {
+        "adjusted": 128.9999997122502,
+        "n": 129,
+        "raw": 44.69465205042896,
+        "svi_change": 0.00024191244844890905
+      },
+      "steam_industrial": {
+        "adjusted": 933.999997651821,
+        "n": 934,
+        "raw": 143.20532545024693,
+        "svi_change": 0.001859874315923751
+      },
+      "wwi_wwii": {
+        "adjusted": 6168.99997771603,
+        "n": 6169,
+        "raw": 6019.954529377604,
+        "svi_change": 0.0005249379054373352
+      }
+    },
+    "sites_r2": {
+      "antiquity": {
+        "adjusted": 1670.999947525155,
+        "n": 1671,
+        "raw": 1667.7136811928792,
+        "svi_change": 0.00018500655962429537
+      },
+      "modern": {
+        "adjusted": 10509.000105244608,
+        "n": 10509,
+        "raw": 10523.952481290127,
+        "svi_change": 0.00012503086524783794
+      },
+      "sail": {
+        "adjusted": 2036.9999541728505,
+        "n": 2037,
+        "raw": 2043.378589655188,
+        "svi_change": 0.00019647335747061261
+      },
+      "steam_industrial": {
+        "adjusted": 8095.0001033986,
+        "n": 8095,
+        "raw": 8107.1725174728035,
+        "svi_change": 4.2314595570032326e-05
+      },
+      "wwi_wwii": {
+        "adjusted": 10141.000231711943,
+        "n": 10141,
+        "raw": 10094.678620132032,
+        "svi_change": 0.00015555320849931976
+      }
+    }
+  },
+  "validation_sha256": "d56cdaa30328e66f89e9a55eb4f93254aab7fc87685d3a75cbe68009b782344b"
+}

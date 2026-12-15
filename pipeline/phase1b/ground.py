@@ -107,7 +107,7 @@ def valid_number(k, v, t):
             ):
                 continue
             if re.match(
-                r"^\s*(?:m|men|people|crew|passengers?|ft|meters?|tonnes?|t|hp)\b",
+                r"^\s*(?:m|men|people|crew|passengers?|ft|fms?|fathoms?|ftm[s]?|metres?|meters?|tonnes?|t|hp)\b",
                 b,
                 re.I,
             ):

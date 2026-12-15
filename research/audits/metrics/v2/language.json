@@ -18,23 +18,23 @@
     "nationality_flag": 15072,
     "origin_port": 16593,
     "owner": 12981,
-    "ppw_risk_proxy": 166,
+    "ppw_risk_proxy": 294,
     "propulsion_type": 4489,
     "shipyard": 7909,
     "survivors": 721,
     "tonnage": 2757,
     "vessel_type": 4854,
     "year_built": 2149,
-    "year_sunk": 4012
+    "year_sunk": 4011
   },
   "documents": 94253,
-  "fields": "694ee30be021d61450267dc06049b4c7f1b6682307b2f5b8e06b9755ac8876ad",
+  "fields": "f454f984a5cbed8cbb67fbdbb789f0a9d9878ee7dcbca3140c5aaccc1fb9f289",
   "observations": "e641b14889db0c067f5a960912679f476ea1dcc8dc4196b5a8b4bcc3a0ab49f6",
   "ports": "4bda503b56231fc7510388dd8e034c7311819292d017fca2a4280fe71d0c5d32",
   "routes": 11434,
   "schema": "a3fb11768d909b902ce8e421f6d59fec9fc1ccbe68df7e18c5e08ad8774f0153",
   "segments": 94570,
-  "summaries": 45922,
+  "summaries": 45920,
   "with_narrative": 99732,
-  "years": 68026
+  "years": 68025
 }

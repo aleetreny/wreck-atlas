@@ -29,7 +29,9 @@ def thinned(
         prefer_mps=False,
     )
     model = lgcp.ThinnedLGCP(cfg).fit(frame, np.where(mask, y, 0.0), mask, edges)
-    return checkpoint(model, frame, name, dest)
+    restored = checkpoint(model, frame, name, dest)
+    restored.svi_trace_ = model.svi_trace_
+    return restored
 
 
 def regression(x, y, offset, logistic=False):
@@ -102,7 +104,8 @@ def bayesian(frame, y, train, inner, cal, names, offset, directory):
     )
     eta, var, state = laplace(frame, y, train, names, offset)
     logmean = eta + var / 2
-    p = expit(intercept[0] + intercept[1] * logmean)
+    # A nonnegative count necessarily satisfies P(N>=1) <= E[N].
+    p = np.minimum(np.exp(logmean), expit(intercept[0] + intercept[1] * logmean))
     state.update(platt=intercept.tolist(), platt_covariance=uncertainty.tolist())
     if directory:
         (directory / "bayes.json").write_text(json.dumps(state, allow_nan=False))
@@ -197,6 +200,17 @@ def summary(y, mu, p, phi):
     result.pop("scaled_poisson_ll")
     result.pop("scaled_poisson_dev")
     result["average_precision"] = result.pop("pr_auc")
+    result["probability_ranges"] = []
+    for k in range(10):
+        selected = (p >= k / 10) & ((p < (k + 1) / 10) if k < 9 else (p <= 1))
+        result["probability_ranges"].append(
+            dict(
+                lower=k / 10,
+                n=int(selected.sum()),
+                observed=float((y[selected] > 0).mean()) if selected.any() else None,
+                predicted=float(p[selected].mean()) if selected.any() else None,
+            )
+        )
     return result
 
 
@@ -217,7 +231,7 @@ def spatial(frame, y, edges, dest):
     predictions = {name: np.full((3, len(y)), np.nan) for name in NAMES}
     bounds = np.full((2, len(y)), np.nan)
     splits = [
-        metrics.buffered_training(frame, folds == i, radius_km=100) for i in range(5)
+        metrics.buffered_training(frame, folds == i, radius_km=170) for i in range(5)
     ]
     details = []
     for fold, (train, info) in enumerate(splits):
@@ -283,11 +297,11 @@ def spatial(frame, y, edges, dest):
         raise ValueError("Incomplete OOF coverage")
     return result, {
         "target": "observed hydrographic anchors per r4 wet cell",
-        "buffer_km": 100,
+        "buffer_km": 170,
         "folds": details,
         "methods": aggregate,
         "full_calibration": inner,
-        "presence": "bayes: inner buffered Platt on log posterior mean. Others: training NB2.",
+        "presence": "bayes: inner buffered Platt capped at posterior count mean. Others: training NB2.",
         "ranking": "expected count",
         "calibration_target": "at least one observed anchor",
     }

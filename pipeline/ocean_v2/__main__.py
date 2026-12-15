@@ -29,6 +29,7 @@ def fingerprints(trial):
             Path("pipeline") / f"{m}.py"
             for m in (
                 "temporal",
+                "ukho_dates",
                 "ocean",
                 "basins",
                 "acquire",

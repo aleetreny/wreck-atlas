@@ -209,7 +209,9 @@ def score(g, train, cut, edges, ocean):
     y = train.h4.value_counts().reindex(x.h3_index, fill_value=0).to_numpy(float)
     seed = temporal.SEED + cut
     use = np.ones(len(g), bool)
-    inner, diag = models.metrics.buffered_training(g, g.fold.eq(0).to_numpy())
+    inner, diag = models.metrics.buffered_training(
+        g, g.fold.eq(0).to_numpy(), radius_km=170
+    )
     fitted, _, _, calibration = models.comparisons(
         x,
         y,

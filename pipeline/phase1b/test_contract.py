@@ -25,12 +25,45 @@ from pipeline.phase1b import (
 
 
 class Contract(unittest.TestCase):
+    def test_ukho_compact_dates(self):
+        from pipeline.ukho_dates import parse
+
+        y, _ = parse(
+            pd.Series(
+                [
+                    "1992",
+                    " 20000229 ",
+                    "19000229",
+                    "20150331",
+                    "20151301",
+                    "",
+                    "2030",
+                    "0",
+                ]
+            )
+        )
+        self.assertEqual(y.fillna(-1).tolist(), [1992, 2000, -1, 2015, -1, -1, -1, -1])
+
+    def test_composition(self):
+        from pipeline.ocean_v2.composition import allocate
+
+        cap = np.array([1.0, 2.0, 3.0])
+        raw = np.array([[0.5, 0.8], [1, 12], [10, 1]])
+        shares, stats = allocate(cap, raw, [2, 3])
+        np.testing.assert_allclose(cap @ shares, [2, 3], rtol=1e-7)
+        self.assertTrue((shares.sum(axis=1) <= 1).all())
+        self.assertEqual(stats["unallocated"], 1.0)
+        for bad in ([2, 5], [3, 3], [-1, 2], [np.nan, 0]):
+            with self.assertRaises(ValueError):
+                allocate(cap, raw, bad)
+
     def test_untrusted_numbers(self):
         valid = ground.valid_number
         self.assertFalse(valid("length_m", 35, "Depth 35 m."))
         self.assertFalse(valid("lives_lost", 4, "Ship lost. All 4 crew rescued."))
         self.assertFalse(valid("year_sunk", 1970, "Survey 1970: wrecked vessel."))
         self.assertFalse(valid("year_sunk", 25, "Sank in 25 m."))
+        self.assertFalse(valid("year_sunk", 15, "SUNK IN 15 FMS."))
         self.assertTrue(valid("year_sunk", 572, "Vessel sank in 572."))
         self.assertTrue(valid("year_sunk", -123, "Vessel sank in 123 BC."))
         self.assertFalse(valid("year_sunk", 123, "Vessel sank in 123 BC."))

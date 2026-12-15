@@ -481,6 +481,7 @@ class ThinnedLGCP:
             opt_svi, T_max=svi_steps, eta_min=self.cfg.lr * 0.02
         )
 
+        self.svi_trace_ = []
         for step in range(1, svi_steps + 1):
             opt_svi.zero_grad()
 
@@ -545,6 +546,8 @@ class ThinnedLGCP:
             opt_svi.step()
             sched_svi.step()
 
+            if step % 5 == 0 or step == svi_steps:
+                self.svi_trace_.append(float(neg_elbo.detach().cpu().item()))
             if step == svi_steps:
                 self.history_.append(
                     {

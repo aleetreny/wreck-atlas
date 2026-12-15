@@ -226,7 +226,10 @@ def prepare(d):
     a.loc[conflicting, "year_origin"] = "conflicting"
     a["era"] = a.era.fillna("unknown")
     a["cause"] = groups.cause_primary.first().fillna("unknown")
-    a["ppw"] = groups.ppw_risk_proxy.first().fillna("unknown")
+    direct = (
+        d.ppw_risk_proxy.where(d.ppw_risk_proxy.isin(OIL)).groupby(d.wreck_id).first()
+    )
+    a["ppw"] = direct.fillna(groups.ppw_risk_proxy.first()).fillna("unknown")
     a["raw_hydro"] = d.population.eq("hydro").groupby(d.wreck_id).sum()
     a["strict_entity"] = (
         d.core_strict_open.eq(True).fillna(False).groupby(d.wreck_id).all()
@@ -254,7 +257,7 @@ def count_layers(a, level, keys):
         n_sites=sites,
         n_events=on.population.isin(EVENTS),
         n_named_location=on.coord_precision.eq("named_location"),
-        n_chart_polygon=hydro & on.coord_precision.eq("chart_polygon"),
+        n_chart_polygon=sites & on.coord_precision.eq("chart_polygon"),
         n_ppw=hydro & on.ppw.isin(PPW),
         n_oil=hydro & on.ppw.isin(OIL),
         n_cause_known=hydro & on.cause.ne("unknown"),

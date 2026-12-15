@@ -202,6 +202,10 @@ def enrich(rows, core):
                 "int8"
             ) * 4 + sub[["origin_port", "destination_port"]].notna().sum(axis=1)
             sub = sub.loc[score.sort_values(ascending=False, kind="stable").index]
+        if k == "ppw_risk_proxy":
+            sub = sub.sort_values(
+                k, key=lambda v: v.eq("powered_gross_400_plus"), kind="stable"
+            )
         if k == "name":
             sub = sub.loc[
                 name_ok[pool].sort_values(ascending=False, kind="stable").index

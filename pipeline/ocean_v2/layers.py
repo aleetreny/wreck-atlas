@@ -7,7 +7,7 @@ from pipeline.ocean import check_level, summarize
 from pipeline.spatial import context, models_lgcp
 from pipeline.spatial.export_ocean_artifacts import rollup_coherent_h3
 
-from . import models
+from . import models, composition
 from .catalog import ERAS
 from .io import report, save
 
@@ -113,7 +113,7 @@ def write_surface(surface, level, counts, explanation, ocean, core):
     )
 
 
-def thematic(frame, counts, edges, level, ocean, coefficients):
+def thematic(frame, counts, edges, level, ocean, coefficients, base=None):
     """R2 documents broad sites only. R4 targets chart anchors only."""
     y_prefix = "n_sites_" if level == 2 else "n_era_"
     labels = list(ERAS) + (["ppw"] if level == 4 else [])
@@ -155,7 +155,7 @@ def thematic(frame, counts, edges, level, ocean, coefficients):
             name,
             ocean / "weights",
             3000 + level * 10 + i,
-            500,
+            1400,
             hazard,
             effort,
         )
@@ -165,12 +165,28 @@ def thematic(frame, counts, edges, level, ocean, coefficients):
             rows[f"{label}_{field}"] = pred[field]
             if not np.isfinite(pred[field]).all():
                 raise ValueError(f"Non-finite posterior for {name}")
+        trace = np.asarray(fit.svi_trace_)
+        if not np.isfinite(trace).all() or len(trace) < 20:
+            raise ValueError("Missing SVI diagnostic")
+        tail, previous = trace[-10:].mean(), trace[-20:-10].mean()
         meta.update(
-            status="descriptive",
-            global_true_q05_q50_q95=np.quantile(
+            status="experimental_descriptive",
+            svi_last_window=float(tail),
+            svi_previous_window=float(previous),
+            svi_relative_change=float(abs(tail - previous) / max(1e-12, abs(previous))),
+            raw_expected_obs_sum=float(np.sum(pred["expected_obs_mean"], dtype=float)),
+            raw_global_true_q05_q50_q95=np.quantile(
                 pred["global_true_draws"], [0.05, 0.5, 0.95]
             ).tolist(),
         )
+    composition.constrain(rows, summary, base, targets)
+    for label, meta in summary.items():
+        if meta["status"] == "insufficient_support":
+            continue
+        total = float(np.sum(rows[label + "_expected_obs_mean"], dtype=float))
+        if not np.isclose(total, meta["n"], rtol=2e-6):
+            raise ValueError("Inconsistent descriptive margin")
+        meta["calibrated_obs_sum"] = total
     tag = "site_era_models_h3_r2" if level == 2 else "ocean_era_models_h3_r4"
     save(ocean / f"{tag}.parquet", pd.DataFrame(rows))
     return summary
@@ -236,6 +252,7 @@ def export(grid, detail, counts, edges, refs, ocean, core):
                 raise ValueError("Incoherent draw sums")
         write_surface(parent, level, counts[level], explanation[level], ocean, core)
     write_surface(native(grid, 4, pred), 4, counts[4], explanation[4], ocean, core)
+    base = {k: a for k, a in pred.items() if not k.endswith("_draws")}
     del pred
     pred = fit.predict_posterior(detail, n_samples=120)
     write_surface(native(detail, 5, pred), 5, counts[5], explanation[5], ocean, core)
@@ -250,7 +267,7 @@ def export(grid, detail, counts, edges, refs, ocean, core):
         ocean,
         coefficients,
     )
-    fine = thematic(grid, counts[4], edges, 4, ocean, coefficients)
+    fine = thematic(grid, counts[4], edges, 4, ocean, coefficients, base)
     save(
         ocean / "lgcp_coefficients.parquet", pd.concat(coefficients, ignore_index=True)
     )
