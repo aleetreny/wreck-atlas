@@ -21,6 +21,16 @@ async function check(root, mode) {
   const count = (table, where='true') => n('select count(*) n from '+table+' where '+where)
   assert.equal(count("'globalwrecks.parquet'"),expected.entities)
   assert.equal(count("'routes.parquet' r join 'ports.parquet' a on a.port_id=r.origin_id join 'ports.parquet' b on b.port_id=r.destination_id","a.port_id<>b.port_id"),expected.routes)
+  const featured = con.query(`SELECT wreck_id, name, year_for_filter, richness_score, gallery_rid
+    FROM 'globalwrecks.parquet' WHERE tier = 1 AND has_exact_coords AND mbes_supported
+    ORDER BY richness_score DESC, wreck_id LIMIT 50`)
+  assert.equal(featured.numRows,50)
+  const trips = con.query(`SELECT r.wreck_id, r.origin_km, r.destination_km, a.port_id, b.port_id
+    FROM 'routes.parquet' r
+    JOIN 'ports.parquet' a ON a.port_id = r.origin_id
+    JOIN 'ports.parquet' b ON b.port_id = r.destination_id
+    WHERE r.record_kind = 'wreck_site' AND r.has_exact_coords`)
+  assert.equal(trips.numRows,expected.exact_routes)
   con.query("attach 'globalwrecks.duckdb' as atlas (read_only)")
   assert.equal(count('atlas.globalwrecks','tier=1'),expected.tiers['1'])
   assert.equal(count('atlas.observations'),expected.observations)

@@ -1,6 +1,8 @@
 """Measure actual integer pixel support and public crops, without double-counting retries."""
 
 from collections import Counter, defaultdict
+import csv
+import gzip
 from pathlib import Path
 import json
 
@@ -8,6 +10,87 @@ from pipeline.acquire import atomic, sha
 from pipeline.cloud.language import ROOT, key
 from pipeline.phase1b.fields import METRICS
 from pipeline.phase1b.queues import lines
+
+
+def ea_inventory():
+    """Reconcile provider polygons with grouped requests and accepted ASCII members."""
+    index = ROOT.parent / "survey_v2/ea_4213_tile_audit.csv.gz"
+    previous = ROOT.parent / "uk_survey/manifest.json"
+    legacy = json.loads(previous.read_bytes())
+    with gzip.open(index, "rt") as src:
+        entries = list(csv.DictReader(src))
+    projects = {r["project_id"] for r in entries}
+    if (
+        len(entries) != 4213
+        or len(projects) != 65
+        or len({r["objectid"] for r in entries}) != len(entries)
+    ):
+        raise ValueError("Unexpected Defra index")
+    prior = set(legacy["selected"]) | set(legacy["missing"])
+    batch = {}
+    for part in ("pilot", "main"):
+        for job in lines(ROOT / f"survey-{part}.gz"):
+            if job.get("product") in {"UK_EA_COASTAL", "UK_EA_RIVERINE"}:
+                batch[job["id"]] = job
+    inventory = defaultdict(set)
+    archived = set()
+    for row in entries:
+        filename = row["filename"].lower()
+        if row["already_processed"] == "True":
+            archived.add(filename)
+        else:
+            inventory[row["unit_id"]].add(filename)
+    if archived != prior or inventory != {
+        k: {f.lower() for f in j["filenames"]} for k, j in batch.items()
+    }:
+        raise ValueError("Unscheduled Defra index member")
+    failed = set()
+    delivered = {}
+    for path in ROOT.glob("wreck-atlas-survey-*/tiles.gz"):
+        for r in lines(path):
+            unit = r["id"]
+            if unit not in batch:
+                continue
+            if "error" in r:
+                failed.add(unit)
+            else:
+                if not r["raw"] or not set(r["ea_missing"]) <= inventory[unit]:
+                    raise ValueError("Missing delivery evidence")
+                delivered[unit] = r
+    if (failed | delivered.keys()) != batch.keys():
+        raise ValueError("Incomplete Defra requests")
+    counts = defaultdict(Counter)
+    for row in entries:
+        unit, member = row["unit_id"], row["filename"].lower()
+        if row["already_processed"] == "True":
+            status = (
+                "accepted" if member in legacy["selected"] else "missing_or_invalid"
+            )
+        elif unit not in delivered:
+            status = "request_failed"
+        elif member in delivered[unit]["ea_missing"]:
+            status = "missing_or_invalid"
+        else:
+            status = "accepted"
+        counts["index_rows"][status] += 1
+        if int(row["n_points"]):
+            counts["intersecting_prior_catalogue"][status] += 1
+    return dict(
+        index_sha256=sha(index),
+        prior_sha256=sha(previous),
+        projects=len(projects),
+        distinct_filenames=len({r["filename"].lower() for r in entries}),
+        archive_units=len(
+            {r["unit_id"] for r in entries if r["already_processed"] == "True"}
+        ),
+        new_units=len(batch),
+        new_units_with_charts=sum(bool(j["points"]) for j in batch.values()),
+        failed_units_with_charts=sum(
+            bool(batch[k]["points"]) for k in failed - delivered.keys()
+        ),
+        units_with_submerged_data=sum(bool(x["files"]) for x in delivered.values()),
+        **counts,
+    )
 
 
 def totals(stage, require_complete=True):
@@ -73,6 +156,9 @@ def totals(stage, require_complete=True):
                 raise ValueError("Redundant successful request")
             success.add(code)
             agg["successful"] += 1
+            agg["with_chart_intersection"] += bool(job["points"])
+            agg["with_surface"] += bool(row.get("files") or row.get("sha"))
+            agg["with_gallery"] += int(row["gallery"] > 0)
             agg["crops"] += row["gallery"]
             agg["windows"] += row.get("held", 0)
             agg["partial_ea_members"] += len(row.get("ea_missing", []))
@@ -112,6 +198,7 @@ def totals(stage, require_complete=True):
 
 def report():
     results = {stage: totals(stage) for stage in ("blue", "bag", "survey", "extra")}
+    results["survey"]["ea_inventory"] = ea_inventory()
     ssl = json.loads(Path("data/interim/seafloor_v2/ssl.json").read_bytes())
     blue = results["blue"]
     if not (

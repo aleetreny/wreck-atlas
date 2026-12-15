@@ -16,9 +16,40 @@ from pipeline.acquire import sha, atomic
 from pipeline.verify import verify_tiles
 from pipeline.phase1b import catalogue, package, lineage
 from pipeline.phase1b.gallery import ASSETS, validate, surface, legacy, cloud, best
-from pipeline.phase1b.measurements import observations
+from pipeline.phase1b.measurements import observations, repeats
 from pipeline.phase1b.queues import OBS
 from pipeline.phase1b.package import check, DEPLOY, METRICS
+
+
+def verify_credits(path, rows):
+    """A provider can distribute different releases under different terms."""
+    sources = json.loads((path / "credits.json").read_bytes())["sources"]
+    check(set(sources) == set(rows.source), "Missing credit")
+    variants = 0
+    for key, group in rows.groupby("source"):
+        item = sources[key]
+        expected = {}
+        for (lic, url), part in group.groupby(["license", "license_url"], dropna=False):
+            expected[lic, None if pd.isna(url) else url] = (
+                len(part),
+                sorted(set(part.attribution)),
+            )
+        actual = {
+            (v["license"], v["terms"]): (v["records"], v["credit"])
+            for v in item["variants"]
+        }
+        check(
+            len(expected) == len(item["variants"])
+            and expected == actual
+            and item["records"] == len(group)
+            and item["status"] == sorted(set(group.license_status))
+            and item["license_raw"] == sorted(set(group.license_raw))
+            and item["license"]
+            == ("multiple" if len(expected) > 1 else group.license.iloc[0]),
+            "Inconsistent licensing variants",
+        )
+        variants += len(expected)
+    return variants
 
 
 def verify_gallery(root, trial):
@@ -107,6 +138,41 @@ def verify_gallery(root, trial):
     )
 
 
+def match_tables(db, root, view):
+    files = {t: root / view / (t + ".parquet") for t in package.TABLES}
+    for t in ("column", "models"):
+        files[t] = root / "abyss" / (t + ".parquet")
+    if view == "unified":
+        for t in ["observed_reference_r4", *[f"ocean_r{i}" for i in range(2, 6)]]:
+            files[t] = root / "analysis/core" / (t + ".parquet")
+    db.execute("SET threads=2")
+    check(
+        {row[0] for row in db.execute("SHOW TABLES").fetchall()} == set(files),
+        "Table allowlist",
+    )
+    for name, file in files.items():
+        query = f'SELECT * FROM "{name}"'
+        raw = "SELECT * FROM read_parquet(?)"
+        check(
+            db.execute("DESCRIBE " + query).fetchall()
+            == db.execute("DESCRIBE " + raw, [str(file)]).fetchall(),
+            "DuckDB schema " + name,
+        )
+        # Matching cardinality plus multiset containment covers nulls and duplicates.
+        check(
+            db.execute(f'SELECT count(*) FROM "{name}"').fetchone()
+            == db.execute(
+                "SELECT count(*) FROM read_parquet(?)", [str(file)]
+            ).fetchone()
+            and db.execute(
+                f"SELECT count(*) FROM ({query} EXCEPT ALL {raw})", [str(file)]
+            ).fetchone()[0]
+            == 0,
+            "DuckDB data " + name,
+        )
+    return len(files)
+
+
 def verify_view(root, view, original, trial):
     path = root / view
     s = json.loads((path / "summary.json").read_bytes())
@@ -143,6 +209,39 @@ def verify_view(root, view, original, trial):
     for k in fixed:
         a1 = lookup[k].reindex(actual.index)
         check(a1.equals(actual[k]), f"Modified observation attribute {k}")
+    if not trial:
+        for k in ("license", "license_url"):
+            check(lookup[k].reindex(actual.index).equals(actual[k]), "Changed licence")
+        pairs = repeats(a)
+        check(
+            all(
+                actual.at[i, "wreck_id"] == actual.at[j, "wreck_id"]
+                for i, j in pairs.items()
+            ),
+            "Unresolved duplicate registry entries",
+        )
+        check(
+            d.loc[d.source.eq("NZ_LINZ"), "discovery_year"].isna().all(),
+            "Chart revision interpreted as discovery",
+        )
+        check(
+            not c.vessel_type.isin(
+                [
+                    "Skipsfunn (Enkeltminne)",
+                    "Skipsfunn (Lokalitet)",
+                    "Charted Wreck (ENC)",
+                    "Fartygs-/båtlämning",
+                    "ikkeFarligVrak",
+                    "farligVrak",
+                    "strandetVrak",
+                    "Shipwreck (Protected Monument)",
+                    "hulk",
+                ]
+            ).any(),
+            "Administrative label used as vessel type",
+        )
+        s["license_variants"] = verify_credits(path, d)
+        s["resolved_norway_pairs"] = len(pairs)
     check(d.groupby("wreck_id").is_anchor.sum().eq(1).all(), "Anchor cardinality")
     authoritative = d[d.is_anchor].set_index("wreck_id").reindex(c.wreck_id)
     for name in [
@@ -237,15 +336,7 @@ def verify_view(root, view, original, trial):
         def count(sql):
             return db.execute(sql).fetchone()[0]
 
-        for t in package.TABLES:
-            check(
-                count(f'select count(*) from "{t}"')
-                == db.execute(
-                    "select count(*) from read_parquet(?)",
-                    [str(path / (t + ".parquet"))],
-                ).fetchone()[0],
-                "DuckDB cardinality",
-            )
+        s["matched_tables"] = match_tables(db, root, view)
         check(
             count(
                 "select count(*) from routes r join ports p on p.port_id=r.origin_id join ports q on q.port_id=r.destination_id join globalwrecks c using(wreck_id) where p.port_id<>q.port_id and c.has_complete_route and c.lat is not null"
@@ -299,6 +390,15 @@ def verify_view(root, view, original, trial):
         )
         for field, kind in [("has_photo", "image"), ("has_3d_model", "model")]:
             valid = assets[assets.verified & assets.kind.eq(kind)]
+            known = valid.loc[valid.asset_terms_known]
+            s[kind + "_links"] = dict(
+                associations=len(valid),
+                with_terms=len(known),
+                cc_by_4_urls=int(
+                    known.loc[known.license.eq("CC-BY-4.0"), "url"].nunique()
+                ),
+                distinct_urls=int(valid.url.nunique()),
+            )
             check(
                 c[field].equals(c.wreck_id.isin(valid.wreck_id)),
                 "Unverified media badge",

@@ -57,7 +57,31 @@ def unified():
     print(report)
 
 
-def remaining(stage, suffix, retries=1, limit=None):
+def available_defra(job):
+    """Dynamic exports can return 404 even for existing tiles. Check the ZIP header."""
+    import requests
+
+    url = job["url"]
+    if not (
+        job["product"].startswith("UK_EA_")
+        and url.startswith("https://environment.data.gov.uk/tiles/collections/survey/")
+    ):
+        return False
+    try:
+        with requests.get(
+            url, stream=True, timeout=(10, 55), allow_redirects=False
+        ) as r:
+            return (
+                r.status_code == 200
+                and r.headers.get("Content-Type", "").split(";")[0]
+                in ("application/zip", "application/octet-stream")
+                and r.raw.read(4) == b"PK\x03\x04"
+            )
+    except (requests.RequestException, OSError):
+        return False
+
+
+def remaining(stage, suffix, retries=1, limit=None, defra=False):
     """Resume a prefix and allow bounded retries of transient transport errors only."""
     requested, attempted, failed, terminal = {}, Counter(), {}, set()
     parts = ("sample", "extended") if stage == "bag" else ("pilot", "main")
@@ -85,6 +109,14 @@ def remaining(stage, suffix, retries=1, limit=None):
                 continue
             why = row["error"] + " " + row.get("message", "")
             failed[name] = why
+            if (
+                defra
+                and name not in terminal
+                and attempted[name] == 1
+                and why.startswith("HTTPError 404 Client Error: Not Found")
+                and available_defra(requested[name])
+            ):
+                continue
             if (
                 row["error"]
                 not in {
@@ -158,8 +190,9 @@ if __name__ == "__main__":
     p.add_argument("mode", choices=["blue", "bag", "survey", "extra"])
     p.add_argument("--suffix", default="resume")
     p.add_argument("--limit", type=int)
+    p.add_argument("--check-defra", action="store_true")
     a = p.parse_args()
     if a.mode == "blue":
         unified()
     else:
-        remaining(a.mode, a.suffix, limit=a.limit)
+        remaining(a.mode, a.suffix, limit=a.limit, defra=a.check_defra)

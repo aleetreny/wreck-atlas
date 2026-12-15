@@ -1,11 +1,13 @@
 """Synthetic adversarial checks, no real or inferred candidate coordinates."""
 
 import json
+import tarfile
 import unittest
 from decimal import Decimal
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
+from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
@@ -14,6 +16,7 @@ from pipeline import budget
 from pipeline.cloud import runner
 from pipeline.cloud.language import key
 from pipeline.phase1b import (
+    daytona,
     fields,
     gallery,
     ground,
@@ -25,6 +28,121 @@ from pipeline.phase1b import (
 
 
 class Contract(unittest.TestCase):
+    def test_provider_backoff(self):
+        from requests import HTTPError
+        from pipeline.survey_v2 import cloud
+        from unittest.mock import MagicMock
+
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            for code, retry, attempts in [
+                (401, None, 1),
+                (403, None, 1),
+                (429, "200", 1),
+                (429, "15", 2),
+            ]:
+                response = MagicMock(
+                    url="https://environment.data.gov.uk/test",
+                    status_code=code,
+                    headers={"Retry-After": retry} if retry else {},
+                )
+                response.__enter__.return_value = response
+                response.raise_for_status.side_effect = HTTPError(response=response)
+                with (
+                    patch.object(
+                        cloud.requests.Session, "get", return_value=response
+                    ) as get,
+                    patch.object(cloud.time, "sleep") as sleep,
+                ):
+                    with self.assertRaises(
+                        PermissionError if code in (401, 403) else HTTPError
+                    ):
+                        cloud._download_file(
+                            response.url,
+                            root / "in.zip",
+                            root,
+                            64,
+                            1000000,
+                            max_retries=2,
+                        )
+                    self.assertEqual(get.call_count, attempts)
+                    if attempts > 1:
+                        sleep.assert_any_call(60.0)
+
+    def test_background_only(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            file = root / "survey-remaining.gz"
+            rows = [{"id": i, "evaluation": True, "points": []} for i in range(7)]
+            daytona.pack(file, [{"blocked": []}, *rows])
+            with patch.object(daytona, "ROOT", root), patch("builtins.print"):
+                daytona.split(file.name, "test", 3, 1)
+            parts = sorted(root.glob("survey-daytona-*.gz"))
+            self.assertEqual(len(parts), 4)
+            ids = [r["id"] for p in parts for r in daytona.jobs(p)]
+            self.assertEqual(sorted(ids), list(range(7)))
+            for forbidden in (
+                {"points": ["unknown"]},
+                {"ssl": True},
+                {"evaluation": False},
+            ):
+                daytona.pack(file, [{"blocked": []}, {**rows[0], **forbidden}])
+                with self.assertRaises(ValueError):
+                    daytona.jobs(file)
+
+    def test_block_unsafe_archive_paths(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            target = root / "wreck-atlas-extra-daytona-test-00.tar"
+            for name in (
+                "../bad",
+                "/bad",
+                target.stem + "/../bad",
+                target.stem + "/weights.pt",
+            ):
+                with tarfile.open(target, "w") as archive:
+                    archive.addfile(tarfile.TarInfo(name))
+                with (
+                    patch.object(daytona, "ROOT", root),
+                    self.assertRaisesRegex(ValueError, "Invalid entry"),
+                ):
+                    daytona.install(target)
+            self.assertEqual(list(root.iterdir()), [target])
+
+    def test_inconsistent_credit(self):
+        from pipeline.phase1b.verify import verify_credits
+
+        rows = pd.DataFrame(
+            dict(
+                source=["test"] * 2,
+                license=["first", "second"],
+                license_raw=["a", "b"],
+                license_url=[None, None],
+                attribution=["A", "B"],
+                license_status=["verified_open"] * 2,
+            )
+        )
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            saved = dict(
+                variants=[
+                    dict(license=k, terms=None, records=1, credit=[v])
+                    for k, v in [("first", "A"), ("second", "B")]
+                ],
+                records=2,
+                status=["verified_open"],
+                license_raw=["a", "b"],
+                license="multiple",
+            )
+            source = dict(sources=dict(test=saved))
+            path = root / "credits.json"
+            path.write_text(json.dumps(source))
+            self.assertEqual(verify_credits(root, rows), 2)
+            saved["license"] = "first"
+            path.write_text(json.dumps(source))
+            with self.assertRaisesRegex(ValueError, "licensing variants"):
+                verify_credits(root, rows)
+
     def test_review_roles(self):
         def withheld(t, **claims):
             return list(fields.disputed_roles(t, claims))

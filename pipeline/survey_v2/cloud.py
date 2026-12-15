@@ -205,7 +205,7 @@ def _download_file(
     expected_sha256: str | None = None,
 ) -> dict:
     """Stream-download URL to `dest` with strict size caps and zero 401/403 retry."""
-    _check_url_allowed(url)
+    host = _check_url_allowed(url).hostname
     sess = requests.Session()
     sess.headers["User-Agent"] = USER_AGENT
     part = dest.with_suffix(dest.suffix + ".part")
@@ -213,6 +213,8 @@ def _download_file(
 
     for attempt in range(1, max(1, max_retries) + 1):
         part.unlink(missing_ok=True)
+        if host == "environment.data.gov.uk":
+            time.sleep(float(os.getenv("DEFRA_PAUSE_SECONDS", "0")))
         t0 = time.monotonic()
         try:
             with sess.get(url, stream=True, timeout=timeout, allow_redirects=True) as resp:
@@ -230,7 +232,9 @@ def _download_file(
                     if attempt < max_retries:
                         retry_after = resp.headers.get("Retry-After")
                         delay = float(retry_after) if retry_after and retry_after.isdigit() else 2.0**attempt
-                        time.sleep(min(delay, 30.0))
+                        if retry_after and (not retry_after.isdigit() or delay > 120):
+                            resp.raise_for_status()
+                        time.sleep(max(60.0 if status == 429 else 0.0, delay))
                         continue
                     resp.raise_for_status()
                 resp.raise_for_status()
@@ -287,7 +291,8 @@ def _download_file(
                 raise
             if isinstance(exc, requests.HTTPError):
                 code = getattr(exc.response, "status_code", None)
-                if code in (400, 401, 403, 404, 410) and not (code == 404 and retry_404):
+                if ((code in (400, 401, 403, 404, 410, 429) or getattr(exc.response, "headers", {}).get("Retry-After"))
+                        and not (code == 404 and retry_404)):
                     raise
             if attempt >= max_retries:
                 raise
