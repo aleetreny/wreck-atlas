@@ -64,8 +64,18 @@ def usable(r):
     if "processed" in r:
         return r["processed"] > r["failed"] and (r["charts"] or r["ssl"]) > 0
     if "rows" in r:
-        return r["rows"] > r["invalid"]
-    return True
+        return (
+            r.get("accepted", 0) > 0 and r["seconds"] > 0 and r["rows"] >= r["accepted"]
+        )
+    if "shards" in r:
+        return bool(r["shards"]) and r["bytes"] > 0
+    return (
+        r.get("device") == "cuda"
+        and r.get("steps_this_call", 0) > 0
+        and r.get("samples", 0) > 0
+        and r.get("call_s", 0) > 0
+        and bool(r.get("weights_sha256"))
+    )
 
 
 def save(jobs):

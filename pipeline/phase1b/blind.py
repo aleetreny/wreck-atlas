@@ -144,7 +144,7 @@ def build():
         path = base / digest[:12]
         path.mkdir(parents=True, exist_ok=True)
         seal(path / (label + ".jsonl"), packet)
-        seal(ROOT / (label + "-review-map.jsonl"), encode(index))
+        seal(ROOT / (label + "-" + digest[:12] + "-review-map.jsonl"), encode(index))
         for row in body:
             templates.append(
                 dict(

@@ -158,18 +158,28 @@ def judge_queue(obs, docs, parts):
     for row in obs.dropna(subset=["narrative"]).sort_values("rid").itertuples():
         t = row.narrative
         k = key(t)
-        if k not in extracted or len(t.encode()) > 3300:
+        if not t.strip():
             continue
-        proposal = extracted[k]
-        group = (row.source, "long" if len(t) > 220 else "short", bool(proposal))
-        strata[group].append(k)
+        band = (
+            "split"
+            if len(parts[k]) > 1
+            else "extended"
+            if len(t.encode()) > 3300
+            else "long"
+            if len(t) > 220
+            else "short"
+        )
+        strata[(row.source, band, any(extracted[h] for h in parts[k]))].append(k)
     result = {}
     for group, items in sorted(strata.items()):
         for k in sorted(set(items), key=lambda h: key("judge-" + h))[:24]:
-            payload = json.dumps(
-                dict(source=docs[k], proposal=extracted[k]), ensure_ascii=False
-            )
-            result[key(payload)] = payload
+            # Audit all chunks of sampled long texts without truncating the tail.
+            for segment in chunks(docs[k]):
+                payload = json.dumps(
+                    dict(source=segment, proposal=extracted[key(segment)]),
+                    ensure_ascii=False,
+                )
+                result[key(payload)] = payload
     return result
 
 

@@ -87,6 +87,21 @@ class Checks(unittest.TestCase):
         ]
         self.assertEqual(catalog.era(years).fillna("unknown").tolist(), expected)
 
+    def test_source_year_and_position_guards(self):
+        d, a = catalog.prepare(
+            pd.DataFrame(
+                [
+                    record("x", coord_precision="chart_polygon", year_sunk=1917),
+                    record("y", year_sunk=2001, discovery_year=1990),
+                    record("z", extracted_year=2020, discovery_year=1990),
+                ]
+            )
+        )
+        self.assertEqual(a.at["x", "population"], "approximate_site")
+        self.assertEqual(a.at["x", "era"], "wwi_wwii")
+        self.assertTrue(pd.isna(d.set_index("rid").at["y", "discovery_year"]))
+        self.assertEqual(d.set_index("rid").at["z", "discovery_year"], 1990)
+
     def test_denominators(self):
         rows = [
             record("a", year_sunk=1917),
@@ -116,7 +131,10 @@ class Checks(unittest.TestCase):
             ),
         ]
         _, a = catalog.prepare(pd.DataFrame(rows))
-        self.assertEqual(a.loc["a", "era"], "wwi_wwii")
+        # Two linked records disagree across eras. Neither may populate the time filter.
+        self.assertEqual(a.loc["a", "era"], "unknown")
+        self.assertEqual(a.loc["a", "year_origin"], "conflicting")
+        self.assertTrue(pd.isna(a.loc["a", "loss"]))
         self.assertEqual(a.loc["f", "era"], "antiquity")
         self.assertEqual(a.loc["i", "era"], "unknown")
         self.assertEqual(a.loc["h", "cause"], "unknown")

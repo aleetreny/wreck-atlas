@@ -124,6 +124,10 @@ def cells(rows, level):
     return result
 
 
+def effective_conflict(d):
+    return d.year_sunk.fillna(d.extracted_year).groupby(d.wreck_id).nunique().gt(1)
+
+
 def prepare(d):
     d = d.copy()
     if (
@@ -147,12 +151,10 @@ def prepare(d):
         "extracted_year",
     ]:
         d[col] = year(d[col])
+    # A new textual inference must never alter pre-cut detection history.
+    d.loc[d.discovery_year.lt(d.year_sunk), "discovery_year"] = np.nan
     d["h4"] = cells(d, 4)
-    exact = (
-        d.has_exact_coords.eq(True)
-        & d.coord_precision.isin(["exact", "chart_polygon"])
-        & d.h4.notna()
-    )
+    exact = d.has_exact_coords.eq(True) & d.coord_precision.eq("exact") & d.h4.notna()
     site = d.record_kind.eq("wreck_site")
     hydro = (
         exact
@@ -213,6 +215,13 @@ def prepare(d):
         )
         | (a.loss.isna() & groups.range_era.nunique().gt(1))
     )
+    loss = d.wreck_id.map(a.loss)
+    incompatible = (loss.lt(d.year_min) | loss.gt(d.year_max)) & d.year_min.le(
+        d.year_max
+    )
+    conflicting |= incompatible.groupby(d.wreck_id).any()
+    conflicting |= effective_conflict(d)
+    a.loc[conflicting, "loss"] = np.nan
     a.loc[conflicting, "era"] = np.nan
     a.loc[conflicting, "year_origin"] = "conflicting"
     a["era"] = a.era.fillna("unknown")

@@ -148,7 +148,7 @@ def manifest(dest, trial, inputs):
         "academic_human_gold_certified": "pending_human_review",
         "spatial_interpretation": "descriptive_scenarios_only",
         "coordinates": "H3 cells and centres only",
-        "outcome": "one official exact or chart polygon hydrographic anchor per entity",
+        "outcome": "one exact official hydrographic anchor per entity",
         "hydrographic_sources": sorted(catalog.CHARTS),
         "era_upper_inclusive": dict(zip(catalog.ERAS, catalog.ERA_BOUNDS)),
         "trial_caveat": "V1 identity links and fields. New public rows are provisional singletons."

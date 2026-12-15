@@ -138,7 +138,7 @@ def infer(conf, out, volume):
     )
     tok = llm.get_tokenizer()
     init = time.monotonic() - start
-    total = pt = nt = elapsed = bad = 0
+    total = pt = nt = elapsed = bad = accepted = 0
     chunks = {}
     batch = opts.get("batch", 1024)
     limit = opts.get("tokens", 384 if stage == "read" else 125)
@@ -175,6 +175,7 @@ def infer(conf, out, volume):
                 x = None
             if stage == "read" and x is not None:
                 x = {SHORT[k]: v for k, v in x.items()}
+            accepted += int(x is not None and o.finish_reason == "stop")
             data.append((digest, x, o.finish_reason))
         chunk = out / f"part-{i:08}.gz"
         chunks[chunk.name] = pack(chunk, data)
@@ -188,6 +189,7 @@ def infer(conf, out, volume):
         requested=len(inputs),
         rows=total,
         invalid=bad,
+        accepted=accepted,
         completion_tokens=nt,
         input_tokens=pt,
         init=init,

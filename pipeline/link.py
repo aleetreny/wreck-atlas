@@ -237,7 +237,7 @@ def distance(lat1, lon1, lat2, lon2):
     )
 
 
-def cluster(x, p, official=None, sites=None):
+def cluster(x, p, official=None, sites=None, transferred=None):
     p = p.copy()
     p["metres"] = distance(p.lat_l, p.lon_l, p.lat_r, p.lon_r)
     p["named"] = p.nm_l.notna() & p.nm_r.notna()
@@ -266,6 +266,10 @@ def cluster(x, p, official=None, sites=None):
         ["unique_id_l", "src_r"], keep=False
     ) | ambiguous.duplicated(["unique_id_r", "src_l"], keep=False)
     p.loc[unresolved[unresolved].index, "rule"] = "ambiguous"
+    if transferred is not None:
+        # Reciprocal matches from geographically held-out coefficients.
+        # Official contradictions and the component-level constraints below still apply.
+        p.loc[p.index.isin(transferred) & ~date_conflict, "rule"] = "transfer"
     gb_pairs = (p.src_l.isin(["NMRW", "HED"]) & p.src_r.eq("UKHO")) | (
         p.src_r.isin(["NMRW", "HED"]) & p.src_l.eq("UKHO")
     )
@@ -296,7 +300,7 @@ def cluster(x, p, official=None, sites=None):
             "rule",
         ] = "official"
         p["official"] = p.rule.eq("official")
-    candidates = p[p.rule.isin(["splink", "chart", "name", "official"])].sort_values(
+    candidates = p[p.rule.isin(["splink", "chart", "name", "official", "transfer"])].sort_values(
         ["official", "match_probability", "metres", "unique_id_l", "unique_id_r"],
         ascending=[False, False, True, True, True],
     )
@@ -327,6 +331,11 @@ def cluster(x, p, official=None, sites=None):
         years = [attrs[i]["yr"] for i in merged if pd.notna(attrs[i]["yr"])]
         if years and max(years) - min(years) > 1:
             continue
+        if "period_lower" in attrs[r.unique_id_l]:
+            begin = max(attrs[i]["period_lower"] for i in merged)
+            end = min(attrs[i]["period_upper"] for i in merged)
+            if begin > end + 1:
+                continue
         names = {attrs[i]["nm"] for i in merged if pd.notna(attrs[i]["nm"])}
         if len(names) > 1 and r.rule == "chart":
             continue
