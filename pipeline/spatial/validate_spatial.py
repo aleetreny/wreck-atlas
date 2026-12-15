@@ -25,6 +25,7 @@ from pipeline.spatial.models_lgcp import (
     HAZARD_FEATURES_CORE,
     ThinnedLGCP,
     ThinnedLGCPConfig,
+    _fit_nb2_phi_1d,
     build_h3_edge_index,
     fit_predict_baselines,
 )
@@ -226,7 +227,7 @@ def buffered_training(df, te, radius_km=100):
 
     from pipeline.basins import sphere
 
-    xyz = sphere(df.lat.to_numpy(), df.lon.to_numpy())
+    xyz = sphere(df.lat.to_numpy(dtype=float), df.lon.to_numpy(dtype=float))
     nearest = cKDTree(xyz[te]).query(xyz)[0]
     distance = 12742.0176 * np.arcsin(np.clip(nearest / 2, 0, 1))
     tr = (~te) & (distance >= radius_km)
@@ -236,6 +237,11 @@ def buffered_training(df, te, radius_km=100):
         n_buffer=int((~(tr | te)).sum()),
         n_test=int(te.sum()),
     )
+
+
+def train_dispersion(y, mean, mask):
+    """Give all count models the same training-only NB2 likelihood option."""
+    return _fit_nb2_phi_1d(np.asarray(y)[mask], np.asarray(mean)[mask])
 
 
 def run_spatial_block_cv(
@@ -284,7 +290,7 @@ def run_spatial_block_cv(
             oof_preds[mname]["pred_true"][te] = res["pred_true_score"][te]
             if "prob_presence" in res:
                 prob_lr[te] = res["prob_presence"][te]
-            oof_phis[mname].append(float("inf"))
+            oof_phis[mname].append(train_dispersion(y, res["pred_obs"], tr))
 
         # Proposed Thinned models
         configs = {
@@ -348,7 +354,12 @@ def run_spatial_block_cv(
             te = folds == fold
             if (y[te] > 0).sum() > 0:
                 fold_aucs.append(
-                    float(roc_auc_score((y[te] > 0).astype(int), d["pred_obs"][te]))
+                    float(
+                        roc_auc_score(
+                            (y[te] > 0).astype(int),
+                            d["pred_obs"][te] if p is None else p[te],
+                        )
+                    )
                 )
                 fold_devs.append(poisson_deviance_per_cell(y[te], d["pred_obs"][te]))
         m["fold_roc_auc_mean"] = round(float(np.mean(fold_aucs)), 4)
@@ -436,15 +447,23 @@ def run_leave_one_basin_out(
         ):
             prob = base[mname].get("prob_presence")
             p = prob[te] if prob is not None else None
+            phi = train_dispersion(y, base[mname]["pred_obs"], tr)
             b_res[mname] = evaluate_predictions(
-                y[te], base[mname]["pred_obs"][te], rank_score=p, prob_override=p
+                y[te],
+                base[mname]["pred_obs"][te],
+                rank_score=p,
+                prob_override=p,
+                phi=phi,
             )
+            b_res[mname]["training_phi"] = phi
         b_res["thinned_lgcp_phys"] = evaluate_predictions(
             y[te], pred_phys["expected_obs_mean"], phi=pred_phys["phi"]
         )
         b_res["thinned_lgcp_full"] = evaluate_predictions(
             y[te], pred_full["expected_obs_mean"], phi=pred_full["phi"]
         )
+        b_res["thinned_lgcp_phys"]["training_phi"] = pred_phys["phi"]
+        b_res["thinned_lgcp_full"]["training_phi"] = pred_full["phi"]
         # Strip verbose calibration_bins from per-basin dict to keep JSON compact
         for k in b_res:
             b_res[k].pop("calibration_bins", None)
@@ -719,7 +738,7 @@ def run_all_validations() -> dict:
         "historical_hindcasts": hindcast(),
         "cv_protocol": {
             "minimum_training_distance_km": 100,
-            "dispersion": "training fold only",
+            "dispersion": "all count models, training fold only, NB2 MLE for fixed means. Uncalibrated Poisson also scored",
             "pr_auc": "average precision",
             "capture": "share of ranked cells",
             "target": "observed hydrographic anchor count",

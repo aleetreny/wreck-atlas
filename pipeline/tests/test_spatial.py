@@ -12,11 +12,22 @@ from pipeline.spatial.validate_spatial import (
     nb2_loglik_per_cell,
     presence_prob,
     randomized_pit_metrics,
+    train_dispersion,
 )
 from pipeline.temporal import training
 
 
 class SpatialTests(TestCase):
+    def test_dispersion_ignores_outcomes_and_predictions_outside_training(self):
+        y = np.array([0, 0, 1, 1, 8, 10])
+        mu = np.array([0.1, 2.0, 1.0, 2.0, 1.0, 1.0])
+        tr = np.arange(len(y)) < 5
+        before = train_dispersion(y, mu, tr)
+        self.assertTrue(0 < before < np.inf)
+        y[~tr] = 150000
+        mu[~tr] = 0.00001
+        self.assertEqual(before, train_dispersion(y, mu, tr))
+
     def test_wind_is_descriptive_and_requires_complete_coverage(self):
         from pipeline.spatial.context import WIND_FEATURES, validate_wind
         from pipeline.spatial.models_lgcp import HAZARD_FEATURES_CORE

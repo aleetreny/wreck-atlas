@@ -64,8 +64,19 @@ def contrast(paths):
             },
             layers={k: inputs[k + "_r4.parquet"] for k in sorted(layers)},
             blocked=project(report["spatial_block_cv"]),
-            regions={k: project(v) for k, v in report["leave_one_basin_out"].items()},
+            regions={
+                k: project(v)
+                for k, v in report["leave_one_basin_out"].items()
+                if "excluded" not in v
+            },
+            omitted={
+                k: v["excluded"]
+                for k, v in report["leave_one_basin_out"].items()
+                if "excluded" in v
+            },
         )
+    if any(v["omitted"] != results["base"]["omitted"] for v in results.values()):
+        raise ValueError("Changed evaluation regions")
     if results["reef"]["layers"]["reefs"] != results["reef_wind"]["layers"]["reefs"]:
         raise ValueError("Different reef layers")
     return dict(
