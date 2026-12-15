@@ -122,3 +122,28 @@ La galería combinada contiene 2.052 fichas de fuente. Las 22 nuevas se verifica
 La [comparación de perfiles](MBES_REFINEMENT.md) mantiene la misma superficie de 6.005,16 km² y las 1.242 referencias de las cinco regiones LOBO. En el corte de 100 falsas alarmas aparentes por 1.000 km² hay 598 alarmas y se recuperan 237 referencias (19,08 %) frente a las 175 del modelo de contexto. Con un cupo de revisión fijo de 598 propuestas, las asociaciones aumentan de 124 a 174. Estos dos presupuestos responden a preguntas diferentes. Australia obtiene 1 de 8 y la campaña británica 1 de 22 con la nueva variante.
 
 Se verificaron de nuevo `scan`, `report`, `ablation`, `uk` y `shifts` desde sus entradas y pesos. Las siete pruebas de esta variante pasaron. Los ficheros individuales permanecen en el área restringida. La comparación es exploratoria por reutilización de regiones y referencias débiles. La galería procede de recortes sobre posiciones oficiales y no depende del detector. El dictamen es **NO-GO** para prospección.
+
+## Transferencia con pesos congelados y entrega integrada
+
+El [protocolo](../../pipeline/transfer/PROTOCOL.md) reservó la costa atlántica de Florida antes de consultar el detector. La [prueba independiente](TRANSFER.md) evaluó 2.265,95 km² con 87 referencias, a una distancia mínima conservadora de 201,85 km de las mallas anteriores. Es otra subregión del mismo proveedor. Con las primeras 226 revisiones, los perfiles recuperaron 23 referencias y el contexto 18. En la mayor superficie continua, de 949,47 km², ambos recuperaron 12 de 14. La diferencia no demuestra superioridad general. Las curvas secundarias por radio y presupuesto están en [las métricas reproducidas](../../pipeline/transfer/metrics.json).
+
+El conjunto de superficies evaluadas suma aproximadamente 8.700,55 km² entre las cinco regiones, Australia, Environment Agency y Florida. El piloto se solapa con la ampliación y no suma superficie adicional. Las 149 viñetas de Florida elevan la entrega a **2.201 tríos COG, PNG y perfil**. Se verificaron las huellas y se unieron a observaciones oficiales. Esta cobertura corresponde a los recortes y campañas procesados, sin pretensión de cubrir todos los fondos multihaz abiertos del mundo.
+
+Los [expedientes privados](DOSSIERS.md) son propuestas pendientes de interpretación, excluidas de todos los productos. No se inició comunicación externa. Se mantiene **NO-GO para detección autónoma**.
+
+## Cierre de cobertura de los rásteres aptos
+
+La segunda pasada [extra_charts](../../pipeline/extra_charts.py) conservó los dos índices originales y cruzó los rásteres de la evaluación con las observaciones admitidas antes de consolidar entidades. Se mantuvo la exclusión de S-102 compuesto sin procedencia multihaz demostrada. Los píxeles ausentes siguen siendo nulos. El script no lee resultados del detector ni desplaza el centro. Se limitaron las altas a cartas de las cuatro fuentes originales, WIID sin procedencia secundaria, puntos primarios FKNMS y registros situados según el estado oficial del mapa federal AUCHD. No se tomaron puntos del KMZ de la prueba australiana.
+
+El índice adicional contiene 771 observaciones. Otras 203 tienen cobertura de al menos el 50 %, incluidas 161 de NOAA que el piloto agrupaba por coordenada y nombre. Los 568 recortes parciales incluyen los márgenes del piloto, el nuevo catálogo y Florida. El mínimo medido es 0,32 %. Una fracción tan baja permite documentar la disponibilidad del dato, sin justificar una imagen interpretativa del fondo.
+
+| Producto | Recortes de la entrega combinada |
+|---|---:|
+| BlueTopo | 2.836 |
+| INFOMAR | 82 |
+| NCEI | 30 |
+| EA | 22 |
+| AusSeabed | 2 |
+| Total | 2.972 |
+
+La galería contiene 2.404 recortes con al menos media superficie medida y 568 con indicador de cobertura parcial. Los 2.972 tríos pertenecen a 2.383 entidades inferidas. Los activos adicionales se reconstruyeron comprobando la banda y sus huecos, la transformación afín, el formato COG, el sombreado, los perfiles y el índice de huella `cbc61c716c34c3e29d129818fd83d904a3189bd421e31142f3d0d45888d20130`. Estos recuentos son de disponibilidad documental. No modifican la referencia, el entrenamiento o la evaluación de detección.
