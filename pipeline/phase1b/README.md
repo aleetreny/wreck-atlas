@@ -40,18 +40,21 @@ El entorno de control tiene `modal==1.6.3` bajo `_local/modal-deps`, con `MODAL_
 - En el volumen privado de la ejecución, las colas comprimidas se depositan en `/in/`, los pesos del lector en `/qwen`, las teselas de entrenamiento en `/ssl` y el archivo supervisado anónimo en `/supervised.npz`. Cada tarea comprueba la huella de su entrada. Los rásteres de origen se leen y descartan en el contenedor.
 - Ejecutar por separado los pilotos y sólo entonces los lotes medidos. La región es `us-east`. Los límites de 32,50 USD para GPU y 35 USD para toda la cuenta del proyecto incluyen las reservas y una protección contra cargos tardíos.
 - La etapa `weights` prepara la revisión de Qwen fijada en [worker.py](../cloud/worker.py). Para el piloto usar `python -c 'from pipeline.cloud.language import pilot; pilot()'`. Las colas posteriores se forman con `python -m pipeline.phase1b.queues MODO SUFIJO` y opcionalmente `--limit N`. Los modos son `base`, `complete`, `pairs` y `judge`. El juez necesita haber procesado todos los textos. Tras cada entrega de lectura, pares, revisión o batimetría, recuperar con `python -m pipeline.phase1b.queues fetch ETAPA-SUFIJO`. Sólo se aceptan respuestas JSON terminadas de la revisión y esquema correctos.
-- Las etapas `blue`, `survey`, `bag` y `extra` entregan matrices compactas y recibos de píxeles. `pipeline.phase1b.expand` emite continuaciones acotadas por fallos transitorios. Las campañas francesas y neerlandesas no alteran el protocolo de transferencia.
+- El segundo control por campo se prepara con `python -m pipeline.phase1b.challenge revised` y se contrasta con `python -m pipeline.phase1b.challenge score`. Los controles sintéticos se mantienen separados de los casos documentales.
+- Las etapas `blue`, `survey`, `bag` y `extra` entregan matrices compactas y recibos de píxeles. `pipeline.phase1b.expand` emite continuaciones acotadas por fallos transitorios. Para BAG la opción `bounded` comprueba la longitud inventariada de cada archivo antes de aceptar su huella y limita la suma de descargas temporales a 11 GiB. Las campañas francesas y neerlandesas no alteran el protocolo de transferencia.
 - Las etapas `ssl` y `fit` se describen en [Seafloor v2](../seafloor_v2/README.md). Cada piloto escribe en su propio subdirectorio. Reanudar una ejecución canónica sólo con los parámetros y el corpus originales. Recuperar `encoder.pt`, `detectors.pt`, `ssl.json` y `fit.json` desde `/seafloor_v2/` en `data/interim/seafloor_v2/`. Comprobar las huellas antes de liberar el volumen.
 
 ## Reconstrucción local con recibos ya disponibles
 
 ```bash
 "$PYTHON" -m pipeline.phase1b.fields
+"$PYTHON" -m pipeline.phase1b.challenge score
 "$PYTHON" -m pipeline.route_check_v2.audit --final
 "$PYTHON" -m pipeline.phase1b.entities finish
 "$PYTHON" -m pipeline.phase1b.judge
 "$PYTHON" -m pipeline.language_check_v2.run
 bash pipeline/ocean_v2/run.sh
+"$PYTHON" -m pipeline.phase1b.spatial_audit
 bash pipeline/seafloor_v2/run.sh evaluate
 bash pipeline/surface_check/run.sh evaluate
 "$PYTHON" -m pipeline.phase1b.coverage

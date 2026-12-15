@@ -52,10 +52,14 @@ def dispatch(config):
     stage = config["stage"]
     if stage == "weights":
         result = weights(volume)
-    elif stage in ("read", "judge", "pairs"):
+    elif stage in ("read", "judge", "pairs", "challenge"):
         from pipeline.cloud.language import infer
 
         result = infer(config, out, volume)
+    elif stage == "bag" and config["options"].get("bounded"):
+        from pipeline.cloud.bag import process
+
+        result = process(config, out, volume)
     elif stage in ("blue", "survey", "bag", "extra"):
         from pipeline.cloud.sea import process
 

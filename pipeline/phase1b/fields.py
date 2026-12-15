@@ -1,9 +1,9 @@
 """Fuse independent textual evidence and official attributes at observation level."""
 
-from collections import Counter
 import json
-import re
 import operator
+import re
+from collections import Counter
 from pathlib import Path
 
 import pandas as pd
@@ -12,11 +12,12 @@ import pyarrow.parquet as pq
 
 from pipeline import extract
 from pipeline.acquire import atomic, sha
-from pipeline.cloud.language import ROOT, key, TEXT, INT, FLOAT, version
+from pipeline.cloud.language import FLOAT, INT, ROOT, TEXT, key, version
 from pipeline.phase1b import ground, queues, voyage
-from pipeline.phase1b.voyage import directed, EXCL
+from pipeline.phase1b.voyage import EXCL, directed
 
 FIELDS = ROOT / "fields.parquet"
+PRE_REVIEW = ROOT / "fields_pre_review.parquet"
 METRICS = Path("research/audits/metrics/v2")
 SLOTS = ("origin", "destination")
 NAMES = [k for k in TEXT if k != "evidence"]
@@ -101,7 +102,36 @@ def update_proxy(r, out, ev, added):
         added.discard("ppw_risk_proxy")
 
 
-def extract_row(r, evidence):
+def disputed_roles(t, out):
+    """Abstain where the source reverses roles or reports incompatible totals."""
+    attacker = out.get("attacking_vessel")
+    if attacker and re.search(
+        r"(?<!\w)"
+        + re.escape(attacker)
+        + r"\s+(?:was|had been)\s+(?:lost|sunk|destroyed)\s+in\s+the\s+same\s+attack\b",
+        t,
+        re.I,
+    ):
+        yield "attacking_vessel"
+    survivors = out.get("survivors")
+    if survivors and any(
+        int(n) != survivors
+        for n in re.findall(
+            r"\ball\s+(?:the\s+)?crew\s+of\s+(\d+)\s+(?:(?:were|reported)\s+)?(?:safe|rescued|saved)\b",
+            t,
+            re.I,
+        )
+    ):
+        yield "survivors"
+    if re.search(
+        r"\binga\b[^.]{0,60}\btorpeder\w*\s+fungerade\b", t, re.I
+    ) and re.search(r"\bbottenventiler\w*\s+öppnades\b", t, re.I):
+        for field in ("cause_primary", "cause_secondary"):
+            if out.get(field) == "torpedo":
+                yield field
+
+
+def extract_row(r, evidence, *, pre_review=False):
     """Same function for masked external validation and production, no catalogue joins."""
     out = extract.extract(r)
     t = " ".join((extract.clean(r.narrative) or "").split())
@@ -256,25 +286,31 @@ def extract_row(r, evidence):
             out["ppw_risk_proxy"] = "fuel_reported"
             ev["ppw_risk_proxy"] = signal[0]
     update_proxy(r, out, ev, added)
+    withheld = [] if pre_review else list(disputed_roles(t, out))
+    for k in withheld:
+        out[k] = None
+        ev.pop(k, None)
+        added.discard(k)
+        matched.pop(k, None)
     out.update(
         evidence=pack(ev),
         crosscheck=pack(matched),
         confidence=evidence.get("confidence"),
         quote=evidence.get("quote"),
-        concise_summary_en=evidence.get("concise_summary_en"),
+        concise_summary_en=None if withheld else evidence.get("concise_summary_en"),
         model_fields=sorted(added),
     )
     return out
 
 
-def process_row(r, proposals, loc):
+def process_row(r, proposals, loc, *, pre_review=False):
     t = extract.clean(r.narrative) or ""
     h = (
         key(r.narrative)
         if isinstance(r.narrative, str) and r.narrative.strip()
         else None
     )
-    f = extract_row(r, proposals.get(h, {}))
+    f = extract_row(r, proposals.get(h, {}), pre_review=pre_review)
     extract.regional_fields(r, f, loc.country)
     ev = json.loads(f["evidence"])
     update_proxy(r, f, ev, set(f["model_fields"]))
@@ -388,7 +424,7 @@ def materialize(d, validated, loc, target):
     with pq.ParquetWriter(temp, schema, compression="zstd") as pw:
         for i in range(0, len(d), 5000):
             rows = [
-                process_row(r, validated, loc)
+                process_row(r, validated, loc, pre_review=target == PRE_REVIEW)
                 for r in d.iloc[i : i + 5000].itertuples()
             ]
             for f in rows:
@@ -408,6 +444,7 @@ def build():
     if set(validated) != set(docs):
         raise ValueError("Incomplete")
     loc = Locator()
+    materialize(d, validated, loc, PRE_REVIEW)
     loc.ports.to_parquet(ROOT / "ports.parquet", index=False, compression="zstd")
     coverage = materialize(d, validated, loc, FIELDS)
     counts = pd.read_parquet(

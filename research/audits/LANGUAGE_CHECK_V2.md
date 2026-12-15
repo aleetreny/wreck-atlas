@@ -513,7 +513,7 @@ OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 \
 
 | Artefacto | Tipo | SHA-256 |
 |---|---|---|
-| `/Users/alejandrotreny/Proyectos/wreck-atlas/pipeline/phase1b/fields.py` | entrada | `f849651600306394ab0802b70e43ab3e7cbdcf3e3bc84fdc06e4c965a55d44cd` |
+| `/Users/alejandrotreny/Proyectos/wreck-atlas/pipeline/phase1b/fields.py` | entrada | `bf3de167125ad4eb797f3eef88c7aee803aa300395ef463df20e4763942b269a` |
 | `data/interim/linked.parquet` | entrada | `9532281f1a97cd6c2dce82968314f1d92782034f6f7cd456c22bc02172655920` |
 | `data/interim/observations.parquet` | entrada | `4ed2f4b68ca65374af164598d119bf5477ca803c0732e2c2128aae401fbdeba3` |
 | `data/interim/reader-d6dda9f1c2b1.jsonl` | entrada | `9ff2fb8e171574c2f284986877bc5238285df9c4ed3f67661ed04f9ee2785600` |

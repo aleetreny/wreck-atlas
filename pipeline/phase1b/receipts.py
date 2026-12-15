@@ -91,7 +91,7 @@ def audit(final=True):
         if "file" in options:
             check(r["input_sha256"] == options["sha"], "Worker input " + name)
         runs[name].update(receipt_sha256=sha(receipt), duration_s=data["duration_s"])
-        if stage in ("read", "pairs", "judge"):
+        if stage in ("read", "pairs", "judge", "challenge"):
             # Early runs predate the accepted field. Count stopped JSON outputs directly.
             accepted = 0
             for part, digest in r["chunks"].items():

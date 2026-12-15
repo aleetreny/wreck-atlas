@@ -30,6 +30,7 @@ HARDWARE = {
     "weights": ("CPU", 4, 16),
     "read": ("H100", 6, 40),
     "judge": ("H100", 6, 40),
+    "challenge": ("H100", 6, 40),
     "pairs": ("H100", 6, 40),
     "blue": ("CPU", 8, 24),
     "bag": ("CPU", 6, 24),
@@ -168,7 +169,7 @@ def image(stage):
         im = modal.Image.debian_slim(python_version="3.12").pip_install(
             "huggingface_hub[hf_xet]==0.36.0"
         )
-    elif stage in ("read", "judge", "pairs"):
+    elif stage in ("read", "judge", "pairs", "challenge"):
         im = (
             modal.Image.debian_slim(python_version="3.12")
             .apt_install("libgl1", "libglib2.0-0", "libgomp1", "build-essential")

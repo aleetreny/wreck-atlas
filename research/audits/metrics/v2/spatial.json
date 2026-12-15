@@ -45,7 +45,7 @@
     }
   },
   "inputs": {
-    "data/interim/phase1b/fields.parquet": "f454f984a5cbed8cbb67fbdbb789f0a9d9878ee7dcbca3140c5aaccc1fb9f289",
+    "data/interim/phase1b/fields.parquet": "aa3589cc3eb38ba62d91f15d7dd62e559d72307efc4bbdc962c4579c39a3d09f",
     "data/interim/phase1b/linked.parquet": "53a426b8879aea25dec03b5d148f719b0f05d4d9eb9a118e39c897e61e73e1e7"
   },
   "manifest_files": 52,
@@ -105,34 +105,34 @@
     "hydro_r4": {
       "antiquity": null,
       "modern": {
-        "adjusted": 7301.999991256107,
+        "adjusted": 7301.999991255799,
         "n": 7302,
-        "raw": 6996.458845700936,
+        "raw": 6996.459064293785,
         "svi_change": 0.0006792812952713075
       },
       "ppw": {
-        "adjusted": 5544.99998508863,
+        "adjusted": 5544.999985083763,
         "n": 5545,
-        "raw": 3529.6235642367774,
-        "svi_change": 0.002345285213874504
+        "raw": 3529.346432216706,
+        "svi_change": 0.0023450083741725775
       },
       "sail": {
-        "adjusted": 128.9999997122502,
+        "adjusted": 128.99999971224895,
         "n": 129,
-        "raw": 44.69465205042896,
-        "svi_change": 0.00024191244844890905
+        "raw": 44.69449678595409,
+        "svi_change": 0.00024191244294953106
       },
       "steam_industrial": {
-        "adjusted": 933.999997651821,
+        "adjusted": 933.9999976518725,
         "n": 934,
-        "raw": 143.20532545024693,
-        "svi_change": 0.001859874315923751
+        "raw": 143.20518074896162,
+        "svi_change": 0.0018598630628765456
       },
       "wwi_wwii": {
-        "adjusted": 6168.99997771603,
+        "adjusted": 6168.999977716617,
         "n": 6169,
-        "raw": 6019.954529377604,
-        "svi_change": 0.0005249379054373352
+        "raw": 6019.873228012951,
+        "svi_change": 0.0005251602559430459
       }
     },
     "sites_r2": {
@@ -168,5 +168,5 @@
       }
     }
   },
-  "validation_sha256": "d56cdaa30328e66f89e9a55eb4f93254aab7fc87685d3a75cbe68009b782344b"
+  "validation_sha256": "7e48f87df5e0ff446c4dd0f1ae8eb3fe23d1048d7b976646fcafd7f2540d1d7b"
 }

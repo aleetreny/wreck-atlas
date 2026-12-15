@@ -6,7 +6,7 @@ import duckdb
 import numpy as np
 
 from pipeline.acquire import atomic, sha
-from pipeline.phase1b.package import check, METRICS, FIELDS, LINKED, OCEAN
+from pipeline.phase1b.package import FIELDS, LINKED, METRICS, OCEAN, check
 
 
 def themes(ocean):
@@ -80,6 +80,7 @@ def separation(root, v):
     import h3
     import pandas as pd
     from scipy.spatial import cKDTree
+
     from pipeline.ocean_v2.catalog import load_catalog
 
     def sphere(points):
@@ -216,7 +217,7 @@ def audit(root):
             for k, d in v["methods"].items()
         },
         temporal={
-            c["cut"]: {
+            str(c["cut"]): {
                 k: c["holdouts"][k]["events"]
                 for k in (
                     "dcdb_structured",

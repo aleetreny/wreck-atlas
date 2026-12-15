@@ -1,5 +1,19 @@
 # Oleada 0 · decisión de fuentes, métodos y gasto
 
+## Corte 1B · Inventario y presupuesto verificados
+
+Se cerró la revisión de los [47 motivos de exclusión](UNIFIED.md), se añadieron 458 registros de cinco fuentes y se separaron los términos de uso. El inventario resultante acredita 48 fuentes. No se puede demostrar exhaustividad respecto a todo lo publicado en internet. La [auditoría de superficies](SURVEY_V2.md) cruza las 4.213 teselas británicas y acredita elevaciones negativas en NZ. La [ampliación adicional](EXTRA_SURVEY_V2.md) separa los mosaicos neerlandeses de las fuentes híbridas francesas. No se equiparan estimaciones de cruce por huella a mediciones de fondo. La campaña británica CHP queda opcional mediante el lector local, sin acceder a la descarga protegida.
+
+El [programa de cómputo](../../pipeline/phase1b/README.md) mantiene un solo trabajo facturable, con reserva conservadora, líneas tardías y pilotos medidos. La [contabilidad](../../pipeline/MODAL_BUDGET_LEDGER.md) usa UTC y toda la fase anterior como saldo de apertura. El cortafuegos es de 32,50 USD para GPU y 35 USD acumulados. Los datos voluminosos se procesan en el entorno efímero de Modal en `us-east` y los productos intermedios en un volumen privado. El mismo volumen permite compartir los recortes con la GPU sin duplicar transferencias a Daytona. No se ha contratado otra plataforma.
+
+La revisión de literatura de la fase anterior continúa siendo la base del diseño. Los contrastes 1B añaden una comparación con pesos inicializados aleatoriamente, separación espacial de campañas, evaluación sobre fondos continuos y verificación documental independiente del juez.
+
+---
+
+## Archivo de la fase 1A
+
+Las siguientes cifras y decisiones corresponden a la entrega anterior. Sus enlaces a datos mutables se refieren a la copia local archivada de 1A.
+
 Corte del 15 de diciembre de 2026 UTC. Se admite trabajar con las entregas comprobadas. **No se certifica exhaustividad mundial.** Los índices que se solapan cuentan una vez. Cada captura conserva URL, bytes, fecha y SHA-256. Los inventarios de las oleadas 1 a 3 distinguen filas brutas, entidades, superficie elegible y superficie realmente evaluada.
 
 ## Catálogos contrastados

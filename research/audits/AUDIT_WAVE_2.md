@@ -1,5 +1,15 @@
 # Oleada 2 · El Océano Invisible
 
+## Corte 1B · Validación espacial y temporal reproducida
+
+El [ajuste final](OCEAN_V2.md) y la [revisión independiente](OCEAN_RED_TEAM_1B.md) sustituyen los ensayos anteriores. Se verificaron las cuatro resoluciones y las cinco particiones de entrenamiento, con un mínimo de 126,8 km entre anclas de particiones opuestas. La discriminación de registros observados favorece XGBoost con covariables de esfuerzo. El producto conserva el LGCP para analizar escenarios de sesgo. No se acredita capacidad predictiva de descubrimientos recientes en trazas DCDB nuevas. La prueba estricta tiene cero positivos en ambas ventanas y se conserva sin imputar resultados. La [verificación por celda](metrics/v2/spatial.json) exige coherencia de los márgenes de época y PPW, áreas no nulas y soporte explícito.
+
+---
+
+## Archivo de la fase 1A
+
+Las siguientes cifras y decisiones corresponden a la entrega anterior. Sus enlaces a datos mutables se refieren a la copia local archivada de 1A.
+
 **NO-GO para afirmar que la corrección descubre mejor los naufragios históricos.** El modelo reproduce patrones del inventario y permite comparar supuestos sobre la observación. La cantidad real de restos y la probabilidad absoluta de encontrarlos no quedan identificadas. La capa se entrega para evaluación local. Este informe sustituye al piloto, cuyas métricas prospectivas se retiraron tras la [revisión independiente](SPATIAL_REVIEW.md).
 
 ## Denominador y fuentes

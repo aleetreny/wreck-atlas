@@ -1,11 +1,11 @@
 """Synthetic adversarial checks, no real or inferred candidate coordinates."""
 
-from decimal import Decimal
 import json
+import unittest
+from decimal import Decimal
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import SimpleNamespace
-import unittest
 
 import numpy as np
 import pandas as pd
@@ -25,6 +25,52 @@ from pipeline.phase1b import (
 
 
 class Contract(unittest.TestCase):
+    def test_review_roles(self):
+        def withheld(t, **claims):
+            return list(fields.disputed_roles(t, claims))
+
+        self.assertEqual(
+            withheld(
+                "The SAMPLE was lost in the same attack.", attacking_vessel="Sample"
+            ),
+            ["attacking_vessel"],
+        )
+        self.assertFalse(
+            withheld(
+                "The SAMPLE was lost in the same attack.", attacking_vessel="Elsewhere"
+            )
+        )
+        self.assertEqual(withheld("All crew of 12 safe", survivors=15), ["survivors"])
+        self.assertFalse(withheld("All crew of 12 safe", survivors=12))
+        self.assertEqual(
+            withheld(
+                "Bottenventiler öppnades. Inga av torpederna fungerade.",
+                cause_primary="torpedo",
+            ),
+            ["cause_primary"],
+        )
+
+    def test_native_bag_windows(self):
+        import rasterio
+        from rasterio.windows import Window
+
+        from pipeline.cloud.bag import read_cut
+
+        for filename in ["H11709_MB_1m_MLLW_1of2.bag", "H12604_MB_50cm_MLLW_1of3.bag"]:
+            with rasterio.open(Path("data/raw/mbes") / filename) as src:
+                for x in (-73, src.width // 2, src.width - 100):
+                    for y in (-45, src.height // 2, src.height - 100):
+                        window = Window(x, y, 193, 193)
+                        expected = src.read(
+                            1,
+                            window=window,
+                            masked=True,
+                            boundless=True,
+                            out_dtype="float32",
+                        ).filled(np.nan)
+                        expected[(expected >= 0) | (expected < -11000)] = np.nan
+                        np.testing.assert_array_equal(read_cut(src, window), expected)
+
     def test_ukho_compact_dates(self):
         from pipeline.ukho_dates import parse
 

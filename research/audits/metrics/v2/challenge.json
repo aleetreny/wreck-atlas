@@ -1,0 +1,281 @@
+{
+  "controls": "Synthetic contrasts with swapped loss/build years and death/survivor counts, plus omitted deaths",
+  "limitations": "Same model. No independent gold. Diagnostic only. Stratified short single-segment claims.",
+  "pre_review_fields": "f454f984a5cbed8cbb67fbdbb789f0a9d9878ee7dcbca3140c5aaccc1fb9f289",
+  "released_fields": "aa3589cc3eb38ba62d91f15d7dd62e559d72307efc4bbdc962c4579c39a3d09f",
+  "samples": 1305,
+  "schema": "af1a0a64334e7b02a52e7df075b5b994979d1b93232ec04d435023910e236ad5",
+  "scores": {
+    "absent": {
+      "insufficient": 32,
+      "n": 32
+    },
+    "field/attacking_vessel": {
+      "contradicted": 1,
+      "insufficient": 7,
+      "n": 52,
+      "supported": 44,
+      "supported_with_literal": 43
+    },
+    "field/build_city": {
+      "insufficient": 33,
+      "n": 52,
+      "supported": 19,
+      "supported_with_literal": 19
+    },
+    "field/cargo_detail": {
+      "insufficient": 47,
+      "n": 52,
+      "supported": 5,
+      "supported_with_literal": 5
+    },
+    "field/cause_primary": {
+      "contradicted": 1,
+      "n": 52,
+      "supported": 51,
+      "supported_with_literal": 51
+    },
+    "field/crew_count": {
+      "insufficient": 4,
+      "n": 52,
+      "supported": 48,
+      "supported_with_literal": 48
+    },
+    "field/destination_port": {
+      "n": 52,
+      "supported": 52,
+      "supported_with_literal": 52
+    },
+    "field/engine_hp": {
+      "n": 29,
+      "supported": 29,
+      "supported_with_literal": 29
+    },
+    "field/hull_material": {
+      "insufficient": 1,
+      "n": 52,
+      "supported": 51,
+      "supported_with_literal": 51
+    },
+    "field/length_m": {
+      "insufficient": 2,
+      "n": 52,
+      "supported": 50,
+      "supported_with_literal": 50
+    },
+    "field/lives_lost": {
+      "n": 52,
+      "supported": 52,
+      "supported_with_literal": 52
+    },
+    "field/nationality_flag": {
+      "insufficient": 5,
+      "n": 52,
+      "supported": 47,
+      "supported_with_literal": 47
+    },
+    "field/origin_port": {
+      "insufficient": 3,
+      "n": 52,
+      "supported": 49,
+      "supported_with_literal": 49
+    },
+    "field/owner": {
+      "insufficient": 33,
+      "n": 52,
+      "supported": 19,
+      "supported_with_literal": 17
+    },
+    "field/propulsion_type": {
+      "insufficient": 17,
+      "n": 52,
+      "supported": 35,
+      "supported_with_literal": 35
+    },
+    "field/shipyard": {
+      "insufficient": 31,
+      "n": 52,
+      "supported": 21,
+      "supported_with_literal": 21
+    },
+    "field/survivors": {
+      "contradicted": 1,
+      "insufficient": 2,
+      "n": 52,
+      "supported": 49,
+      "supported_with_literal": 48
+    },
+    "field/tonnage": {
+      "insufficient": 1,
+      "n": 52,
+      "supported": 51,
+      "supported_with_literal": 51
+    },
+    "field/vessel_type": {
+      "insufficient": 3,
+      "n": 52,
+      "supported": 49,
+      "supported_with_literal": 49
+    },
+    "field/year_built": {
+      "insufficient": 1,
+      "n": 52,
+      "supported": 51,
+      "supported_with_literal": 51
+    },
+    "field/year_sunk": {
+      "insufficient": 6,
+      "n": 52,
+      "supported": 46,
+      "supported_with_literal": 45
+    },
+    "negative": {
+      "contradicted": 128,
+      "n": 128
+    },
+    "positive": {
+      "n": 128,
+      "supported": 128,
+      "supported_with_literal": 128
+    },
+    "source/ADS": {
+      "n": 4,
+      "supported": 4,
+      "supported_with_literal": 4
+    },
+    "source/AUCHD": {
+      "insufficient": 10,
+      "n": 52,
+      "supported": 42,
+      "supported_with_literal": 42
+    },
+    "source/AWOIS": {
+      "insufficient": 3,
+      "n": 32,
+      "supported": 29,
+      "supported_with_literal": 29
+    },
+    "source/BOEM_AK": {
+      "insufficient": 8,
+      "n": 51,
+      "supported": 43,
+      "supported_with_literal": 43
+    },
+    "source/DANS": {
+      "insufficient": 1,
+      "n": 10,
+      "supported": 9,
+      "supported_with_literal": 9
+    },
+    "source/DARMC": {
+      "insufficient": 1,
+      "n": 3,
+      "supported": 2,
+      "supported_with_literal": 2
+    },
+    "source/FHA": {
+      "insufficient": 1,
+      "n": 1
+    },
+    "source/HERITAGE": {
+      "insufficient": 2,
+      "n": 14,
+      "supported": 12,
+      "supported_with_literal": 12
+    },
+    "source/MASS": {
+      "insufficient": 17,
+      "n": 90,
+      "supported": 73,
+      "supported_with_literal": 72
+    },
+    "source/NHHC_DANFS": {
+      "n": 5,
+      "supported": 5,
+      "supported_with_literal": 5
+    },
+    "source/NMHR": {
+      "contradicted": 1,
+      "insufficient": 78,
+      "n": 311,
+      "supported": 232,
+      "supported_with_literal": 232
+    },
+    "source/NOAA_ONMS": {
+      "n": 14,
+      "supported": 14,
+      "supported_with_literal": 14
+    },
+    "source/NO_BRUKERMINNER": {
+      "n": 2,
+      "supported": 2,
+      "supported_with_literal": 2
+    },
+    "source/NPS": {
+      "n": 2,
+      "supported": 2,
+      "supported_with_literal": 2
+    },
+    "source/NS": {
+      "n": 5,
+      "supported": 5,
+      "supported_with_literal": 5
+    },
+    "source/OXREP": {
+      "n": 4,
+      "supported": 4,
+      "supported_with_literal": 4
+    },
+    "source/RAA": {
+      "contradicted": 1,
+      "insufficient": 29,
+      "n": 100,
+      "supported": 70,
+      "supported_with_literal": 70
+    },
+    "source/UKHO": {
+      "contradicted": 1,
+      "insufficient": 21,
+      "n": 171,
+      "supported": 149,
+      "supported_with_literal": 147
+    },
+    "source/WAM": {
+      "insufficient": 1,
+      "n": 4,
+      "supported": 3,
+      "supported_with_literal": 3
+    },
+    "source/WIID": {
+      "insufficient": 14,
+      "n": 73,
+      "supported": 59,
+      "supported_with_literal": 58
+    },
+    "source/external_fr_shom": {
+      "insufficient": 7,
+      "n": 46,
+      "supported": 39,
+      "supported_with_literal": 38
+    },
+    "source/external_gl_michigan_dnr": {
+      "insufficient": 1,
+      "n": 4,
+      "supported": 3,
+      "supported_with_literal": 3
+    },
+    "source/external_no_ra_kulturminner": {
+      "insufficient": 2,
+      "n": 19,
+      "supported": 17,
+      "supported_with_literal": 17
+    },
+    "unified": {
+      "contradicted": 3,
+      "insufficient": 196,
+      "n": 1017,
+      "supported": 818,
+      "supported_with_literal": 813
+    }
+  }
+}

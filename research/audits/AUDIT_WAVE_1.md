@@ -1,5 +1,31 @@
 # Oleada 1 · GlobalWrecks
 
+## Corte 1B · Catálogo y lenguaje verificados para preparación local
+
+Se verificaron 243.293 observaciones y 48 fuentes en [Unified](UNIFIED.md). La [resolución de entidades](metrics/v2/linkage.json) entrega 208.094 identificadores. El denominador incluye sucesos, documentos, registros sin posición y 170 cascos clasificados aparte. Entre las 425 entradas LINZ se excluyen tres aeronaves y se conservan los 13 cascos. Se consolidan 105 repeticiones de escala, 1.575 espejos noruegos y 2.359 marcas coincidentes de cartas ENC. El detalle de procedencia permanece en cada observación. Los polígonos de carta no se consideran posiciones exactas. Se distinguen las localizaciones nominales NMHR, los centroides y las fechas de fuente LINZ. Quedan 95.106 observaciones con precisión exacta declarada.
+
+El umbral probabilístico solo y la combinación de reglas, modelo de transferencia y adjudicación se contrastan con referencias de archivo. Se calcularon 3.880.152 comparaciones. Las 15.525 ambiguas se resolvieron con 11.169 consultas distintas. El modelo sugirió identidad en 582 pares, separación en 4.775 y abstención en 10.168. El agrupamiento final conserva 403 de los pares positivos. Las decisiones se condicionan a la evidencia disponible y a las restricciones del grupo.
+
+| Referencia | TP | FP | FN | Precisión | Recall | F1 | F1 con umbral 0,95 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Irlanda | 1.207 | 1 | 85 | 0,9992 | 0,9342 | 0,9656 | 0,9247 |
+| Irlanda del Norte | 168 | 1 | 16 | 0,9941 | 0,9130 | 0,9518 | 0,7285 |
+| Gales | 284 | 2 | 62 | 0,9930 | 0,8208 | 0,8987 | 0,3237 |
+
+Con 1.659 TP, 4 FP y 163 FN el F1 micro documental es 0,9521. Gales sigue por debajo de 0,92. No se extrapola este resultado a los pecios anónimos ni a todas las cuencas. La [muestra humana](../review_1b/README.md) queda sellada con 880 pares y 1.103 narrativas.
+
+En [inferencia](metrics/v2/inference.json) se verificaron 94.570 respuestas sobre 94.253 textos distintos, unión de 64.797 del registro histórico y 78.469 del catálogo actual. El catálogo conserva 99.732 filas con texto. Se usó Qwen3-30B-A3B-Instruct-2507-FP8 con vLLM y JSON guiado en H100. Una salida vacía representa abstención. El [lector con validación de evidencia](metrics/v2/language.json) aporta 45.915 resúmenes propuestos. Las citas se deben distinguir de los resúmenes y la confianza generada por el modelo carece de calibración humana.
+
+El primer juez revisó 2.290 segmentos, incluidos 375 de más de 3.300 bytes y 238 de documentos divididos. Produjo 2.465 marcas incompatibles con el conjunto de campos admisibles, entre ellas omisiones de campos ya propuestos. Estas marcas no corrigen el catálogo. El [segundo contraste](metrics/v2/challenge.json) separó afirmaciones reales y controles sintéticos. Clasificó correctamente 128 asignaciones directas, 128 intercambios de papel y 32 ausencias deliberadas. Sobre 1.017 afirmaciones reales respaldó 818, de las cuales 813 incluyen una cita literal. Declaró 196 insuficientes y 3 contradictorias. En detalle de carga solo respaldó con cita 5 de 52 y en propietario 17 de 52. El muestreo cubre campos añadidos por el modelo y textos de un segmento. Es un diagnóstico del mismo modelo. La comprobación de contradicciones motivó retirar el buque perdido como supuesto atacante, cifras discordantes de supervivientes y causas atribuidas a un episodio distinto. Cinco fichas perdieron atributos o resúmenes. La prueba se repite con `fields_pre_review.parquet`, sin seleccionar otra muestra tras corregir los casos.
+
+La [validación externa](LANGUAGE_CHECK_V2.md) enmascara las pistas estructuradas. En las 683 correspondencias de Auckland se gana frente a la salida archivada 4B combinada con reglas en F1 de causa (+1,8 puntos), ciudad de construcción (+4,2) y atacante (+5,5). La precisión en este último campo baja 9 puntos. El cambio de F1 de astillero exacto es −0,1 puntos y el de año de construcción −0,2. RULET examina separadamente los 16 casos AWOIS con expediente limpio y las tablas de prioridades. No atribuir la mejora de rutas al LLM en solitario. El [contraste de dirección](ROUTE_REVIEW_1B.md) registra 11.434 viajes completos por observación, 9.886 tras el enlace y 5.830 en la vista estricta.
+
+---
+
+## Archivo de la fase 1A
+
+Las siguientes cifras y decisiones corresponden a la entrega anterior. Sus enlaces a datos mutables se refieren a la copia local archivada de 1A.
+
 **NO-GO para certificar cobertura mundial, identidad de cada naufragio y precisión humana del extractor.** Se pueden utilizar los datos para evaluación local con su procedencia. El número de entidades resume una hipótesis de enlace. Incluye posiciones no confirmadas e inventarios documentales y no equivale al número de cascos visibles.
 
 ## Del registro a la entidad
