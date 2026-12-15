@@ -2,9 +2,9 @@
   "profile": "alejandrotreny100",
   "limit_usd": "35.00",
   "gpu_cutoff_usd": "32.00",
-  "spent_usd": "0.00297023",
+  "spent_usd": "0.02244843",
   "pending_usd": "0.00",
-  "available_usd": "34.99702977",
+  "available_usd": "34.97755157",
   "jobs": [
     {
       "job": "wreck-atlas-blue-pilot",
@@ -55,14 +55,65 @@
       "max_seconds": 900,
       "estimated_usd": "0.030",
       "reserved_usd": "0.50",
-      "actual_usd": "0.00291321",
+      "actual_usd": "0.00324485",
       "started": "2026-12-15T01:37:12.426603+00:00",
       "runtime_s": 86,
       "app_id": "ap-qHKmSYhkSEP3jyS7P4qihC",
       "result": "10.803 tablas adicionales verificadas con SHA-256 en us-east.",
       "billing_ref": "ap-qHKmSYhkSEP3jyS7P4qihC modal billing report --resolution h 2026-12-15T01:00:00",
       "ended": "2026-12-15T01:39:39.870864+00:00",
-      "remaining_usd": "34.99702977"
+      "remaining_usd": "34.99669813",
+      "adjustments": [
+        {
+          "previous_usd": "0.00291321",
+          "at": "2026-12-15T02:06:01.804947+00:00"
+        }
+      ]
+    },
+    {
+      "job": "wreck-atlas-ssl-pilot-a",
+      "hardware": "A10",
+      "max_seconds": 330,
+      "estimated_usd": "0.10",
+      "reserved_usd": "0.65",
+      "actual_usd": "0.00",
+      "started": "2026-12-15T01:51:33.426185+00:00",
+      "runtime_s": 0,
+      "app_id": "",
+      "result": "El SDK rechaz\u00f3 el par\u00e1metro retries en el generador antes de crear la aplicaci\u00f3n.",
+      "billing_ref": "Validaci\u00f3n local, sin aplicaci\u00f3n remota",
+      "ended": "2026-12-15T01:51:55.744725+00:00",
+      "remaining_usd": "34.99669813"
+    },
+    {
+      "job": "wreck-atlas-ssl-pilot-b",
+      "hardware": "A10",
+      "max_seconds": 330,
+      "estimated_usd": "0.10",
+      "reserved_usd": "0.65",
+      "actual_usd": "0.00255226",
+      "started": "2026-12-15T01:51:56.438000+00:00",
+      "runtime_s": 14,
+      "app_id": "ap-ZnnZajVY7Izd3szP2WnUhF",
+      "result": "20 pasos en NVIDIA A10, 192 recortes de fondo, p\u00e9rdida de 0,21415 a 0,20811.",
+      "billing_ref": "ap-ZnnZajVY7Izd3szP2WnUhF modal billing report --resolution h 2026-12-15",
+      "ended": "2026-12-15T01:54:14.189462+00:00",
+      "remaining_usd": "34.99414587"
+    },
+    {
+      "job": "wreck-atlas-ssl-fit-a",
+      "hardware": "A10",
+      "max_seconds": 1140,
+      "estimated_usd": "0.32",
+      "reserved_usd": "1.20",
+      "actual_usd": "0.01659430",
+      "started": "2026-12-15T01:54:14.637611+00:00",
+      "runtime_s": 65,
+      "app_id": "ap-FJm1rfAkOvfAHrUNHtD3VC",
+      "result": "8 codificadores, 1.200 pasos cada uno, 6.821 recortes aleatorios sin posiciones.",
+      "billing_ref": "ap-FJm1rfAkOvfAHrUNHtD3VC modal billing report --resolution h 2026-12-15",
+      "ended": "2026-12-15T01:58:32.604786+00:00",
+      "remaining_usd": "34.97755157"
     }
   ]
 }

@@ -62,6 +62,36 @@ def close(jobs, name, actual, billing_ref):
     )
 
 
+def reconcile(jobs, readings):
+    """Recalculate all running balances after delayed provider adjustments."""
+    from collections import defaultdict
+
+    charges = defaultdict(Decimal)
+    for row in readings:
+        if row["object_id"] in {j.get("app_id") for j in jobs if j.get("app_id")}:
+            charges[row["object_id"]] += Decimal(row["cost"])
+        elif row.get("description", "").startswith("wreck-atlas-"):
+            raise ValueError("Unrecorded application")
+    spent = Decimal("0")
+    for j in jobs:
+        if j["actual_usd"] is None:
+            raise ValueError("Pending run")
+        if j.get("app_id") and j.get("runtime_s", 0) > 0:
+            if j["app_id"] not in charges:
+                raise ValueError("Incomplete provider report")
+            amount = charges[j["app_id"]]
+            if amount != Decimal(j["actual_usd"]):
+                j.setdefault("adjustments", []).append(
+                    dict(
+                        previous_usd=j["actual_usd"],
+                        at=datetime.now(timezone.utc).isoformat(),
+                    )
+                )
+                j["actual_usd"] = str(amount)
+        spent += Decimal(j["actual_usd"])
+        j["remaining_usd"] = str(LIMIT - spent)
+
+
 def render(jobs):
     used = total(jobs)
     pending = sum(
@@ -104,6 +134,8 @@ Gasto conciliado de {used} USD, reservas de {pending} USD y saldo disponible de 
             + " |\n"
         )
     for j in jobs:
+        for adj in j.get("adjustments", []):
+            md += f"\nEl importe anterior de {j['job']} era {adj['previous_usd']} USD. Se actualizó el {adj['at']} al consolidarse el informe del proveedor.\n"
         if "runtime_s" in j:
             md += f"\n{j['job']} consumió {j['runtime_s']} segundos de aplicación. {j['result']}\n"
     if not jobs:
@@ -123,6 +155,7 @@ if __name__ == "__main__":
     p = ArgumentParser()
     sub = p.add_subparsers(dest="action", required=True)
     sub.add_parser("sync")
+    sub.add_parser("reconcile")
     a = sub.add_parser("reserve")
     for k, t in [
         ("name", str),
@@ -144,6 +177,10 @@ if __name__ == "__main__":
         if not path.exists() and (action != "sync" or BASE.with_suffix(".md").exists()):
             raise ValueError("Missing ledger")
         jobs = json.loads(path.read_text())["jobs"] if path.exists() else []
+        if action == "reconcile":
+            import sys
+
+            reconcile(jobs, json.load(sys.stdin))
         if action == "reserve":
             reserve(jobs, **args)
         if action == "close":
