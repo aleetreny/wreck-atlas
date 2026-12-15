@@ -2,6 +2,8 @@
 
 Este documento amplía el objetivo `/goal` del hilo principal con el detalle completo de oleadas, auditorías intermedias, presupuestos y criterios de completitud al 100 %.
 
+> **NOTA (15 dic 2026 — Fase 1B activa):** Leer también `docs/GOAL_SPEC_V2.md`, que actualiza y prevalece sobre este documento en política de licencias (`presumed_open_unlabeled` + `GlobalWrecks-Unified`), uso obligatorio de Modal GPU (`$34,98` restantes, `region="us-east"`, sin modelos locales enanos) y Daytona opcional, nuevas fuentes (LINZ NZ ya descargado, `s3://nz-coastal`, UK EA 4.213 teselas), desbloqueo de UKHO CHP y criterios de cierre (`product_backend_ready`).
+
 ---
 
 ## 1. Lectura Obligatoria Antes de Ejecutar
