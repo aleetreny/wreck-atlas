@@ -144,6 +144,7 @@ def infer(conf, out, volume):
     limit = opts.get("tokens", 384 if stage == "read" else 125)
     params = vllm.SamplingParams(
         temperature=0,
+        repetition_penalty=opts.get("repetition_penalty", 1.0),
         max_tokens=limit,
         structured_outputs=StructuredOutputsParams(json=schema),
     )
