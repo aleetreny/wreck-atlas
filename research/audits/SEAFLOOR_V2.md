@@ -50,8 +50,42 @@ Cada método usa supresión a 60 m por orden de puntuación y asociación uno a 
 
 Estas cifras corresponden al método histórico. Las pruebas externas se muestran separadas y la componente de Florida ya está incluida en el conjunto de Florida. En las cinco regiones LOBO, la sensibilidad histórica es 237/1.242 (19,08 %) a un máximo de 100 FP aparentes por 1.000 km². La galería queda fuera del ensayo. Una coincidencia espacial no acredita la naturaleza arqueológica de una elevación y un FP aparente puede reflejar omisiones del inventario.
 
-## Registro de la nueva ejecución
+## Registro definitivo de entrenamiento y evaluación
 
-La [guía de integración](../../pipeline/seafloor_v2/README.md) define las llamadas, los permisos y el contrato de transferencia. Para cerrar esta sección hacen falta los resúmenes `ssl.json`, `fit.json` y `metrics.json` de la misma ejecución, con sus SHA-256, cómputo real, recortes y separación de campañas. Informar todos los brazos, incluidas diferencias desfavorables, los diez puntos FROC, las revisiones fijas y cada prueba externa. Indicar por separado cualquier campaña adicional de UK, Irlanda, Australia o Nueva Zelanda que disponga de fondo continuo.
+El [recibo de visión](metrics/v2/vision.json) reúne las huellas de los dos pesos, de las etiquetas supervisadas y de los tres resúmenes locales. Se puede regenerar con `python -m pipeline.phase1b.vision_report` después de `bash pipeline/seafloor_v2/run.sh evaluate`. Las [configuraciones y costes](metrics/v2/compute.json) separan los pilotos de las ejecuciones canónicas. Las métricas de entrenamiento describen el optimizador y se excluyen de las comparaciones de detección.
 
-El juicio de revisión humana se mantiene en `pending_human_review`. Las etiquetas de entrenamiento y las métricas automáticas son provisionales. UKHO CHP es opcional. Ninguna inferencia individual ni coordenada de candidato forma parte del informe.
+El encoder vio 498.623 recortes de mar medido en 133 archivos, 180 pasadas y 89.753.600 exposiciones de 64 × 64 píxeles. Se entrenó en H100 durante 5.484,65 s en dos tramos, con reanudación en el paso 319.226 y final en el 350.600. Los canales físicos se preparan en float32. El entrenamiento usa precisión mixta BF16 en operaciones compatibles. Los 64.142 recortes etiquetados dieron lugar a doce ajustes de 10.000 pasos y 128 ejemplos por lote, con dos inicializaciones en cinco particiones regionales y una de transferencia. El ajuste duró 862,19 s. Las exclusiones se aplican antes de muestrear. Cada paso comparte el lote de la partición entre sus dos modelos.
+
+### FROC sobre 6.005,16 km² y 1.242 referencias LOBO
+
+Cada celda muestra referencias recuperadas. El archivo de métricas contiene también los falsos positivos aparentes y los denominadores por región. Las referencias proceden de catálogos. Un acierto se define por emparejamiento geométrico y una ausencia de correspondencia puede tener otras causas.
+
+| FP aparentes por 1.000 km² | Perfiles | Inicialización aleatoria | SSL | Combinación |
+|---:|---:|---:|---:|---:|
+| 0 | 4 | 4 | 5 | 3 |
+| 1 | 7 | 4 | 6 | 8 |
+| 5 | 36 | 7 | 19 | 37 |
+| 10 | 60 | 12 | 32 | 74 |
+| 25 | 111 | 40 | 53 | 115 |
+| 50 | 174 | 66 | 73 | 179 |
+| 100 | 237 | 117 | 129 | 249 |
+| 250 | 358 | 197 | 204 | 368 |
+| 500 | 477 | 288 | 281 | 483 |
+| 1.000 | 575 | 382 | 360 | 592 |
+
+A 100 FP por 1.000 km² los cuatro métodos registraron 598 FP. Con un cupo distinto de 598 revisiones totales, las recuperaciones fueron respectivamente 174, 91, 102 y 181. El preentrenamiento mejora el resultado neural a 100 FP por 1.000 km² pero pierde frente al control aleatorio a 500 y 1.000. Los perfiles superan a ambos por separado en el punto de operación principal.
+
+| Región | Referencias | Perfiles | Aleatoria | SSL | Combinación |
+|---|---:|---:|---:|---:|---:|
+| Atlántico | 864 | 168 | 70 | 75 | 171 |
+| Golfo | 123 | 26 | 18 | 17 | 26 |
+| Irlanda | 21 | 12 | 9 | 9 | 11 |
+| Grandes Lagos | 78 | 14 | 7 | 5 | 15 |
+| Pacífico | 156 | 17 | 13 | 23 | 26 |
+| Australia externa | 8 | 1 | 1 | 1 | 1 |
+| EA externa | 22 | 1 | 1 | 2 | 2 |
+| Florida externa | 87 | 23 | 13 | 12 | 22 |
+
+La combinación fija obtiene 20,05 % frente a 19,08 % de los perfiles. La diferencia es 0,97 puntos. Al retirar sucesivamente una región varía entre 0,28 y 2,38 puntos. El Pacífico aporta nueve de los doce aciertos adicionales. Una comprobación exploratoria de simetría con los 32 cambios posibles de signo de las diferencias regionales da una fracción bilateral de 0,375. Hay pocas regiones y los entrenamientos comparten datos. No se puede afirmar superioridad general ni autorizar prospección automática. El uso de producto se limita a relieves centrados en registros públicos previos.
+
+La [transferencia a superficies nuevas](SURFACE_CHECK.md) se evalúa por separado, con sus propios criterios de soporte. La certificación humana permanece en `pending_human_review`. Los informes solo contienen agregados.

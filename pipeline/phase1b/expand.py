@@ -57,7 +57,7 @@ def unified():
     print(report)
 
 
-def remaining(stage, suffix, retries=1):
+def remaining(stage, suffix, retries=1, limit=None):
     """Resume a prefix and allow bounded retries of transient transport errors only."""
     requested, attempted, failed, terminal = {}, Counter(), {}, set()
     parts = ("sample", "extended") if stage == "bag" else ("pilot", "main")
@@ -132,6 +132,10 @@ def remaining(stage, suffix, retries=1):
     todo = [
         v for k, v in requested.items() if k not in terminal and attempted[k] <= retries
     ]
+    if limit is not None:
+        if limit < 1:
+            raise ValueError("Require a positive pilot size")
+        todo = todo[:limit]
     print(
         "requested",
         len(requested),
@@ -153,8 +157,9 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("mode", choices=["blue", "bag", "survey", "extra"])
     p.add_argument("--suffix", default="resume")
+    p.add_argument("--limit", type=int)
     a = p.parse_args()
     if a.mode == "blue":
         unified()
     else:
-        remaining(a.mode, a.suffix)
+        remaining(a.mode, a.suffix, limit=a.limit)

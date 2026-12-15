@@ -56,6 +56,7 @@ El entorno de control tiene `modal==1.6.3` bajo `_local/modal-deps`, con `MODAL_
 bash pipeline/ocean_v2/run.sh
 "$PYTHON" -m pipeline.phase1b.spatial_audit
 bash pipeline/seafloor_v2/run.sh evaluate
+"$PYTHON" -m pipeline.phase1b.vision_report
 bash pipeline/surface_check/run.sh evaluate
 "$PYTHON" -m pipeline.phase1b.coverage
 "$PYTHON" -m pipeline.phase1b.gallery
