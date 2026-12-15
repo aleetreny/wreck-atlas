@@ -13,17 +13,13 @@ import pyarrow.parquet as pq
 from pipeline import extract
 from pipeline.acquire import atomic, sha
 from pipeline.cloud.language import ROOT, key, TEXT, INT, FLOAT, version
-from pipeline.phase1b import ground, queues
+from pipeline.phase1b import ground, queues, voyage
+from pipeline.phase1b.voyage import directed, EXCL
 
 FIELDS = ROOT / "fields.parquet"
 METRICS = Path("research/audits/metrics/v2")
 SLOTS = ("origin", "destination")
 NAMES = [k for k in TEXT if k != "evidence"]
-CUE = r"(?<!\w)(?:to|for|bound for|towards|bound to|naar|till|til|à|vers|pour|a|para|nach|destined for|destino a|hasta|mot|do)(?!\w)|→|[–—]"
-EXCL = re.compile(
-    r"\b(?:orders|possibly|either|unknown|not stated|[ou]nknown|destination unknown|various|fishing grounds|ballast|the coast|no port|not given)\b|[?\d]",
-    re.I,
-)
 
 
 def pack(o):
@@ -67,23 +63,6 @@ def proposals(answers, docs, strict=True):
 def load_proposals(strict=True):
     docs = queues.documents(pd.read_parquet(queues.OBS, columns=["narrative"]))
     return proposals(queues.collect("read"), docs, strict)
-
-
-def directed(text, a, b):
-    if not a or not b or EXCL.search(a) or EXCL.search(b) or a.upper() == b.upper():
-        return False
-    # Bound the gap and require a literal voyage connector.
-    return re.search(
-        r"(?<!\w)"
-        + re.escape(a)
-        + r"(?!\w)[^;!?]{0,85}?(?:"
-        + CUE
-        + r")[^;!?]{0,52}?(?<!\w)"
-        + re.escape(b)
-        + r"(?!\w)",
-        text,
-        re.I,
-    )
 
 
 ADMIN = re.compile(
@@ -140,6 +119,7 @@ def extract_row(r, evidence):
         ev.pop("vessel_type", None)
         added.discard("vessel_type")
     a, b = (evidence.get(s + "_port") for s in SLOTS)
+    voyage.repair(t, out, ev)
     m = directed(t, a, b)
     if m:
         for slot, v in zip(SLOTS, [a, b], strict=True):
@@ -149,7 +129,9 @@ def extract_row(r, evidence):
                 v
                 for v in evidence["intermediate_ports"]
                 if v.upper() not in (a.upper(), b.upper())
-                and v.casefold() in m[0].casefold()
+                and re.search(
+                    r"\b(?:via|calling at|by way of) " + voyage.literal(v), m[0], re.I
+                )
             ]
             if via:
                 add("intermediate_ports", via, m[0])
@@ -171,6 +153,7 @@ def extract_row(r, evidence):
             m = re.search(pat + re.escape(v) + r"(?!\w)", t, re.I)
             if m:
                 add(slot + "_port", v, m[0])
+                break
     # The descriptive heading is usually more precise than the period field.
     period = re.match(r"^([1-2]\d{3}) wreck of\b", t, re.I)
     if period and int(period[1]) <= 2026:
@@ -255,10 +238,23 @@ def extract_row(r, evidence):
 
 def process_row(r, proposals, loc):
     t = extract.clean(r.narrative) or ""
-    h = key(r.narrative) if t else None
+    h = (
+        key(r.narrative)
+        if isinstance(r.narrative, str) and r.narrative.strip()
+        else None
+    )
     f = extract_row(r, proposals.get(h, {}))
     extract.regional_fields(r, f, loc.country)
     ev = json.loads(f["evidence"])
+    structured = any(ev.get(s + "_port", "").startswith("source:") for s in SLOTS)
+    if not structured:
+        f["route_review_reason"] = voyage.review(
+            " ".join(t.split()),
+            f.get("origin_port"),
+            f.get("destination_port"),
+            ev.get("origin_port"),
+            r.source,
+        )
     f["model_fields"] = [
         k
         for k in f["model_fields"]
@@ -283,10 +279,30 @@ def process_row(r, proposals, loc):
                 slot + "_confidence": confidence,
             }
         )
+    if f.get("route_review_reason"):
+        for slot in SLOTS:
+            f[slot + "_id"] = None
+            f[slot + "_method"] = "withheld_ambiguous_leg"
+            f[slot + "_confidence"] = 0.0
     if f.get("origin_id") and f.get("origin_id") == f.get("destination_id"):
         f["destination_id"] = None
         f["destination_method"] = "round_trip_unresolved"
         f["destination_confidence"] = 0.0
+    stops = []
+    if not structured and f.get("origin_id") and f.get("destination_id"):
+        stops, route_span = voyage.waypoints(" ".join(t.split()), f, ev, r.source, loc)
+    if stops:
+        if stops != f.get("intermediate_ports"):
+            f["model_fields"] = [
+                k for k in f["model_fields"] if k != "intermediate_ports"
+            ]
+        f["intermediate_ports"] = stops
+        ev["intermediate_ports"] = route_span
+        f["evidence"] = pack(ev)
+    else:
+        f.pop("intermediate_ports", None)
+        ev.pop("intermediate_ports", None)
+        f["evidence"] = pack(ev)
     if f.get("year_built") and f.get("year_sunk") and f["year_built"] > f["year_sunk"]:
         f["year_built"] = None
         ev.pop("year_built", None)
@@ -316,6 +332,7 @@ def materialize(d, validated, loc, target):
                 "destination_id",
                 "origin_method",
                 "destination_method",
+                "route_review_reason",
             ]
         ]
         + [(k, pa.int32()) for k in INT]

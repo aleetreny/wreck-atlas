@@ -89,6 +89,52 @@ class Contract(unittest.TestCase):
         self.assertFalse(fields.directed("London for orders", "London", "orders"))
         self.assertFalse(fields.directed("Paris to Paris", "Paris", "Paris"))
 
+    def test_voyage_context(self):
+        check = fields.directed
+        self.assertFalse(
+            check("Owned in Bristol. Bound for Boston", "Bristol", "Boston")
+        )
+        self.assertFalse(
+            check("Master was Osborne, en route to Liverpool", "Osborne", "Liverpool")
+        )
+        self.assertFalse(
+            check("Crew evacuated from Dublin to Bristol", "Dublin", "Bristol")
+        )
+        self.assertFalse(
+            check("Sailing from Oslo to Tromsø or Bergen", "Oslo", "Tromsø")
+        )
+        self.assertFalse(
+            check("Köpt från Göteborg till Stockholm", "Göteborg", "Stockholm")
+        )
+        self.assertTrue(
+            check("From the Tyne and on passage to Horsens", "Tyne", "Horsens")
+        )
+        phrase = "London Steamship Company. Passage London to Bristol"
+        self.assertEqual(check(phrase, "London", "Bristol")[0], "London to Bristol")
+        self.assertFalse(
+            check("Of Methil, was on passage Ghent for Dundee", "Methil", "Dundee")
+        )
+        for narrative, ends in [
+            (
+                "A sailing vessel, en route from London to Boulogne with coal.",
+                ("LONDON", "BOULOGNE"),
+            ),
+            (
+                "Lost en route from Cardiff to St. Malo with coke.",
+                ("CARDIFF", "ST MALO"),
+            ),
+        ]:
+            r = SimpleNamespace(
+                narrative=narrative,
+                year_sunk=None,
+                ship_type=None,
+                cargo=None,
+                tonnage=None,
+                tonnage_type=None,
+            )
+            f = fields.extract_row(r, {})
+            self.assertEqual((f["origin_port"], f["destination_port"]), ends)
+
     def test_cross_segment_conflict(self):
         text = "Sank in 1879. " + ("x " * 2700) + "Sank in 1883."
         parts = list(queues.chunks(text))

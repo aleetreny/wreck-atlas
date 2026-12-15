@@ -153,6 +153,9 @@ class TestPortsV2(unittest.TestCase):
     # ------------------------------------------------------------------
 
     def test_fixed_id_handling(self) -> None:
+        # Stockton CA and Stockton ME are not interchangeable.
+        pid, method, conf = self._resolve("STOCKTON", source="NS", hint="Stockton, Maine, United States", fixed_id="wpi_16520_435")
+        self.assertNotEqual(pid, "wpi_16520_435")
         pid, method, conf = self._resolve("ANYTHING", fixed_id="wpi_31470_1852")
         self.assertEqual((pid, method, conf), ("wpi_31470_1852", "fixed_id", 0.99))
 

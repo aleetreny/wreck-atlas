@@ -896,9 +896,19 @@ class Locator:
             unresolved_fixed = True
         elif isinstance(fixed_id, str) and fixed_id.strip():
             fid = fixed_id.strip()
-            if fid in self._valid_ids:
+            if fid not in self._valid_ids:
+                return None, "invalid_fixed_id", 0.0
+            # regional_fields indexed just city and country. A finer qualifier
+            # must agree too. Unknown qualifiers go through the full parser.
+            raw = _clean_text(hint) or ""
+            if raw.count(",") < 2:
                 return fid, "fixed_id", 0.99
-            return None, "invalid_fixed_id", 0.0
+            parts = [p.strip(" .") for p in raw.split(",")[1:] if p.strip(" .")]
+            if parts:
+                c, a, ok = self._parse_qualifier_parts(parts, source_group(_clean_text(source)))
+                if ok and a and self._matches_qualifier(self._info[fid], c, a):
+                    return fid, "fixed_id", 0.99
+            unresolved_fixed = True
         elif fixed_id is not None and not _is_missing(fixed_id) and fixed_id is not True:
             return None, "invalid_fixed_id", 0.0
 
