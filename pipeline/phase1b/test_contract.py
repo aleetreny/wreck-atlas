@@ -89,6 +89,24 @@ class Contract(unittest.TestCase):
         self.assertFalse(fields.directed("London for orders", "London", "orders"))
         self.assertFalse(fields.directed("Paris to Paris", "Paris", "Paris"))
 
+    def test_conflicting_journeys(self):
+        from pipeline.phase1b.catalogue import route_conflicts
+
+        rows = pd.DataFrame(
+            [
+                ("one", "a", "b"),
+                ("one", "b", "a"),
+                ("two", "a", "b"),
+                ("two", "a", "b"),
+                ("two", "a", None),
+                ("three", "a", "b"),
+                ("three", "a", "c"),
+            ],
+            columns=["wreck_id", "origin_id", "destination_id"],
+        )
+        self.assertEqual(set(route_conflicts(rows)), {"one", "three"})
+        self.assertEqual(len(route_conflicts(rows.iloc[[0, 2, 5]])), 0)
+
     def test_voyage_context(self):
         check = fields.directed
         self.assertFalse(

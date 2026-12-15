@@ -224,6 +224,13 @@ def verify_view(root, view, original, trial):
     )
     check(not (c.year_built > c.year_sunk).any(), "Temporal contradiction")
     check(s["routes"] == c.has_complete_route.sum(), "Routes")
+    if not trial:
+        check(
+            c.has_route_conflict.equals(c.wreck_id.isin(catalogue.route_conflicts(d)))
+            and not c.loc[c.has_route_conflict, "has_complete_route"].any()
+            and not c.loc[c.has_route_conflict, catalogue.ORIGIN].notna().any().any(),
+            "Incompatible routes",
+        )
     with duckdb.connect(str(path / "globalwrecks.duckdb"), read_only=True) as db:
         spatial_checks = lineage.check(db, path, c, g, trial)
 

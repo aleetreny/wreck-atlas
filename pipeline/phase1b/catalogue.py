@@ -177,6 +177,13 @@ def name_flags(d):
     )
 
 
+def route_conflicts(rows):
+    legs = rows.dropna(subset=["origin_id", "destination_id"])[
+        ["wreck_id", "origin_id", "destination_id"]
+    ].drop_duplicates()
+    return legs.loc[legs.wreck_id.duplicated(keep=False), "wreck_id"].unique()
+
+
 def enrich(rows, core):
     links = defaultdict(dict)
     valid = rows.valid_period
@@ -218,6 +225,12 @@ def enrich(rows, core):
         for wid, rid in best.rid.items():
             if rid != core.at[wid, "anchor"]:
                 links[wid][k] = rid
+    # Never choose between different journeys by anchor order. Resolve the
+    # conflict separately for each rights view and keep every original claim.
+    core["has_route_conflict"] = core.index.isin(route_conflicts(rows))
+    core.loc[core.has_route_conflict, ORIGIN] = None
+    for wid in core.index[core.has_route_conflict]:
+        links[wid].pop("origin_port", None)
     bad = core.year_built.gt(core.year_sunk).fillna(False)
     core.loc[bad, "year_built"] = pd.NA
     for wid in core.index[bad]:
