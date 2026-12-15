@@ -80,7 +80,15 @@ def ocean(stage, trial=False):
         )
         for p in (LINKED, FIELDS):
             check(m["inputs_sha256"][str(p)] == sha(p), "Stale spatial data")
-    copy(manifest, stage / "analysis/ocean/MANIFEST.json", sha(manifest))
+    # Inputs may be absolute on the training host. Keep the digests and use
+    # portable keys throughout the distributable manifest.
+    inputs = {}
+    for name, digest in m["inputs_sha256"].items():
+        relative = Path(name).resolve().relative_to(Path.cwd().resolve())
+        check("restricted" not in relative.parts, "Unexpected training source")
+        check(inputs.setdefault(str(relative), digest) == digest, "Input collision")
+    m["inputs_sha256"] = inputs
+    atomic(stage / "analysis/ocean/MANIFEST.json", json_bytes(m))
     for name, meta in m["files"].items():
         check(
             name.startswith(("core/", "ocean/")) and ".." not in Path(name).parts,
