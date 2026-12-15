@@ -1,0 +1,39 @@
+# How to use GlobalWrecks Core 1.0.0
+
+**Start with a question.** Use observations for what an inventory records, entities for comparisons across inventories, voyages for intended connections and evidence for coverage. Join on the string keys in dictionary.csv, keeping the version fixed. An observation join can multiply each site. Count distinct wreck_id after joining, and never add source-level entity totals.
+
+## Populations and missingness
+
+This is a convenience compilation of hydrographic, archaeological, heritage and historical inventories available to the project by 15 December 2026. Source collection dates vary. There is no equal probability of selection, sampling frame of all ships or denominator of completed voyages. Charts emphasize navigationally significant objects, historical registers can describe losses with no known position, and digitisation varies by country and period. The 35 source codes include mirrors and aggregators. Multiple records can derive from one report. Absence, including a blank map cell, is not evidence of safe passage.
+
+Record classes are wreck_site (catalogued site), documentary (documentary account or representative location), unlocated (loss without an assigned position), historical_event (event entry) and hulk (separate hull class). Only 29,028 of 98,801 sites have a loss year retained for filtering. Of 76,121 site groups classed as exact, 51,513 had no selected name even before deposit screening. Chronologies represent a different population from complete maps.
+
+Both editions use UTF-8. CSV is comma-delimited with a header, double quotes where needed, decimal points, true/false and empty values for unknowns. Import identifiers as text. Parquet preserves types and nulls. schema.json documents the six common tables and their missing counts. Missing values should stay missing. A zero count means no qualifying entry in this snapshot. Some names are aliases, descriptions or uncertain readings. The deposit suppresses 113 entity labels longer than 100 characters or triggering safety checks, and uses the same filter on observation labels.
+
+## From reports to groups
+
+The WreckAtlas 1B pipeline standardised source identifiers, units and dates. It compared candidate pairs using Splink (Fellegi–Sunter), name, year, distance and local alternatives, plus explicit administrative links and exclusions. Ambiguous cases used a Qwen3-30B review with abstention. Location similarity alone is unreliable, especially for common names and shared named locations. The broader linkage graph defines the groups. For this edition, only verified-open member observations supply catalogue attributes. Anchor choice and attribute selection are recomputed on those members. Identity errors can survive this process. 9,409 groups have more than one source code. Keys can change in future releases. Use rid and source checks to reconcile versions.
+
+Structured records, deterministic extraction and Qwen3-30B narrative analysis feed the attributes. Model contributions are flagged at observation level. Text and generated summaries have been withheld. The flag is not an uncertainty estimate. For non-null selected attributes, consult the anchor unless lineage gives a different rid. Its loss_date key controls the candidate year for year_for_filter, subject to group conflict checks. cause_primary also controls cause_secondary. origin_port controls both ports and their match fields. Other retained keys name their field directly. Derived attributes such as counts, basin, flags and classification have no single field donor. A year in discovery_year may reflect an administrative recording event. Do not use it as proof of first physical discovery.
+
+The parent linkage audit used documentary cross-references in Ireland, Northern Ireland and Wales. It recorded 1,659 true pairs, 4 false pairs and 163 missed pairs in this comparison (micro F1 0.9521, Wales 0.8987). These results describe the parent workflow on those references only. They do not certify this extract, global linkage, cause coding or route direction. Independent human review remains pending. For consequential use, inspect original sources and independently validate a stratified sample.
+
+Cause labels cover grounding, foundered, capsized, flooding, collision, storm, fire, explosion, gunfire, air_attack, torpedo, mine, scuttled and artificial_reef. Order is a coding convention. Deliberate sinkings are present. Reported lengths may use different reference points and depths may refer to least depth over an object or surrounding bottom. Retain units and source before comparing. No value implies confirmed visibility or navigational clearance.
+
+## Locations and journeys
+
+Precision describes the source point before publication. exact denotes point-class or inventory-confirmed position by source rules. It does not guarantee a survey accuracy. Other categories are approximate, chart_polygon, polygon_centroid, named_location and unlocated. Representative positions are not interchangeable with precise site locations.
+
+The optional grid uses H3 resolution 2, generated from exact site groups directly at this resolution. Cells with fewer than ten distinct recorded positions are suppressed. The 595 cells retain 73,611 sites and omit 2,510 exact sites. No record-to-cell lookup is supplied. Positions can be shared by more than one entity. Cell boundaries use WGS84 longitude and latitude in that order and split across the antimeridian. Use counts for archive coverage only. Comparisons of density require water areas, effort and exposure.
+
+Each accepted port pair is drawn from one observation and has different endpoints. Contradictory pairs are withheld. Some ports represent towns, anchorages or complexes. Modern names and countries can differ from historical ones. Gazetteer matching includes aliases, qualifiers, dominant homonyms and source priors. Scores are heuristic. The intended destination does not imply arrival. Nothing here reconstructs the route sailed or a traffic network of successful journeys.
+
+## Relief companion
+
+Cross sections sample the middle row west to east and middle column north to south of a projected local raster. Select exact sites and exact official observation centres with at least 50% measured pixels in a pure multibeam window and at least 50% measured samples on each axis. Eligible families are NOAA BAG, NCEI and BlueTopo with measured contributors, and INFOMAR. Within a site prefer more valid pixels, then smaller horizontal step, then stable record and profile order. All selected profiles retain gaps. A site can have several observations. The centre of the chosen profile may differ from the group's anchor.
+
+Relative heights use independent axis medians computed before subtracting. The same central pixel can have different relative values across axes. Missing samples never become zeros. Offsets are measured from the sample at floor(axis length / 2), not a fitted centre. Values are rounded for storage. Repeated arrays share a section_id. Split by shared section and source context before modelling. Different sections can still overlap. There are no validated hull outlines, controls or independent negative labels here. Do not use these profiles as a detection benchmark.
+
+## Reproduction
+
+The CSV edition includes the standalone comparison and integrity scripts and a copy of the export recipe under rebuild. They operate at different levels. The two scripts next to README.md need only the CSV archive. The complete build requires the exact upstream product, survey profiles and inventory snapshots identified in SNAPSHOT.json, which are not bundled. See the build instructions under rebuild. The Parquet edition includes queries.sql. The supplied source code revision identifies the parent workflow. Citation, rights and the source manifest travel with each edition.

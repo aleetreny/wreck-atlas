@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "Please cite this version and keep the source and data-product credits in RIGHTS.md and the tables."
+title: "GlobalWrecks Core — Historical shipwreck records, intended voyages and seafloor profiles"
+type: dataset
+authors:
+  - family-names: "Treny Ortega"
+    given-names: "Alejandro"
+    orcid: "https://orcid.org/0009-0006-5270-0481"
+version: "1.0.0"
+license: CC-BY-4.0
+keywords:
+  - maritime history
+  - shipwrecks
+  - record linkage
+  - marine archaeology
+  - survey bias
+  - bathymetry

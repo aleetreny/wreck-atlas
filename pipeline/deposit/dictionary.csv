@@ -1,0 +1,85 @@
+table,column,meaning,unit_or_domain
+entities,wreck_id,Release-specific entity key,opaque string
+entities,anchor,Default source record for the entity,observations.rid
+entities,record_kind,Class of selected record,see GUIDE
+entities,n_sources,Number of contributing source codes,count
+entities,n_records,Number of member observations,count
+entities,coord_precision,Location class before generalization,see GUIDE
+entities,basin,Broad water body for a site when assigned,label
+entities,name,Selected name after safety screening,text
+entities,year_for_filter,Loss year retained after conflict checks,CE year
+entities,year_disagreement,Two or more different candidate loss years,boolean
+entities,year_outside_interval,Selected loss year inconsistent with recorded interval,nullable boolean
+entities,length_m,Selected vessel length with heterogeneous definitions,m
+entities,depth_m,Selected catalogue depth with heterogeneous datums,m
+entities,discovery_year,Reported detection or recording year where available,CE year
+entities,year_built,Year of construction from data or extraction,CE year
+entities,propulsion_type,Selected propulsion label,steam|sail|motor|turbine
+entities,cause_primary,First normalized loss category when available,see GUIDE
+entities,cause_secondary,Additional loss category when available,see GUIDE
+entities,has_route_conflict,Conflicting pairs withheld,boolean
+entities,lineage,Exceptions to the default attribute source by group,JSON object
+observations,rid,Unique source-qualified record key,opaque string
+observations,wreck_id,Release-specific group,entities.wreck_id
+observations,source,Source code,SOURCES.json
+observations,source_url,Record or collection URL,HTTP or HTTPS
+observations,license,Source rights short label,see RIGHTS
+observations,license_raw,Source licence label as documented by pipeline,text
+observations,rights_reference,Source evidence or applicable terms URL,HTTP or HTTPS
+observations,attribution,Credit to keep with the observation,text
+observations,upstream_credit,Available provider note from EMODnet Heritage,text
+observations,is_primary_official,Pipeline classification of source authority,boolean
+observations,is_anchor,Default representative for its group,boolean
+observations,record_kind,Record class before grouping,see GUIDE
+observations,coord_precision,Source record location class,see GUIDE
+observations,reported_name,Normalized source label after screening,text
+observations,reported_year_sunk,Year supplied or parsed by source adapter before model enrichment,CE year
+observations,reported_length_m,Source length before model enrichment,m
+observations,depth_m,Recorded depth before entity selection,m
+observations,model_fields,Machine contributions in the original extraction including fields omitted here,JSON array
+voyages,wreck_id,One row per accepted pair,entities.wreck_id
+voyages,rid,Member supplying both endpoint IDs,observations.rid
+voyages,origin_id,Normalized port of departure,ports.port_id
+voyages,destination_id,Normalized intended arrival,ports.port_id
+voyages,origin_method,Departure gazetteer matching rule,label
+voyages,destination_method,Arrival gazetteer matching rule,label
+voyages,origin_confidence,Departure heuristic score,0 to 1
+voyages,destination_confidence,Arrival heuristic score,0 to 1
+ports,port_id,Unique normalized port identifier,opaque string
+ports,name,Name used by the modern gazetteer,text
+ports,country,Gazetteer country name without historical boundary reconstruction,text
+ports,gazetteer,Underlying reference,WPI|GeoNames
+ports,license,Gazetteer rights label,see RIGHTS
+ports,feature,Feature class including settlements and anchorages,WPI or GeoNames code
+source_coverage,source,One row per source,SOURCES.json
+source_coverage,records,Observation rows in this release,count
+source_coverage,entities,Distinct linked groups within this source,count
+source_coverage,dated,Records with reported_year_sunk,count
+source_coverage,exact,Records classed as exact,count
+source_coverage,unlocated,Records with unlocated precision,count
+evidence,wreck_id,Entity with a catalogue-window association,entities.wreck_id
+evidence,windows,All associated windows including blended products and lidar,count
+evidence,multibeam,Windows from pure multibeam products,count
+evidence,supported,Multibeam windows with at least half of pixels measured,count
+evidence,exact_supported,Supported windows with exact catalogue record centres,count
+grid,h3_r2,H3 resolution 2 cell index,hexadecimal text
+grid,sites,Exact site entities in cell,count
+grid,positions,Distinct recorded point pairs in cell,count
+grid,geometry,Cell boundary in WGS84 longitude then latitude,MultiPolygon
+sections,wreck_id,Selected site linked to a section pair,entities.wreck_id
+sections,rid,Source record linked to the bathymetric window,observations.rid
+sections,section_id,Section file stem based on content SHA-256,opaque string
+sections,product,Source product family,BAG|NCEI|BlueTopo|INFOMAR
+sections,coverage,Fraction of valid pixels across the original window,0 to 1
+sections,credit,Required survey acknowledgement,text
+profile,axis,Direction of increasing index in projected grid,WE|NS
+profile,sample,Index along axis starting at zero,integer
+profile,offset_m,Signed distance from central sample along axis,m
+profile,relief_m,Elevation minus median of valid elevations on this axis,m
+study,source,National inventory code,AUCHD|WIID
+study,sample,Year subset applied to both periods,see CLASSROOM
+study,start_year,Inclusive nominal lower boundary,CE year
+study,end_year,Inclusive nominal upper boundary,CE year
+study,records,Dated records in the sample,count
+study,located,Records passing the location rule for that source,count
+study,share_pct,Located divided by records times 100,percent

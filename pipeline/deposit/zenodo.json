@@ -1,0 +1,26 @@
+{
+  "title": "GlobalWrecks Core — Historical shipwreck records, intended voyages and seafloor profiles",
+  "version": "1.0.0",
+  "upload_type": "dataset",
+  "creators": [
+    {
+      "name": "Treny Ortega, Alejandro",
+      "orcid": "0009-0006-5270-0481"
+    }
+  ],
+  "description": "<p><strong>How much maritime history disappears when every recorded loss has to fit on a map?</strong> GlobalWrecks Core links 159,839 records from 35 hydrographic, archaeological and historical sources into 145,464 groups. They include 98,801 catalogued wreck sites, 24,292 documentary entries, 15,900 unlocated entries, 6,458 historical events and 13 hulks. Coverage varies across regions and periods.</p><p>Researchers can trace a group back to individual sources, compare dates and measurements, study the intended endpoints of 5,830 voyages involving 1,185 ports, and measure the effect of selecting only records with a location. An English and Spanish teaching exercise compares Ireland and Australasia. The CSV edition reproduces the counts offline with standard Python.</p><p><strong>Choose the CSV or Parquet edition.</strong> Both contain the same six tables, field dictionary, attribution registry, versioned input hashes and a coarse 595-cell H3 coverage layer (GeoJSON or GeoParquet). The optional Relief archive links 4,527 sites to 4,394 distinct pairs of median-centred seabed profiles from NOAA and INFOMAR. These are survey measurements associated with catalogue records. They are not verified hull detections.</p><p><strong>Scope and limitations.</strong> Snapshot dated 15 December 2026. Probabilistic record linkage, machine-assisted extraction and port matching can be wrong. Independent human validation remains pending. The records are geographically selective and do not measure risk per voyage. Individual site coordinates, predicted locations, third-party media and source narratives are excluded. Unsuitable for navigation, site targeting or salvage.</p><p>The original compilation is offered under CC BY 4.0. Retain the source-specific credits and terms in RIGHTS.md, SOURCES.json and the data tables. Read START_HERE.md before downloading.</p>",
+  "keywords": [
+    "maritime history",
+    "shipwrecks",
+    "underwater cultural heritage",
+    "historical GIS",
+    "record linkage",
+    "selection bias",
+    "multibeam bathymetry",
+    "maritime archaeology",
+    "naufragios"
+  ],
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "related_identifiers": []
+}
