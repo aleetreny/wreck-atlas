@@ -1,0 +1,9 @@
+{
+  "archive_bytes": 830874840,
+  "compressed_sha256": "cc5e4e55893fdd400e033a9bd034985333328fcdbfefad5521d89416bb2f8a3b",
+  "original_bytes": 8171537464,
+  "shards": 133,
+  "total": 498623,
+  "training_sha256": "5b88b3a94d71099e5d4336bd3dc42adc98d693512dcafd015b3454633de0d4c1",
+  "two_metre": 0
+}

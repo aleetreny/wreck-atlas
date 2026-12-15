@@ -1,5 +1,30 @@
 # Oleada 3 · Batimetría y detección de pecios
 
+## Corte 1B · Superficies y evaluación del detector
+
+El [inventario por proveedor](metrics/v2/coverage.json) distingue solicitudes, unidades físicas, recortes previos a la selección y ventanas de evaluación. Las áreas de campañas distintas pueden solaparse. No se suman para atribuirlas al ensayo LOBO.
+
+- **NOAA BlueTopo.** De las 10.867 teselas inspeccionadas de 2 y 4 m, 4.699 contenían aportaciones multihaz medidas y acreditadas CC0. Se cotejaron geometrías, resolución y huellas de TIFF y XML. La intersección con las posiciones admitidas para recorte dio 12.480 cruces de 12.469 registros en 1.762 teselas. Las colas contienen exactamente esos pares, incluidos 80 cruces en la pasada suplementaria de 46 teselas. Sobre el total elegible se midieron 58.276,41 km² proyectados. La selección produjo 4.653 recortes de centro válido. La elevación de los Grandes Lagos se trata según el datum de la superficie.
+- **NOAA BAG.** Se procesaron 734 archivos con 3.621 recortes nativos antes de resolver solapamientos. Se conservaron las huellas de las entregas y los recortes compactos. No se contabilizó área continua de los BAG a partir de lecturas por ventana.
+- **Reino Unido.** Se conciliaron 4.213 entradas de 65 proyectos con 4.025 nombres distintos de archivo. Las 534 unidades nuevas de descarga se procesaron, incluidas las 145 con intersecciones cartográficas. Se obtuvo superficie sumergida en 413 de las 534 unidades. Al contar también la campaña anterior se aceptaron 4.083 entradas y faltaron o resultaron inválidas 130, incluidas 23 con cruce en el inventario anterior. Seis mosaicos complementarios de SurfZone devolvieron HTTP 404. El protocolo excluía SurfZone de la evaluación. [CHP](UK_SURVEY.md) mantiene una vía de importación local opcional.
+- **Otras regiones.** Se procesaron 270 unidades de INFOMAR, 49 de AusSeabed y 128 de Nueva Zelanda. Se separan multihaz, productos híbridos, topobatimetría LiDAR y superficies sin medición útil. Ver la [selección de campañas](SURVEY_V2.md) y el [inventario adicional](EXTRA_SURVEY_V2.md). Los cruces geográficos por sí solos no acreditan visibilidad arqueológica.
+
+### Entrenamiento y controles de separación
+
+Se excluyeron campañas y huellas de evaluación antes de obtener el [corpus](metrics/v2/corpus.json). Se conservaron 498.623 parches de 64 × 64 a 4 m, en 133 particiones cuya identidad con la entrada GPU se comprobó por SHA-256 después de la compresión y la recuperación. Se verificaron además los 64.142 ejemplos de ajuste, el codificador y los doce detectores, con sus estados de reanudación. Los 7.320 negativos difíciles se seleccionaron por relieve. Su tipología geológica o artificial carece de anotación independiente. La posición ajustada por prominencia se usa para la etiqueta de entrenamiento. La evaluación y el paquete local conservan los centros de catálogo.
+
+[SeafloorSSL](SEAFLOOR_V2.md) completó 350.600 pasos en H100 y 180 pasadas enteras. Los ajustes acumularon 120.000 actualizaciones. Las entradas físicas se calculan en float32 y las operaciones compatibles usan BF16. El modelo usa los canales disponibles en común y carece de retrodispersión y de una incertidumbre vertical uniforme. La [prueba de cómputo](metrics/v2/compute.json) incluye la duración, las huellas de los pesos y los controles de inicialización.
+
+### Sensibilidad a 100 falsas alarmas aparentes por 1.000 km²
+
+La [evaluación LOBO](metrics/v2/vision.json) comprende cinco regiones, 6.005,16 km² y 1.242 referencias. Con 598 falsas alarmas aparentes se recuperaron 117 referencias desde inicialización aleatoria, 129 con SSL, 237 con perfiles y 249 al combinar modelos. La mejora de la combinación frente a perfiles fue de 0,97 puntos porcentuales. Nueve de las doce recuperaciones adicionales proceden del Pacífico. La prueba exploratoria por regiones dio una fracción bilateral de 0,375. Con 598 revisiones totales los perfiles recuperan 174 y la combinación 181.
+
+El [ensayo externo congelado](SURFACE_CHECK.md) se repitió dos veces con identidad de soporte y métricas. La combinación recuperó 9/19 en Reino Unido, 12/85 en Irlanda y 4/14 en Australia. Las tres superficies multihaz reúnen 461,16 km² de ventanas fragmentadas, muchas seleccionadas por su cruce con cartas. En los 95,87 km² LiDAR de Nueva Zelanda ningún método recuperó las seis referencias al presupuesto fijado. Las [curvas por sensor](metrics/v2/surface.json) separan los casos sin cobertura. La evidencia permite usar la galería cartográfica. No demuestra superioridad general ni justifica activar prospección autónoma.
+
+---
+
+## Archivo de la fase 1A
+
 15 de diciembre de 2026 · Ejecución local en CPU y preentrenamiento adicional en Modal · **NO-GO para prospección automática**. Los modelos, las evaluaciones y la galería se ejecutaron con datos reales. El alcance es regional. Quedan pendientes la validación humana y una campaña CHP británica independiente. Australia ya tiene ocho referencias evaluables. Gasto en Modal para los dos trabajos de aprendizaje, 0,01914656 USD. Ver el libro consolidado para incluir el inventario de metadatos.
 
 ## Ampliación con prueba australiana independiente

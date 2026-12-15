@@ -1,0 +1,571 @@
+{
+  "ledger_sha256": "a06cb77bbad11771059ea9f0b83cdedefdec639e29f7e60fa23346aa2a63a974",
+  "runs": {
+    "wreck-atlas-bag-pilot-a": {
+      "config_sha256": "bfe6be88dc08802c42006ec027214814f23d30fb96bdafcc8d5f81d6135bde31",
+      "duration_s": 427.8,
+      "name": "wreck-atlas-bag-pilot-a",
+      "options": {
+        "batch": 4,
+        "file": "bag-sample.gz",
+        "sha": "a64d5f03bd52df24f9da4f92a11e09c87ee56da0f2fe5274ae98e3ef7eb79ccd",
+        "threads": 3
+      },
+      "receipt_sha256": "60258370af839c56464d11a8e8f5ba4edf28027c4457403759517d198ec0fc44",
+      "seconds": 615,
+      "stage": "bag",
+      "success": true
+    },
+    "wreck-atlas-bag-pilot-bounded": {
+      "config_sha256": "dc8f23ad24b2bb42c5235468a9c8e3452403e6b62f1e6e6de2c74b6ea4d088b9",
+      "duration_s": 260.84,
+      "name": "wreck-atlas-bag-pilot-bounded",
+      "options": {
+        "batch": 24,
+        "bounded": true,
+        "file": "bag-bounded.gz",
+        "sha": "e92ab021641c5a86485ea8166671dbf48dbfc9c580617705978dbceb9b7b25b8",
+        "threads": 8
+      },
+      "receipt_sha256": "2f7936b18f8286271cd97938bdaf94033038f7fc38af5d2b964b7fe2672aafe6",
+      "seconds": 740,
+      "stage": "bag",
+      "success": true
+    },
+    "wreck-atlas-bag-rest-a": {
+      "config_sha256": "6a4b61143c8b1b5c557d2a1207507a8dde1176ff4b5c6ccdb473d8173ca7fb5a",
+      "duration_s": 5776.85,
+      "name": "wreck-atlas-bag-rest-a",
+      "options": {
+        "batch": 70,
+        "bounded": true,
+        "file": "bag-rest.gz",
+        "sha": "5cf28bdcd0fb49961a7fee29f08f6fce410e4e91c15788dda02f967f5c42f61b",
+        "threads": 8
+      },
+      "receipt_sha256": "33907ce47486822c04b2e291a3ff66c947d065b3ae9d9b6c3c1d263f2b24032a",
+      "seconds": 8800,
+      "stage": "bag",
+      "success": true
+    },
+    "wreck-atlas-blue-expand-a": {
+      "config_sha256": "c14d944ac686517c9f6d07e54c46050ad3c9ce1be326a5f240d39367dbf869c3",
+      "duration_s": 486.92,
+      "name": "wreck-atlas-blue-expand-a",
+      "options": {
+        "batch": 84,
+        "file": "blue-main.gz",
+        "sha": "4bc6aab261f5125710add2bea9b271aeae56962ef519c16df7d6fd17af4b3105",
+        "threads": 14
+      },
+      "receipt_sha256": "9f1a62771f95796e34cedfd866bef29d34618d30d8b345ee8e945b6d93b80a5f",
+      "seconds": 2670,
+      "stage": "blue",
+      "success": true
+    },
+    "wreck-atlas-blue-pilot-a": {
+      "config_sha256": "bc4d821f7e71b3645c08563939c9d78020fa6c248e1dedcd5574684906e763ce",
+      "duration_s": 2.26,
+      "name": "wreck-atlas-blue-pilot-a",
+      "options": {
+        "file": "blue-pilot.gz",
+        "sha": "4b9d08d5cbc14b4a6aa38e1655342df8a808da1f8e31129dd6603ad2f40f9bf4"
+      },
+      "receipt_sha256": "26d3d8ca0ff90cb21bd4bb3f4045fb22223a13efa616b8101c5420de21b30e54",
+      "seconds": 480,
+      "stage": "blue",
+      "success": true
+    },
+    "wreck-atlas-blue-pilot-b": {
+      "config_sha256": "4145c02dfa8b06328cef5314777f55d98b411eb2a9bc99080a64aac48c674366",
+      "duration_s": 10.33,
+      "name": "wreck-atlas-blue-pilot-b",
+      "options": {
+        "file": "blue-pilot.gz",
+        "sha": "4b9d08d5cbc14b4a6aa38e1655342df8a808da1f8e31129dd6603ad2f40f9bf4"
+      },
+      "receipt_sha256": "83c91147b38353f4d64eca41e9dcd84655a0d3534b86a92f1d35bbec833fc092",
+      "seconds": 500,
+      "stage": "blue",
+      "success": true
+    },
+    "wreck-atlas-blue-revisit": {
+      "config_sha256": "03cb21d25263ed6fd36e3f97734df1163e82c7ffcb75081926ebc732a4d9b50f",
+      "duration_s": 7.85,
+      "name": "wreck-atlas-blue-revisit",
+      "options": {
+        "batch": 32,
+        "file": "blue-unified.gz",
+        "sha": "ef0ec3209fcc9e3ed99eac4edc64fd088924c44472e359dd9ac8db17180ce763",
+        "threads": 8
+      },
+      "receipt_sha256": "4c4838acfd22d20f7808d12587032860d7604a40a60d3e6cfe05bbc9d3da5480",
+      "seconds": 350,
+      "stage": "blue",
+      "success": true
+    },
+    "wreck-atlas-challenge-pilot-a": {
+      "accepted": 1305,
+      "config_sha256": "1fc9977ec62b0ac9cc57376c00b4c02a736a609db10c4a438593a005a9cbbecd",
+      "duration_s": 78.47,
+      "name": "wreck-atlas-challenge-pilot-a",
+      "options": {
+        "batch": 480,
+        "file": "challenge-revised.gz",
+        "sha": "fdcef03a26fe649b44c6ae1485ef6e16c9f410059772fc9fdc9ff80498e37329",
+        "tokens": 146
+      },
+      "receipt_sha256": "d59c465483f1205cc6c17706d52b78c8fab65c4d9d07bc8093147fb5ea0141ee",
+      "rows": 1305,
+      "seconds": 255,
+      "stage": "challenge",
+      "success": true
+    },
+    "wreck-atlas-extra-pilot-a": {
+      "config_sha256": "3fb8b327ee0924581e76e065704ff57d4cf2c75e33c53014025e4bf9923490be",
+      "name": "wreck-atlas-extra-pilot-a",
+      "options": {
+        "batch": 5,
+        "file": "extra-pilot.gz",
+        "sha": "8bf6a97ee934cc58f6d35f53fa327c565694df769b1ea3749fed9309e621729a",
+        "threads": 3
+      },
+      "seconds": 690,
+      "stage": "extra",
+      "success": false
+    },
+    "wreck-atlas-extra-pilot-b": {
+      "config_sha256": "cb884a0e34f6c12fae450dd93a4c5376ac9772225a89140bbffa0bc2c326d099",
+      "duration_s": 105.07,
+      "name": "wreck-atlas-extra-pilot-b",
+      "options": {
+        "batch": 5,
+        "file": "extra-pilot.gz",
+        "sha": "8bf6a97ee934cc58f6d35f53fa327c565694df769b1ea3749fed9309e621729a",
+        "threads": 3
+      },
+      "receipt_sha256": "d93ab7894089e54e03f46dc1162bed34ebed6579ba42093fa30460c7bced80a0",
+      "seconds": 690,
+      "stage": "extra",
+      "success": true
+    },
+    "wreck-atlas-fit-learn-v2": {
+      "config_sha256": "8749483446bd6dce7789eb3107519c9ffe4a8efd0a0408e98e452de7efde7a36",
+      "duration_s": 874.21,
+      "name": "wreck-atlas-fit-learn-v2",
+      "options": {
+        "batch": 128,
+        "seed": 2743,
+        "steps": 10000
+      },
+      "receipt_sha256": "68e00ac92f42b28165f8946a9fc26d8959e740cba73b172ab26508a9671b3173",
+      "seconds": 1310,
+      "stage": "fit",
+      "success": true
+    },
+    "wreck-atlas-fit-pilot-v2": {
+      "config_sha256": "a7d20ea6a345895786a90860f9ae34f640cdca21280b9c8a677231900b61c496",
+      "duration_s": 204.16,
+      "name": "wreck-atlas-fit-pilot-v2",
+      "options": {
+        "batch": 128,
+        "experiment": "pilotfit",
+        "seed": 2743,
+        "steps": 5000
+      },
+      "receipt_sha256": "3e6f6a4da9edf98830a25a6dea4c9f733b42131f8f7be881263682181bd11a2f",
+      "seconds": 255,
+      "stage": "fit",
+      "success": true
+    },
+    "wreck-atlas-judge-more": {
+      "accepted": 1840,
+      "config_sha256": "7c55fe38dda6fae4dc8219095d3cc19636f601bd10319f912e7005e502f9468a",
+      "duration_s": 138.38,
+      "name": "wreck-atlas-judge-more",
+      "options": {
+        "batch": 640,
+        "file": "judge-more.gz",
+        "sha": "92cc554b13e40eb45b117808172cd11fe95ee03336507c3b5ffd9a6f66e41ac5",
+        "tokens": 248
+      },
+      "receipt_sha256": "86918db0751c7d7abbd3b3c0d848243e65ca8ec03f7cbca419a669f4d06dac08",
+      "rows": 1840,
+      "seconds": 325,
+      "stage": "judge",
+      "success": true
+    },
+    "wreck-atlas-judge-pilot-a": {
+      "accepted": 450,
+      "config_sha256": "b54158375b3b08d1772a772ea771399523eb2c4450844a95d7dbc9032ee0e906",
+      "duration_s": 80.96,
+      "name": "wreck-atlas-judge-pilot-a",
+      "options": {
+        "batch": 480,
+        "file": "judge-pilot.gz",
+        "sha": "ad00db0b49e38003d0600144b6056f6473cb2114052fc1499d1db937fe31f49c",
+        "tokens": 248
+      },
+      "receipt_sha256": "765b7081d426fab1846018952491b049387b486834147348713c98949ca76cf2",
+      "rows": 450,
+      "seconds": 225,
+      "stage": "judge",
+      "success": true
+    },
+    "wreck-atlas-pairs-more": {
+      "accepted": 10672,
+      "config_sha256": "bb19b961d24fbd1599e700ec38dfb044e07670b6cdaeb1dd22b72572796d508f",
+      "duration_s": 174.14,
+      "name": "wreck-atlas-pairs-more",
+      "options": {
+        "batch": 2048,
+        "file": "pairs-more.gz",
+        "sha": "eb5cb7a59082f020a3f3950a0d4c8d562bd05ed51f93d3c964f1e9d60605363e",
+        "tokens": 125
+      },
+      "receipt_sha256": "3904b862caae381a5f779ab710273aadc07cae6806286c6ac364875618a9f43d",
+      "rows": 10672,
+      "seconds": 520,
+      "stage": "pairs",
+      "success": true
+    },
+    "wreck-atlas-pairs-pilot-a": {
+      "accepted": 500,
+      "config_sha256": "0abe1117dc16b457501b102899954acc5676534f9bd99619f014f4ec12a80d94",
+      "duration_s": 68.83,
+      "name": "wreck-atlas-pairs-pilot-a",
+      "options": {
+        "batch": 500,
+        "file": "pairs-pilot.gz",
+        "sha": "b50e0b4087ed1e0042e859196e27d3c78855fe515dbc21f2786625193770656c",
+        "tokens": 125
+      },
+      "receipt_sha256": "59fd896ec5b47395fa63808d06c4cab880c0739f7f8a0d261b1e33c23873dc79",
+      "rows": 500,
+      "seconds": 225,
+      "stage": "pairs",
+      "success": true
+    },
+    "wreck-atlas-read-extra1": {
+      "accepted": 29642,
+      "config_sha256": "c38b6135dfbc7b001017d811a30e606e02eb52cdea00884232b553937cf0afa3",
+      "duration_s": 1402.82,
+      "name": "wreck-atlas-read-extra1",
+      "options": {
+        "batch": 2048,
+        "file": "read-extra1.gz",
+        "sha": "58f3ec7130012b9bdb4fb5fee0473d4f03e88dd6ad5979bcdf434dca51510a52",
+        "tokens": 512
+      },
+      "receipt_sha256": "0ffa58310efa589d3166c5e2b00668199208217d9a8c3a769bb6bf72d2e56ff8",
+      "rows": 29651,
+      "seconds": 2200,
+      "stage": "read",
+      "success": true
+    },
+    "wreck-atlas-read-extra2": {
+      "accepted": 9,
+      "config_sha256": "4e3c92fe2559a13ad9255710fa44feee847e94ad8fa4ba944f256a23e14cdd4a",
+      "duration_s": 97.59,
+      "name": "wreck-atlas-read-extra2",
+      "options": {
+        "batch": 128,
+        "file": "read-extra2.gz",
+        "repetition_penalty": 1.12,
+        "sha": "fa281d3856cee6dd103386b4e96450b23cf19acb6950685ff0db9980ce5d06ff",
+        "tokens": 1600
+      },
+      "receipt_sha256": "371d8594a0138f43c0281fe6f0da2115eb52cbefbc6814b0887cabaff876810e",
+      "rows": 9,
+      "seconds": 270,
+      "stage": "read",
+      "success": true
+    },
+    "wreck-atlas-read-legacy1": {
+      "accepted": 64419,
+      "config_sha256": "8385aa1dbec114e43302d8f47220c47e460adde718122722376a5edcb514b8ee",
+      "duration_s": 2531.08,
+      "name": "wreck-atlas-read-legacy1",
+      "options": {
+        "batch": 2304,
+        "file": "read-legacy1.gz",
+        "sha": "1233a1178841ec301aa48797500b80323d857dc1aab8d7c3c6167f1baed3e5d3",
+        "tokens": 384
+      },
+      "receipt_sha256": "2594eb96db07c06a2bf175767dcf6fd14175a9fffe38a783a8278f6549ab3950",
+      "rows": 64500,
+      "seconds": 3550,
+      "stage": "read",
+      "success": true
+    },
+    "wreck-atlas-read-pilot-a": {
+      "config_sha256": "28b395939ccb415ab613074ad464f8891bb46823c6e68854df5fe8e204e3d744",
+      "name": "wreck-atlas-read-pilot-a",
+      "options": {
+        "file": "read-pilot.gz",
+        "sha": "0ba2534942bcc428afac0594a250120c5d43600c6a211a22359b1ebdecc69b53"
+      },
+      "seconds": 228,
+      "stage": "read",
+      "success": false
+    },
+    "wreck-atlas-read-pilot-b": {
+      "accepted": 472,
+      "config_sha256": "59c718a84f306ade37af236742b2525767a3d97b7a5db791a29e81838d5e0cc7",
+      "duration_s": 101.81,
+      "name": "wreck-atlas-read-pilot-b",
+      "options": {
+        "file": "read-pilot.gz",
+        "sha": "0ba2534942bcc428afac0594a250120c5d43600c6a211a22359b1ebdecc69b53"
+      },
+      "receipt_sha256": "0b9c3f3ad549fe74a0d7e31ea84e326a43f468c8e0c5cffe5ddc7f55a0b36e17",
+      "rows": 500,
+      "seconds": 228,
+      "stage": "read",
+      "success": true,
+      "superseded": true
+    },
+    "wreck-atlas-read-pilot-c": {
+      "accepted": 500,
+      "config_sha256": "15a01e39c49417763bb2f73cf7a23b918fbe4e08122467ebb9da4983710bb07a",
+      "duration_s": 90.48,
+      "name": "wreck-atlas-read-pilot-c",
+      "options": {
+        "file": "read-pilot.gz",
+        "sha": "0ba2534942bcc428afac0594a250120c5d43600c6a211a22359b1ebdecc69b53"
+      },
+      "receipt_sha256": "9fe71cb26f498d6476f7dd9b0d319010d1cfe945225a0e5571adfb8c005efaff",
+      "rows": 500,
+      "seconds": 228,
+      "stage": "read",
+      "success": true
+    },
+    "wreck-atlas-ssl-finish-v2": {
+      "config_sha256": "8d1524fb8d5c11da51708c04020110e8a3efb8d0775b97ce79dac9b8435c4f2d",
+      "duration_s": 449.91,
+      "name": "wreck-atlas-ssl-finish-v2",
+      "options": {
+        "batch": 256,
+        "seed": 2743,
+        "steps": 350600
+      },
+      "receipt_sha256": "e7b2242cfce81fc664c3e65f7f2fb79c279257277084b8a2933babe5fbf5a406",
+      "seconds": 850,
+      "stage": "ssl",
+      "success": true
+    },
+    "wreck-atlas-ssl-learn-v2": {
+      "config_sha256": "63b8a3e0a0e7b3d038619a546c371f1f2a403c02368e06cc9218057957a27a5a",
+      "duration_s": 5045.73,
+      "name": "wreck-atlas-ssl-learn-v2",
+      "options": {
+        "batch": 256,
+        "seed": 2743,
+        "steps": 350600
+      },
+      "receipt_sha256": "2d7924c88c33a9c900559a604047386c9a34574e2e6ae32c2dccf5a6c9839fd5",
+      "seconds": 5100,
+      "stage": "ssl",
+      "success": true
+    },
+    "wreck-atlas-ssl-pilot-v2": {
+      "config_sha256": "50c5bb79f48e209de02b7ce16fd7b8bed244b36849c32a73e4ceae5d4783ebd0",
+      "duration_s": 201.03,
+      "name": "wreck-atlas-ssl-pilot-v2",
+      "options": {
+        "batch": 256,
+        "experiment": "pilot",
+        "seed": 2743,
+        "steps": 80000
+      },
+      "receipt_sha256": "dfc140a2c6eeeeaede1a38bed875049e373853ddad2d82076f77087972d1fa14",
+      "seconds": 255,
+      "stage": "ssl",
+      "success": true
+    },
+    "wreck-atlas-survey-main-a": {
+      "config_sha256": "7a07cd84a795cb8497e51811051d5640480aa9016de6e501f5788114f6ef77d3",
+      "duration_s": 8474.15,
+      "name": "wreck-atlas-survey-main-a",
+      "options": {
+        "batch": 21,
+        "file": "survey-main.gz",
+        "sha": "e7de4f7288d33acef9ecd97f689986f75786ed3b41de7e2198659d3af61e66f9",
+        "threads": 6
+      },
+      "receipt_sha256": "422e470ccc79fab89865add733cf011f53b4096b217860d9b40c4073e70098ff",
+      "seconds": 8900,
+      "stage": "survey",
+      "success": true
+    },
+    "wreck-atlas-survey-pilot-a": {
+      "config_sha256": "c1904937a7c28fb80bfa334c9ec9416f4f8dd28db5c00ad39b3335bc2a2f89be",
+      "duration_s": 134.83,
+      "name": "wreck-atlas-survey-pilot-a",
+      "options": {
+        "batch": 7,
+        "file": "survey-pilot.gz",
+        "sha": "39ba3dadfccb560b18b60e3155558519acc8c3617e96d0a54bdcd351a38c6d84",
+        "threads": 4
+      },
+      "receipt_sha256": "3d146c9f2e2ad16faf4e880d3445cccad572a44d9fc9720e6b68ddd123c888e3",
+      "seconds": 825,
+      "stage": "survey",
+      "success": true
+    },
+    "wreck-atlas-survey-rest-a": {
+      "config_sha256": "0ea9b694c373355a2a070b63eb1b838a8029e6e8f22c01f51237bb565ec7c4ba",
+      "duration_s": 4721.44,
+      "name": "wreck-atlas-survey-rest-a",
+      "options": {
+        "batch": 32,
+        "file": "survey-rest.gz",
+        "sha": "506d5a525be0ddde814a276c47b90f5bbfe5647b9d41cf1c1d90f78287fbc8f3",
+        "threads": 7
+      },
+      "receipt_sha256": "fa7490e35af3f995d62c09fa43c698bb04489623dfcbe03eda7e4ca4d8a31b24",
+      "seconds": 5950,
+      "stage": "survey",
+      "success": true
+    },
+    "wreck-atlas-weights-pilot-a": {
+      "config_sha256": "2ce7b3a6b52654e6438307231144899b6c1bd89b87a440c79985bee1cbfd67bc",
+      "duration_s": 156.14,
+      "name": "wreck-atlas-weights-pilot-a",
+      "options": {},
+      "receipt_sha256": "e13355f9b6d89d1ebea9ffa444876a512c1bc742ab888d4fcd0a5a4477c6c730",
+      "seconds": 760,
+      "stage": "weights",
+      "success": true
+    }
+  },
+  "stages": {
+    "1A": "0.02244843",
+    "bag": "1.51084841",
+    "blue": "0.15496845",
+    "challenge": "0.20765701",
+    "extra": "0.03923345",
+    "fit": "2.41698822",
+    "judge": "0.56223716",
+    "pairs": "0.62143146",
+    "read": "10.15112697",
+    "ssl": "12.67255583",
+    "survey": "4.11956818",
+    "weights": "0.02772420"
+  },
+  "training": {
+    "fit": {
+      "arms": [
+        "ssl",
+        "scratch"
+      ],
+      "batch": 128,
+      "call_s": 862.189,
+      "checkpoint_sha256": "f57f3d6a4f64e9efd8f2fa3ae4a09ae9b24ccf66c2fd3e7c5ab7569e940e42aa",
+      "completed": true,
+      "device": "cuda",
+      "elapsed_s": 862.189,
+      "encoder_lr": 0.0004,
+      "encoder_sha256": "0b74084e1d7074e9be18055019336b2ac4668156d31874352f2783ea7c5867d4",
+      "experiment": null,
+      "folds": 6,
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "head_lr": 0.001,
+      "input_sha256": "b27c5cbf3bc9255168a6e8a94e73ce36c24f587ab6de990a6445f790cf26b88a",
+      "kind": "fit",
+      "peak_allocated_bytes": 1642700288,
+      "samples": 7680000,
+      "scratch": true,
+      "seed": 2743,
+      "setup_s": 18.575,
+      "ssl_steps": 350600,
+      "step": 10000,
+      "steps": 10000,
+      "steps_this_call": 10000,
+      "strata_by_fold": [
+        [
+          282,
+          39105,
+          5130
+        ],
+        [
+          949,
+          51788,
+          6795
+        ],
+        [
+          1010,
+          48763,
+          6398
+        ],
+        [
+          973,
+          41486,
+          5443
+        ],
+        [
+          902,
+          42030,
+          5514
+        ],
+        [
+          1029,
+          55793,
+          7320
+        ]
+      ],
+      "torch_version": "2.7.1+cu128",
+      "updates": 120000,
+      "version": "residual-mae-contrast-v2.1",
+      "weights_sha256": "aca8fbc792392db259cce88c3a9e0b09c4682304b316efad86527f68cb4d8c32"
+    },
+    "ssl": {
+      "arms": [
+        "ssl"
+      ],
+      "batch": 256,
+      "call_s": 444.637,
+      "checkpoint_sha256": "489760835f71a14a90547c0fca2c423c3e3812b0136f2d3dc7ce9dc6c48952cb",
+      "completed": true,
+      "device": "cuda",
+      "duplicate_shards": 0,
+      "elapsed_s": 5484.65,
+      "experiment": null,
+      "folds": 1,
+      "full_epochs": 180,
+      "gpu": "NVIDIA H100 80GB HBM3",
+      "hashes_sha256": "5b88b3a94d71099e5d4336bd3dc42adc98d693512dcafd015b3454633de0d4c1",
+      "input_sha256": "008880595cfde7a1a57ff81ee99c7f62a289a97bf2e87b1326f63332d78c9178",
+      "kind": "ssl",
+      "peak_allocated_bytes": 9347256320,
+      "rows_in_opened_shards": 498623,
+      "samples": 89753600,
+      "scratch": false,
+      "seed": 2743,
+      "setup_s": 4.304,
+      "shards": 133,
+      "shards_read": 133,
+      "step": 350600,
+      "steps": 350600,
+      "steps_this_call": 31374,
+      "torch_version": "2.7.1+cu128",
+      "updates": 350600,
+      "version": "residual-mae-contrast-v2.1",
+      "weights_sha256": "0b74084e1d7074e9be18055019336b2ac4668156d31874352f2783ea7c5867d4"
+    }
+  },
+  "usd": "32.50678777",
+  "valid_pilots": [
+    "bag",
+    "blue",
+    "challenge",
+    "extra",
+    "fit",
+    "judge",
+    "pairs",
+    "read",
+    "ssl",
+    "survey",
+    "weights"
+  ]
+}

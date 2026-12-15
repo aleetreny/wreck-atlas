@@ -137,7 +137,8 @@ def audit(final=True):
             check(
                 row["completed"]
                 and row == json.loads((TRAINED / (stage + ".json")).read_bytes())
-                and row["weights_sha256"] == sha(TRAINED / file),
+                and row["weights_sha256"] == sha(TRAINED / file)
+                and row["checkpoint_sha256"] == sha(TRAINED / f"{stage}_resume.pt"),
                 "Unfinished training " + stage,
             )
         check(

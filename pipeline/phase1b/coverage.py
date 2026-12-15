@@ -12,6 +12,77 @@ from pipeline.phase1b.fields import METRICS
 from pipeline.phase1b.queues import lines
 
 
+def blue_crosswalk():
+    """Reconstruct all eligible BlueTopo tile/site pairs independently of query order."""
+    import geopandas as gpd
+
+    from pipeline.cloud.blue_jobs import DB, SCHEME
+    from pipeline.phase1b.surveys import catalog, OBS
+
+    counts, resolution = {}, {}
+    for name in ("pilot", "inventory"):
+        file = DB / f"blue_inventory/{name}.json"
+        for tile, res, state, total, good, mb in json.loads(file.read_bytes()):
+            if (
+                tile in counts
+                or state != "ok"
+                or res not in {"2m", "4m"}
+                or not 0 <= mb <= good <= total
+            ):
+                raise ValueError("BlueTopo inventory")
+            counts[tile] = mb
+            resolution[tile] = int(res[0])
+    ids = {tile for tile, mb in counts.items() if mb}
+    grid = gpd.read_file(SCHEME)
+    selected = grid.loc[grid.tile.isin(ids)]
+    if len(selected) != len(ids) or set(selected.tile) != ids:
+        raise ValueError("Missing or repeated BlueTopo geometry")
+    origins = selected.set_index("tile")
+    points = catalog()
+    geo = gpd.GeoDataFrame(
+        points[["rid", "source"]],
+        geometry=gpd.points_from_xy(points.lon, points.lat),
+        crs=4326,
+    )
+    if grid.crs != geo.crs or not selected.geometry.is_valid.all():
+        raise ValueError("Invalid chart datum or footprint")
+    matches = selected[["tile", "geometry"]].sjoin(geo, predicate="intersects")
+    expected = set(zip(matches.tile, matches.rid, strict=True))
+    coords = {r.rid: (r.lon, r.lat) for r in points.itertuples()}
+    scheduled, seen = set(), set()
+    for suffix in ("pilot", "main", "unified"):
+        queue = lines(ROOT / f"blue-{suffix}.gz")
+        next(queue)
+        for job in queue:
+            tile = job["id"]
+            if (
+                (tile in seen) != (suffix == "unified")
+                or (suffix == "unified" and job["ssl"])
+                or job["nominal"] != counts[tile]
+                or job["res"] != resolution[tile]
+                or job["sha"] != origins.at[tile, "GeoTIFF_SHA256_Checksum"]
+                or job["xml_sha"] != origins.at[tile, "RAT_SHA256_Checksum"]
+            ):
+                raise ValueError("Inventory identity or SSL drift")
+            seen.add(tile)
+            for rid, lon, lat in job["points"]:
+                if (tile, rid) in scheduled or coords.get(rid) != (lon, lat):
+                    raise ValueError("Repeated or displaced chart record")
+                scheduled.add((tile, rid))
+    if seen != ids or scheduled != expected:
+        raise ValueError("Incomplete chart crosswalk")
+    return dict(
+        scheme_sha256=sha(SCHEME),
+        catalogue_sha256=sha(OBS),
+        inspected_tiles=len(counts),
+        eligible_tiles=len(ids),
+        intersecting_tiles=matches.tile.nunique(),
+        distinct_chart_records=matches.rid.nunique(),
+        intersections=len(expected),
+        by_source=matches.source.value_counts().to_dict(),
+    )
+
+
 def ea_inventory():
     """Reconcile provider polygons with grouped requests and accepted ASCII members."""
     index = ROOT.parent / "survey_v2/ea_4213_tile_audit.csv.gz"
@@ -199,6 +270,7 @@ def totals(stage, require_complete=True):
 def report():
     results = {stage: totals(stage) for stage in ("blue", "bag", "survey", "extra")}
     results["survey"]["ea_inventory"] = ea_inventory()
+    results["blue"]["crosswalk"] = blue_crosswalk()
     ssl = json.loads(Path("data/interim/seafloor_v2/ssl.json").read_bytes())
     blue = results["blue"]
     if not (

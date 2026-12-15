@@ -16,6 +16,7 @@ from pipeline import budget
 from pipeline.cloud import runner
 from pipeline.cloud.language import key
 from pipeline.phase1b import (
+    corpus,
     daytona,
     fields,
     gallery,
@@ -28,6 +29,41 @@ from pipeline.phase1b import (
 
 
 class Contract(unittest.TestCase):
+    def test_training_archive(self):
+        import hashlib
+        import io
+
+        import pyarrow as pa
+
+        data = io.BytesIO()
+        np.savez(
+            data,
+            z=np.zeros((2, 64, 64), dtype=np.float32),
+            basin="US_external",
+            res=np.array([2, 4]),
+        )
+        raw = data.getvalue()
+        part = dict(file="test.npz", sha256=hashlib.sha256(raw).hexdigest(), n=2)
+        encoded = len(raw).to_bytes(8, "little") + pa.compress(
+            raw, codec="zstd", asbytes=True
+        )
+        with TemporaryDirectory() as root:
+            base = Path(root).resolve()
+            archive = base / "archive"
+            archive.mkdir()
+            origin = archive / (part["file"] + ".zst8")
+            origin.write_bytes(encoded)
+            with patch.object(corpus, "ARCHIVE", archive):
+                self.assertEqual(corpus.inspect(part, "check")[-1], 1)
+                self.assertFalse((base / "ssl").exists())
+                with self.assertRaises(ValueError):
+                    corpus.inspect(dict(part, sha256="0" * 64), "check")
+                with self.assertRaises(ValueError):
+                    corpus.inspect(dict(part, n=1), "check")
+                origin.write_bytes(bytes(8) + encoded[8:])
+                with self.assertRaises(ValueError):
+                    corpus.inspect(part, "check")
+
     def test_provider_backoff(self):
         from requests import HTTPError
         from pipeline.survey_v2 import cloud
