@@ -54,6 +54,14 @@ class Contract(unittest.TestCase):
         self.assertFalse(ground.textval("<div>Text</div>"))
         self.assertFalse(ground.textval("unknown"))
 
+    def test_require_proper_names(self):
+        self.assertFalse(ground.named_event("Heavy gale"))
+        self.assertFalse(ground.named_event("Cyclone"))
+        self.assertTrue(ground.named_event("Hurricane Agnes"))
+        self.assertFalse(ground.named_vessel("Unidentified ship"))
+        self.assertFalse(ground.named_vessel("Aircraft"))
+        self.assertTrue(ground.named_vessel("RMS Example"))
+
     def test_admin_types(self):
         for name in (
             "Charted Wreck (ENC)",
@@ -173,6 +181,35 @@ class Contract(unittest.TestCase):
                 pixels[ok].astype(float) * params["scale_m"] + params["offset_m"],
                 z[ok],
                 atol=0.51 * params["scale_m"],
+            )
+        )
+
+    def test_delayed_invoices(self):
+        from datetime import datetime, timedelta, timezone
+
+        t = datetime.now(timezone.utc)
+        jobs = [
+            dict(
+                stage="ssl",
+                hardware="H100",
+                reserved_usd="1.30",
+                actual_usd="0.55",
+                success=False,
+                ended=t.isoformat(),
+            )
+        ]
+        self.assertEqual(runner.late_charges(jobs, t), Decimal(".75"))
+        self.assertEqual(runner.late_charges(jobs, t + timedelta(minutes=11)), 0)
+        self.assertTrue(
+            runner.usable(
+                dict(
+                    shards=52,
+                    device="cuda",
+                    steps_this_call=4,
+                    samples=1024,
+                    call_s=28,
+                    weights_sha256="a" * 64,
+                )
             )
         )
 

@@ -67,7 +67,7 @@ def usable(r):
         return (
             r.get("accepted", 0) > 0 and r["seconds"] > 0 and r["rows"] >= r["accepted"]
         )
-    if "shards" in r:
+    if "shards" in r and "bytes" in r:
         return bool(r["shards"]) and r["bytes"] > 0
     return (
         r.get("device") == "cuda"
@@ -76,6 +76,38 @@ def usable(r):
         and r.get("call_s", 0) > 0
         and bool(r.get("weights_sha256"))
     )
+
+
+def late_charges(jobs, now=None):
+    """Withhold estimated residual compute for ten minutes after a settlement.
+
+    The hardware, RAM and CPU line items may arrive in different billing cycles.
+    Use the full reserved ceiling for interrupted jobs. This does not alter the
+    provider's observed charge in the ledger.
+    """
+    now = now or datetime.now(timezone.utc)
+    reserve = D(0)
+    for j in jobs:
+        if not j.get("stage") or j.get("actual_usd") is None:
+            continue
+        end = datetime.fromisoformat(j["ended"])
+        if (now - end).total_seconds() >= 600:
+            continue
+        limit = D(j["reserved_usd"])
+        if j.get("success"):
+            sec = D(str(j["worker_seconds"])) + 90
+            rate = D("1.75") * (
+                D(str(RATE[j["hardware"]]))
+                + D("0.0000131") * j["cores"]
+                + D("0.00000222") * j["ram_gib"]
+            )
+            limit = min(
+                limit,
+                sec * rate * D("1.06")
+                + (D(".025") if j["hardware"] != "CPU" else D(".60")),
+            )
+        reserve += max(D(0), limit - D(j["actual_usd"]))
+    return reserve.quantize(D(".0001"), rounding="ROUND_UP")
 
 
 def save(jobs):
@@ -235,6 +267,10 @@ def run(jobs, stage, suffix, seconds, options):
         scaledown_window=2,
         include_source=False,
     )(worker.dispatch)
+    delayed = late_charges(jobs)
+    limit = budget.LIMIT if gpu == "CPU" else budget.STOP_GPU
+    if budget.total(jobs) + cap + delayed > limit:
+        raise ValueError("Insufficient headroom including delayed charges")
     budget.reserve(
         jobs,
         name,
@@ -244,7 +280,14 @@ def run(jobs, stage, suffix, seconds, options):
         cap,
     )
     j = jobs[-1]
-    j.update(stage=stage, region="us-east", cores=cpu, ram_gib=ram, success=False)
+    j.update(
+        late_charge_allowance_usd=str(delayed),
+        stage=stage,
+        region="us-east",
+        cores=cpu,
+        ram_gib=ram,
+        success=False,
+    )
     atomic(LOCAL / (name + ".config.json"), json.dumps(info, sort_keys=True).encode())
     save(jobs)
     print("Reserved", name, cap, flush=True)

@@ -167,6 +167,33 @@ def valid_number(k, v, t):
                 return re.search(re.escape(local), t)
 
 
+def named_event(s):
+    # A generic sea state, survey code or point of the compass is not a named event.
+    return bool(
+        re.search(
+            r"\b(?:battle of|operation|convoy|great storm of|cyclone|hurricane|typhoon|tropical storm|tempête|orkan|huracán)\s+(?!in\b|of\b|at\b|on\b|off\b|winds?\b|force\b)[\w'-]{2,}|\b(?:WWI{1,2}|world war (?:I{1,2}|one|two|1|2)|(?:first|second) world war|[\w'-]+ hurricane of (?:1|2)\d{3})\b",
+            s,
+            re.I,
+        )
+    )
+
+
+def named_vessel(s):
+    if re.search(
+        r"\b(?:aircraft|bomber\w*|planes?|air force|luftwaffe|navy|fighter\w*|aeroplane\w*)\b",
+        s,
+        re.I,
+    ):
+        return False
+    if re.search(r"\b(?:U[BC]?|E|S)[ -]?\d{1,4}\b", s, re.I):
+        return True
+    return not re.fullmatch(
+        r"(?:(?:the|an?|unknown|unidentified|enemy|japanese|british|american|french|german|italian|russian|us|allied|dutch|naval|u|e|torpedo|merchant|armed|auxiliary|sailing|surface|motor|patrol|submarine|raider|privateer|destroyer|warship|cruiser|ship|boat|vessel|craft|boats|submarines|ships|destroyers)[ .-]*)+",
+        s,
+        re.I,
+    )
+
+
 def validate(obj, t):
     if not isinstance(obj, dict) or set(obj) - set(
         TEXT + INT + FLOAT + ["confidence", "intermediate_ports"]
@@ -215,6 +242,10 @@ def validate(obj, t):
                 val, span = v, m[0]
         else:
             val = span = verbatim(v, t, 220 if k == "historical_significance" else 125)
+            if k == "event_or_storm_name" and val and not named_event(val):
+                val = None
+            if k == "attacking_vessel" and val and not named_vessel(val):
+                val = None
             if k.endswith("_port") and val:
                 val = extract.port(val.upper())
                 if val and re.search(
@@ -242,5 +273,7 @@ def validate(obj, t):
             if literal in t and not LOC.search(literal):
                 out["quote"] = literal[:200]
                 break
+    if support and "quote" not in out:
+        return {"spans": {}}
     out["spans"] = support
     return out
