@@ -28,7 +28,7 @@ Lee íntegramente:
    - **Cortafuegos duro en $32,00 USD:** al llegar a $32,00 acumulados, prohibido lanzar nuevos jobs GPU en Modal; terminar lo restante en CPU local (`/Users/alejandrotreny/Proyectos/exploracion/.venv/bin/python`) o CPU económica sin pasar jamás de $35,00.
    - Usar CPU local para ETL/`Splink`/DuckDB/Polars/pre-filtrado topográfico; usar Modal `us-east-1` junto al S3 de NOAA (`$0` egress) con *checkpointing* y pilotos pequeños (<$1) antes de escalar.
 4. **Concurrencia máxima de subagentes (via `delegate_task` tras llamar `orchestrator_capabilities`):**
-   - **Máximo 2 agentes Antigravity activos simultáneamente:** `providerInstanceId: "antigravity_antigravity_lex"` (`gemini-4-neon` o `gemini-4-carbon`) para extracción de internet, APIs, catálogos nacionales, limpieza y optimización.
+   - **Máximo 2 agentes Antigravity activos simultáneamente:** EXCLUSIVAMENTE `providerInstanceId: "antigravity_antigravity_lex"`, `model: "gemini-4-neon"`, `options: { "thought_level": "xhigh" }` (PROHIBIDO usar `gemini-4-carbon`) para extracción de internet, APIs, catálogos nacionales, limpieza y optimización.
    - **Máximo 1 agente extra de GPT activo simultáneamente de ESTA MISMA CUENTA (`Codex Noa`):** `providerInstanceId: "codex"`, `model: "gpt-6.3-astra"` (`reasoningEffort: "high"` o `"xhigh"`) para ML, modelado, ingeniería paralela o auditoría red-team.
 5. **Ética y legalidad inviolable (UNESCO 2001 / UK PMRA 1986 / US SMCA & NHPA §304):**
    - **NUNCA** subir a GitHub ni poner en la capa pública coordenadas precisas de candidatos nuevos no cartografiados detectados en MBES; todo candidato inédito se guarda exclusivamente en `data/restricted/` (en `.gitignore`).
