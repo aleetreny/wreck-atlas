@@ -150,7 +150,7 @@ def remaining(stage, suffix, retries=1):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("mode", choices=["blue", "bag", "survey"])
+    p.add_argument("mode", choices=["blue", "bag", "survey", "extra"])
     p.add_argument("--suffix", default="resume")
     a = p.parse_args()
     if a.mode == "blue":

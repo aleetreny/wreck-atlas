@@ -56,7 +56,7 @@ def dispatch(config):
         from pipeline.cloud.language import infer
 
         result = infer(config, out, volume)
-    elif stage in ("blue", "survey", "bag"):
+    elif stage in ("blue", "survey", "bag", "extra"):
         from pipeline.cloud.sea import process
 
         result = process(config, out, volume)

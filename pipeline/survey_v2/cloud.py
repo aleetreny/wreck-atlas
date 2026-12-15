@@ -1315,6 +1315,19 @@ def iter_rasters(
         Absolute `str` path to each normalized GeoTIFF (or `(str, dict)` if `return_meta=True`).
         While yielded, a sibling `<path>.meta.json` also exists alongside the GeoTIFF.
     """
+    if job.get("product") in {"NL_RWS_BODEMHOOGTE_1M", "FR_SHOM_LITTO3D_1M"}:
+        # A distinct image and stage for gallery-only data. These inputs never
+        # enter the external evaluation or the frozen training corpus.
+        from pipeline.extra_survey_v2 import iter_rasters as extra
+
+        if job.get("evaluation") or job.get("ssl"):
+            raise ValueError("Gallery only")
+        yield from extra(
+            job, scratch, receipt_dir=receipt_dir, receipt_out=receipt_out, return_meta=return_meta,
+            max_scratch_bytes=max_scratch_bytes, cleanup_yielded=cleanup_yielded,
+            keep_raw=keep_raw, max_retries=max_retries, timeout=timeout, threads=threads,
+        )
+        return
     job_id = _validate_job_id(job.get("id"))
     product = str(job.get("product") or "").strip()
     url = str(job.get("url") or "").strip()

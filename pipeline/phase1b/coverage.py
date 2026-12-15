@@ -111,7 +111,7 @@ def totals(stage, require_complete=True):
 
 
 def report():
-    results = {stage: totals(stage) for stage in ("blue", "bag", "survey")}
+    results = {stage: totals(stage) for stage in ("blue", "bag", "survey", "extra")}
     ssl = json.loads(Path("data/interim/seafloor_v2/ssl.json").read_bytes())
     blue = results["blue"]
     if not (

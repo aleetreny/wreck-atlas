@@ -356,5 +356,5 @@ def run(stages):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
-    p.add_argument("--stages", nargs="+", default=["blue", "bag", "survey"])
+    p.add_argument("--stages", nargs="+", default=["blue", "bag", "survey", "extra"])
     run(p.parse_args().stages)

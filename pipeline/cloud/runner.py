@@ -34,6 +34,7 @@ HARDWARE = {
     "blue": ("CPU", 8, 24),
     "bag": ("CPU", 6, 24),
     "survey": ("CPU", 8, 32),
+    "extra": ("CPU", 8, 32),
     "ssl": ("H100", 3, 16),
     "fit": ("H100", 3, 16),
 }
@@ -216,6 +217,10 @@ def image(stage):
                 }
             )
         )
+        if stage == "extra":
+            im = im.apt_install("p7zip-full").add_local_python_source(
+                "pipeline.survey_v2", "pipeline.extra_survey_v2"
+            )
         if stage == "survey":
             im = im.pip_install("zipfile-deflate64>=0.2.0").add_local_python_source(
                 "pipeline.survey_v2"

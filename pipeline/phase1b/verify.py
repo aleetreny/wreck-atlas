@@ -24,7 +24,7 @@ from pipeline.phase1b.package import check, DEPLOY, METRICS
 def verify_gallery(root, trial):
     idx = pd.read_parquet(root / "unified/gallery.parquet")
     d = (pd.read_parquet(OBS) if trial else observations()).set_index("rid")
-    stages = ("blue",) if trial else ("blue", "bag", "survey")
+    stages = ("blue",) if trial else ("blue", "bag", "survey", "extra")
     origins = best([*legacy(), *cloud(stages)])
     check(idx.rid.is_unique and set(idx.rid) == set(origins), "Omitted assets")
     check(
