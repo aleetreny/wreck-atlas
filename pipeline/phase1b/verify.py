@@ -1,0 +1,335 @@
+"""Independent decoding of static products and cross-checks against observation keys."""
+
+import argparse
+import json
+import os
+from pathlib import Path
+import subprocess
+import duckdb
+import geopandas as gpd
+import numpy as np
+import pandas as pd
+from PIL import Image
+import rasterio as rio
+
+from pipeline.acquire import sha, atomic
+from pipeline.verify import verify_tiles
+from pipeline.phase1b import catalogue, package, lineage
+from pipeline.phase1b.gallery import ASSETS, validate, surface, legacy, cloud, best
+from pipeline.phase1b.measurements import observations
+from pipeline.phase1b.queues import OBS
+from pipeline.phase1b.package import check, DEPLOY, METRICS
+
+
+def verify_gallery(root, trial):
+    idx = pd.read_parquet(root / "unified/gallery.parquet")
+    d = (pd.read_parquet(OBS) if trial else observations()).set_index("rid")
+    stages = ("blue",) if trial else ("blue", "bag", "survey")
+    origins = best([*legacy(), *cloud(stages)])
+    check(idx.rid.is_unique and set(idx.rid) == set(origins), "Omitted assets")
+    check(
+        len(idx) * len(ASSETS)
+        == sum(f.is_file() for f in (root / "gallery").rglob("*")),
+        "Dangling gallery files",
+    )
+    tolerance = 0.0
+    for r in idx.itertuples():
+        obs = d.loc[r.rid]
+        check(
+            r.chart_context_only and obs.record_kind == "wreck_site",
+            "Uncharted gallery centre",
+        )
+        files = {k: root / "gallery" / getattr(r, k) for k in ASSETS}
+        for k, f in files.items():
+            check(sha(f) == getattr(r, k + "_sha256"), "Media checksum")
+        with rio.open(files["cog"]) as src:
+            check(
+                src.count == 1
+                and src.tags(ns="IMAGE_STRUCTURE").get("LAYOUT") == "COG",
+                "Invalid COG",
+            )
+            z = src.read(1)
+            original = origins[r.rid]
+            a, tr, crs = surface(original)
+            check(
+                src.transform.almost_equals(tr)
+                and src.crs == crs
+                and np.array_equal(z, a, equal_nan=True),
+                "Altered source elevations",
+            )
+            validate(z, src.transform, src.crs, obs, original)
+        with Image.open(files["png"]) as img:
+            check(img.mode == "RGBA" and img.format == "PNG", "Invalid relief")
+            img.verify()
+        profile = json.loads(files["profile"].read_bytes())
+        for k, v, delta in [
+            ("west_east", z[len(z) // 2], r.dx_m),
+            ("north_south", z[:, z.shape[1] // 2], r.dy_m),
+        ]:
+            line = profile[k]
+            check(abs(line["step_m"] - delta) < 1.0e-7, "Profile spacing")
+            check(
+                np.allclose(
+                    np.asarray(line["elevation_m"], dtype="f8"),
+                    v,
+                    equal_nan=True,
+                    atol=0.00051,
+                    rtol=0,
+                ),
+                "Profile values",
+            )
+        m = profile["mesh"]
+        raw = np.fromfile(files["mesh"], dtype="<i2").reshape(m["rows"], m["cols"])
+        ok = raw != m["nodata"]
+        check(np.array_equal(ok, np.isfinite(z)), "Invented mesh surface")
+        error = np.max(
+            np.abs(z[ok] - (raw[ok].astype("f8") * m["scale_m"] + m["offset_m"]))
+        )
+        check(error <= m["scale_m"] * 0.50001, "Mesh error")
+        tolerance = max(tolerance, float(error))
+    return dict(
+        assets=len(idx),
+        distinct_cogs=idx.cog_sha256.nunique(),
+        supported_entities=idx.loc[~idx.partial_coverage, "wreck_id"].nunique(),
+        supported_exact_multibeam_entities=idx.loc[
+            ~idx.partial_coverage & idx.is_multibeam & idx.has_exact_coords, "wreck_id"
+        ].nunique(),
+        supported_multibeam_entities=idx.loc[
+            ~idx.partial_coverage & idx.is_multibeam, "wreck_id"
+        ].nunique(),
+        mesh_max_error_m=tolerance,
+        neutral_centres=True,
+        products=idx["product"].value_counts().to_dict(),
+        sources=idx.source.value_counts().to_dict(),
+        partial=int(idx.partial_coverage.sum()),
+        distinct_entities=idx.wreck_id.nunique(),
+        distinct_multibeam=idx.loc[idx.is_multibeam, "wreck_id"].nunique(),
+    )
+
+
+def verify_view(root, view, original, trial):
+    path = root / view
+    s = json.loads((path / "summary.json").read_bytes())
+    c = pd.read_parquet(path / "globalwrecks.parquet")
+    d = pd.read_parquet(path / "observations.parquet")
+    g = pd.read_parquet(path / "gallery.parquet")
+    a = original[original.core_strict_open] if view == "core" else original
+    check(
+        set(d.rid) == set(a.rid) and len(d) == len(a) == s["observations"],
+        "Observation set mismatch",
+    )
+    check(
+        set(c.wreck_id) == set(d.wreck_id)
+        and c.wreck_id.is_unique
+        and len(c) == s["entities"],
+        "Missing entities",
+    )
+    fixed = [
+        "source",
+        "source_id",
+        "lat",
+        "lon",
+        "record_kind",
+        "source_url",
+        "core_strict_open",
+        "attribution",
+        "license_raw",
+        "license_status",
+        "coord_precision",
+        "has_exact_coords",
+    ]
+    lookup = a.set_index("rid")
+    actual = d.set_index("rid")
+    for k in fixed:
+        a1 = lookup[k].reindex(actual.index)
+        check(a1.equals(actual[k]), f"Modified observation attribute {k}")
+    check(d.groupby("wreck_id").is_anchor.sum().eq(1).all(), "Anchor cardinality")
+    authoritative = d[d.is_anchor].set_index("wreck_id").reindex(c.wreck_id)
+    for name in [
+        "lat",
+        "lon",
+        "source",
+        "source_id",
+        "record_kind",
+        "coord_precision",
+        "has_exact_coords",
+    ]:
+        check(
+            c[name].equals(authoritative[name].reset_index(drop=True)),
+            "Non-source anchor " + name,
+        )
+    check(c.anchor.tolist() == authoritative.rid.tolist(), "Anchor reference")
+    check(
+        c.core_strict_open.tolist()
+        == d.groupby("wreck_id").core_strict_open.all().reindex(c.wreck_id).tolist(),
+        "Mixed licence",
+    )
+    check(
+        not c[["source_url", "attribution", "license_raw", "license_status"]]
+        .isna()
+        .any()
+        .any(),
+        "Missing rights",
+    )
+    check(
+        c.core_strict_open.eq(c.license_status.eq("verified_open")).all(),
+        "Entity status",
+    )
+    check(
+        c.has_mbes_vignette.eq(c.wreck_id.isin(g.wreck_id[g.is_multibeam])).all(),
+        "Vignette flag",
+    )
+    check(
+        c.richness_score.between(0, 100).all()
+        and c.tier.eq(0).equals(c.record_kind.eq("hulk")),
+        "Tier rules",
+    )
+    check(
+        c.tier.eq(1).sum() >= 3000
+        and c.loc[c.is_flagship_complete, "tier"].eq(1).all(),
+        "Museum coverage",
+    )
+    check(
+        (
+            c.loc[
+                c.year_disagreement | c.year_outside_interval, "year_for_filter"
+            ].isna()
+        ).all(),
+        "Disputed year",
+    )
+    # Resolve every cross-source lineage entry. A strict row cannot even cite a non-core donor.
+    ids = d.set_index("rid").wreck_id.to_dict()
+    valid_keys = {bundle[0] for bundle in catalogue.BUNDLES}
+    for wid, blob in zip(c.wreck_id, c.lineage, strict=True):
+        if blob != "{}":
+            check(
+                all(
+                    k in valid_keys and ids.get(v) == wid
+                    for k, v in json.loads(blob).items()
+                ),
+                "Bad provenance",
+            )
+    placed = c[c.lat.notna()]
+    geo = gpd.read_parquet(
+        path / "globalwrecks.geo.parquet", columns=["wreck_id", "geometry"]
+    )
+    check(
+        geo.crs.to_epsg() == 4326 and geo.wreck_id.tolist() == placed.wreck_id.tolist(),
+        "GeoParquet CRS or key",
+    )
+    check(
+        np.array_equal(geo.geometry.x, placed.lon)
+        and np.array_equal(geo.geometry.y, placed.lat),
+        "Altered geometry",
+    )
+    check(not (c.year_built > c.year_sunk).any(), "Temporal contradiction")
+    check(s["routes"] == c.has_complete_route.sum(), "Routes")
+    with duckdb.connect(str(path / "globalwrecks.duckdb"), read_only=True) as db:
+        spatial_checks = lineage.check(db, path, c, g, trial)
+
+        def count(sql):
+            return db.execute(sql).fetchone()[0]
+
+        for t in package.TABLES:
+            check(
+                count(f'select count(*) from "{t}"')
+                == db.execute(
+                    "select count(*) from read_parquet(?)",
+                    [str(path / (t + ".parquet"))],
+                ).fetchone()[0],
+                "DuckDB cardinality",
+            )
+        check(
+            count(
+                "select count(*) from routes r join ports p on p.port_id=r.origin_id join ports q on q.port_id=r.destination_id join globalwrecks c using(wreck_id) where p.port_id<>q.port_id and c.has_complete_route and c.lat is not null"
+            )
+            == s["routes"],
+            "Route referential integrity",
+        )
+        check(
+            count(
+                "select count(*) from gallery g join observations o using(rid,wreck_id) where o.record_kind='wreck_site'"
+            )
+            == len(g),
+            "Gallery joins",
+        )
+        check(
+            count(
+                'select count(*) from "column" where abs(pressure_abs_pa-(101325+1025*9.80665*depth_m))<1e-5'
+            )
+            == 6896,
+            "Physical column",
+        )
+        check(
+            count("select count(*) from duckdb_indexes() where is_unique") >= 8,
+            "DuckDB indexes",
+        )
+        if view == "core":
+            check(
+                count("select count(*) from observations where not core_strict_open")
+                == 0,
+                "Core contamination",
+            )
+            check(
+                count(
+                    "select count(*) from information_schema.tables where table_name like 'ocean_%'"
+                )
+                == 0,
+                "Mixed observations in Core database",
+            )
+    for name in ["ports", "routes", "gallery"]:
+        check(
+            len(json.loads((path / f"{name}.json").read_bytes()))
+            == s["vignettes" if name == "gallery" else name],
+            "JSON length",
+        )
+    n, f = verify_tiles(c, path)
+    return dict(
+        **s,
+        location_proofs=spatial_checks,
+        tiles=n,
+        features=f,
+        source_positions_equal=True,
+        valid_provenance=True,
+    )
+
+
+def verify(root, trial=False):
+    manifest = json.loads((root / "manifest.json").read_bytes())
+    check(manifest["trial"] == trial, "Wrong build mode")
+    check(
+        {k: v for k, v in manifest.items() if k != "trial"} == package.inventory(root),
+        "Release manifest mismatch",
+    )
+    info = dict(
+        manifest=sha(root / "manifest.json"),
+        objects=len(manifest["files"]) + 1,
+        bytes=sum(x["bytes"] for x in manifest["files"].values())
+        + (root / "manifest.json").stat().st_size,
+    )
+    original = pd.read_parquet(OBS) if trial else observations()
+    for view in package.VIEWS:
+        info[view] = verify_view(root, view, original, trial)
+        print(view, "checked", info[view]["features"], flush=True)
+    info["gallery"] = verify_gallery(root, trial)
+    env = {**os.environ, "NODE_PATH": str(Path("_local/wasm/node_modules").absolute())}
+    subprocess.run(
+        ["node", "pipeline/phase1b/consumer.cjs", str(root)], env=env, check=True
+    )
+    info["wasm"] = True
+    if not trial:
+        check(info["gallery"]["assets"] >= 5000, "Gallery shortfall")
+        check(info["unified"]["routes"] > 2136, "Route coverage")
+        atomic(
+            METRICS / "release.json",
+            (json.dumps(info, indent=2, sort_keys=True) + "\n").encode(),
+        )
+    print("Verified", info["objects"], info["bytes"], info["gallery"], flush=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("root", type=Path, nargs="?", default=DEPLOY)
+    parser.add_argument("--trial", action="store_true")
+    args = parser.parse_args()
+    verify(args.root, args.trial)

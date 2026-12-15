@@ -49,13 +49,13 @@ def project(lat, lon, z):
     return [np.clip(np.rint(u * scale), 0, scale - 1).astype("int64") for u in (xs, ys)]
 
 
-def build():
+def build(directory=CORE, name="GlobalWrecks"):
     core = pd.read_parquet(
-        CORE / "globalwrecks.parquet",
+        directory / "globalwrecks.parquet",
         columns=["wreck_id", "tier", "lat", "lon", "kind"],
     )
-    cells = pd.read_parquet(CORE / "clusters.parquet")
-    temp = CORE / "wrecks.tmp"
+    cells = pd.read_parquet(directory / "clusters.parquet")
+    temp = directory / "wrecks.tmp"
     stats = Counter()
     with write(temp) as writer:
         for z in range(13):
@@ -95,7 +95,7 @@ def build():
                 max_lat_e7=850511288,
             ),
             dict(
-                name="GlobalWrecks",
+                name=name,
                 attribution="See credits.json",
                 vector_layers=[
                     dict(id=k, minzoom=a, maxzoom=b, fields=cols)
@@ -103,7 +103,7 @@ def build():
                 ],
             ),
         )
-    temp.replace(CORE / "wrecks.pmtiles")
+    temp.replace(directory / "wrecks.pmtiles")
     print(
         "features",
         sum(stats.values()),

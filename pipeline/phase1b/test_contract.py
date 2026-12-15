@@ -1,0 +1,193 @@
+"""Synthetic adversarial checks, no real or inferred candidate coordinates."""
+
+from decimal import Decimal
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
+import unittest
+
+import numpy as np
+import pandas as pd
+
+from pipeline import budget
+from pipeline.cloud import runner
+from pipeline.cloud.language import key
+from pipeline.phase1b import (
+    fields,
+    gallery,
+    ground,
+    judge,
+    lineage,
+    measurements,
+    queues,
+)
+
+
+class Contract(unittest.TestCase):
+    def test_untrusted_numbers(self):
+        valid = ground.valid_number
+        self.assertFalse(valid("length_m", 35, "Depth 35 m."))
+        self.assertFalse(valid("lives_lost", 4, "Ship lost. All 4 crew rescued."))
+        self.assertFalse(valid("year_sunk", 1970, "Survey 1970: wrecked vessel."))
+        self.assertFalse(valid("year_sunk", 25, "Sank in 25 m."))
+        self.assertTrue(valid("year_sunk", 572, "Vessel sank in 572."))
+        self.assertTrue(valid("year_sunk", -123, "Vessel sank in 123 BC."))
+        self.assertFalse(valid("year_sunk", 123, "Vessel sank in 123 BC."))
+        self.assertTrue(valid("length_m", 35, "Length 35 m."))
+        self.assertTrue(valid("lives_lost", 4, "Ship lost. 4 crew drowned."))
+        self.assertFalse(valid("year_built", 1910, "Survey 1910."))
+        self.assertTrue(valid("year_built", 1910, "Built 1910."))
+
+    def test_model_attribution(self):
+        t = "Vessel sank in 1879."
+        self.assertEqual(ground.validate(dict(year_sunk=1879), t)["spans"], {})
+        out = ground.validate(
+            dict(year_sunk=1879, confidence=0.9, evidence="invented"), t
+        )
+        self.assertEqual(out["year_sunk"], 1879)
+        self.assertIn(out["quote"], t)
+        self.assertNotIn(
+            "tonnage", ground.validate(dict(tonnage=200, confidence=0.9), t)
+        )
+        self.assertFalse(ground.textval("https://example.org/"))
+        self.assertFalse(ground.textval("<div>Text</div>"))
+        self.assertFalse(ground.textval("unknown"))
+
+    def test_admin_types(self):
+        for name in (
+            "Charted Wreck (ENC)",
+            "Skipsfunn (Lokalitet)",
+            "strandetVrak",
+            "Shipwreck (Protected Monument)",
+            "CRAFT",
+            "hulk",
+        ):
+            r = SimpleNamespace(
+                narrative=None,
+                year_sunk=None,
+                ship_type=name,
+                cargo=None,
+                tonnage=None,
+                tonnage_type=None,
+            )
+            self.assertIsNone(fields.extract_row(r, {}).get("vessel_type"))
+        r.ship_type = "Schooner"
+        self.assertEqual(fields.extract_row(r, {})["vessel_type"], "Schooner")
+
+    def test_route_direction(self):
+        self.assertTrue(fields.directed("Passage London for Brest", "London", "Brest"))
+        self.assertFalse(fields.directed("Passage London for Brest", "Brest", "London"))
+        self.assertFalse(fields.directed("London for orders", "London", "orders"))
+        self.assertFalse(fields.directed("Paris to Paris", "Paris", "Paris"))
+
+    def test_cross_segment_conflict(self):
+        text = "Sank in 1879. " + ("x " * 2700) + "Sank in 1883."
+        parts = list(queues.chunks(text))
+        self.assertEqual(len(parts), 2)
+        docs = {key(text): text}
+        answers = {
+            key(t): dict(year_sunk=y, confidence=0.95)
+            for t, y in zip(parts, [1879, 1883], strict=True)
+        }
+        result = fields.proposals(answers, docs)
+        self.assertNotIn("year_sunk", result[key(text)])
+        with self.assertRaises(ValueError):
+            fields.proposals({}, docs)
+
+    def test_judge_not_free_text(self):
+        obj = judge.checks(
+            dict(
+                unsupported=["yard", "no_untrusted_key"],
+                missing=["year_built", "unsupported"],
+            ),
+            dict(shipyard="A"),
+        )
+        self.assertEqual(obj["unsupported"], {"shipyard"})
+        self.assertEqual(obj["missing"], {"year_built"})
+        self.assertEqual(obj["unsupported_unknown"], 1)
+        with self.assertRaises(ValueError):
+            judge.checks(dict(missing="bad", unsupported=[]), {})
+
+    def test_precisions(self):
+        d = pd.DataFrame(
+            dict(
+                source=["NZ_LINZ", "A"],
+                coord_precision=["chart_polygon", "exact"],
+                has_exact_coords=[True, True],
+                discovery_year=[2008, 2012],
+            )
+        )
+        out = measurements.calibrated(d)
+        self.assertFalse(out.has_exact_coords.iloc[0])
+        self.assertTrue(pd.isna(out.discovery_year.iloc[0]))
+        self.assertEqual(out.source_year.iloc[0], 2008)
+        self.assertEqual(out.discovery_year.iloc[1], 2012)
+        self.assertTrue(d.has_exact_coords.all())
+
+    def test_mirror_identity(self):
+        d = pd.DataFrame(
+            [
+                dict(
+                    rid=prefix + ":9",
+                    source_id=prefix + ":9",
+                    source="external_no_ra_kulturminner",
+                    source_url="same",
+                    name="abc",
+                    narrative=None,
+                    lat=1,
+                    lon=2,
+                    status="same",
+                    record_kind="wreck_site",
+                )
+                for prefix in ["lok", "enk"]
+            ]
+        )
+        self.assertEqual(measurements.repeats(d), {"enk:9": "lok:9"})
+        d.loc[1, "narrative"] = "distinct"
+        self.assertFalse(measurements.repeats(d))
+
+    def test_json_coordinate_control(self):
+        d = pd.DataFrame(dict(rid=["r"], lat=[1.25], lon=[2.5]))
+        with TemporaryDirectory(dir="data/interim") as tmp:
+            p = Path(tmp) / "record.json"
+            p.write_text(d.to_json(orient="records"))
+            self.assertEqual(lineage.json_records(p, d), 1)
+            p.write_text(json.dumps([dict(rid="r", lat=1.25, lon=2.6)]))
+            with self.assertRaises(ValueError):
+                lineage.json_records(p, d)
+            p.write_text('[{"rid":"r","lat":2,"lat":1.25,"lon":2.5}]')
+            with self.assertRaises(ValueError):
+                lineage.json_records(p, d)
+        with self.assertRaises(ValueError):
+            lineage.xy(d.assign(lon=2.6), d, "rid")
+
+    def test_mesh(self):
+        z = np.array([[0.1234, 0, 100], [np.nan, 3, 1]], dtype="f4")
+        raw, params = gallery.mesh(z)
+        pixels = np.frombuffer(raw, dtype="<i2").reshape(z.shape)
+        ok = pixels != params["nodata"]
+        self.assertTrue(np.array_equal(ok, np.isfinite(z)))
+        self.assertTrue(
+            np.allclose(
+                pixels[ok].astype(float) * params["scale_m"] + params["offset_m"],
+                z[ok],
+                atol=0.51 * params["scale_m"],
+            )
+        )
+
+    def test_guard(self):
+        self.assertFalse(runner.usable({"rows": 1, "accepted": 0}))
+        self.assertFalse(runner.usable({"step": 0, "completed": False}))
+        self.assertFalse(
+            runner.usable({"processed": 4, "failed": 0, "charts": 0, "ssl": 0})
+        )
+        self.assertTrue(runner.usable({"rows": 5, "accepted": 4, "seconds": 33}))
+        jobs = [dict(job="test", actual_usd="32.50")]
+        with self.assertRaises(ValueError):
+            budget.reserve(jobs, "next", "H100", 60, Decimal(".10"), Decimal(".20"))
+        with self.assertRaises(ValueError):
+            budget.reserve(jobs, "next", "CPU", 60, Decimal("1"), Decimal("2.51"))
+        budget.reserve(jobs, "next", "CPU", 60, Decimal(".1"), Decimal(".3"))
+        with self.assertRaises(ValueError):
+            budget.reserve(jobs, "next2", "CPU", 60, Decimal(".1"), Decimal(".3"))

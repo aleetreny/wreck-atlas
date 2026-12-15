@@ -138,7 +138,7 @@ def models():
     return pd.DataFrame(links.values()).sort_values("id")
 
 
-def build():
+def build(directory=DIR):
     z = np.arange(6896)
     pressure = 101325 + 1025 * 9.80665 * z
     water = np.select(
@@ -158,10 +158,10 @@ def build():
         )
     )
     for name, df in [("column", d), ("models", models())]:
-        save(df, DIR / (name + ".parquet"))
-        records(df, DIR / (name + ".json"))
+        save(df, directory / (name + ".parquet"))
+        records(df, directory / (name + ".json"))
         print(name, len(df))
-    atomic(DIR / "ships.json", json.dumps(ships(), indent=2).encode())
+    atomic(directory / "ships.json", json.dumps(ships(), indent=2).encode())
 
 
 if __name__ == "__main__":

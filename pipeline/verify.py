@@ -71,15 +71,15 @@ def verify_unlocated(orig):
         check(set(archive[col].dropna()) <= ports, "Orphan archival port")
 
 
-def verify_tiles(core):
-    c = pd.read_parquet(CORE / "clusters.parquet")
+def verify_tiles(core, directory=CORE):
+    c = pd.read_parquet(directory / "clusters.parquet")
     idx = core[core.lat.abs() <= MAX_LAT].set_index("wreck_id")
     c = c[c.lat.abs() <= MAX_LAT].set_index("h3")
     count = Counter()
     seen = set()
     ntiles = 0
     prev = -1
-    with (CORE / "wrecks.pmtiles").open("rb") as f:
+    with (directory / "wrecks.pmtiles").open("rb") as f:
         source = MmapSource(f)
         reader = Reader(source)
         meta = reader.metadata()
