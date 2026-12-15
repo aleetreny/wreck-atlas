@@ -1,6 +1,8 @@
 """Record only aggregate checks after assembling a research preview. Does not deploy."""
 
 import json
+import os
+import stat
 from decimal import Decimal
 from pathlib import Path
 
@@ -15,6 +17,23 @@ from pipeline.verify import check, verify
 
 METRICS = Path("research/audits/metrics")
 VALIDATION = WORK / "validation"
+
+
+def private_modes(path=Path("data/restricted")):
+    """Only count entries. Do not emit a path or a record if a check fails."""
+    counts = {"directories": 0, "files": 0}
+    check(path.is_dir() and path.absolute() == path.resolve(), "Unsafe private root")
+    for p in (path, *path.rglob("*")):
+        s = p.lstat()
+        is_dir = stat.S_ISDIR(s.st_mode)
+        check(
+            (is_dir or (stat.S_ISREG(s.st_mode) and s.st_nlink == 1))
+            and s.st_uid == os.getuid()
+            and stat.S_IMODE(s.st_mode) == (0o700 if is_dir else 0o600),
+            "Unsafe private permissions or link",
+        )
+        counts["directories" if is_dir else "files"] += 1
+    return counts
 
 
 def archive(source, label=None):
@@ -33,6 +52,7 @@ def archive(source, label=None):
 
 
 def run():
+    private_modes()
     grid_receipts()
     geo = json.loads(campaigns.PATH.read_bytes())
     check(geo["inputs_sha256"] == campaigns.signature(), "Outdated campaign holdouts")

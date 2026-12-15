@@ -15,6 +15,25 @@ from pipeline.validation import compare
 
 
 class PublicRelease(unittest.TestCase):
+    def test_restricted_inventory_permissions_and_links(self):
+        from pipeline.audit_release import private_modes
+
+        with TemporaryDirectory(
+            dir="data/interim" if Path("data/interim").exists() else "."
+        ) as td:
+            folder = Path(td)
+            f = folder / "fixture"
+            f.write_bytes(b"public test")
+            f.chmod(0o600)
+            self.assertEqual(private_modes(folder), {"directories": 1, "files": 1})
+            f.chmod(0o644)
+            with self.assertRaises(ValueError):
+                private_modes(folder)
+            f.chmod(0o600)
+            (folder / "alias").symlink_to(f.name)
+            with self.assertRaises(ValueError):
+                private_modes(folder)
+
     def test_metric_ship_outlines(self):
         from pipeline.abyss import ships
 
