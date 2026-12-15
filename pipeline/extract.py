@@ -333,30 +333,47 @@ def ports():
                     candidates.append("New York")
                 if r[k] == "Mumbai (Bombay)":
                     candidates.extend(["Mumbai", "Bombay"])
+                if r[k] == "Kingston Upon Hull":
+                    candidates.append("Hull")
+                if r[k] == "Jakarta":
+                    candidates.append("Batavia (Jakarta)")
                 if r[k] == "Genova":
                     candidates.append("Genoa")
                 if r[k] == "Piraievs":
                     candidates.append("Piraeus")
                 for t in candidates:
                     lookup[normport(t)].add(pid)
-    return pd.DataFrame(values), {
-        k: next(iter(ids))
-        for k, ids in lookup.items()
-        if len(ids) == 1
-        and len(k) > 2
-        and k
-        not in {
-            "NEWCASTLE",
-            "VICTORIA",
-            "SAINT JOHN",
-            "ST JOHN",
-            "KINGSTON",
-            "GEORGETOWN",
-            "SAN JOSE",
-            "ALEXANDRIA",
-            "COLUMBIA",
-        }
+    from pipeline.gazetteer import matches as match_ports
+
+    blocked = {
+        "NEWCASTLE",
+        "VICTORIA",
+        "SAINT JOHN",
+        "ST JOHN",
+        "KINGSTON",
+        "GEORGETOWN",
+        "SAN JOSE",
+        "ALEXANDRIA",
+        "COLUMBIA",
+        "PORTLAND",
+        "KINGSTOWN",
+        "HULL",
+        "DUNKIRK",
+        "BATAVIA",
+        "WARKWORTH",
+        "RAMSAY",
+        "PORT STEPHENS",
+        "KEIL",
+        "DUNGENESS",
+        "SHIELDS",
+        "CHANNEL ISLANDS",
+        "JERSEY",
+        "MALTA",
+        "WALES",
+        "PENANG",
+        "NEWHAVEN",
     }
+    return match_ports(pd.DataFrame(values), lookup, blocked)
 
 
 DEFAULT_COUNTRY = {
@@ -367,6 +384,13 @@ DEFAULT_COUNTRY = {
     "N S W": "AUSTRALIA",
     "NEW SOUTH WALES": "AUSTRALIA",
     "QUEENSLAND": "AUSTRALIA",
+    "VIC": "AUSTRALIA",
+    "UNITED STATES OF AMERICA": "UNITED STATES",
+    "UK": "UNITED KINGDOM",
+    "QUEBEC": "CANADA",
+    "NEWFOUNDLAND": "CANADA",
+    "PRINCE EDWARD ISLAND": "CANADA",
+    "NEWFOUNDLAND AND LABRADOR": "CANADA",
     "QLD": "AUSTRALIA",
     "SOUTH AUSTRALIA": "AUSTRALIA",
     "WESTERN AUSTRALIA": "AUSTRALIA",
@@ -377,14 +401,6 @@ DEFAULT_COUNTRY = {
     "USA": "UNITED STATES",
     "U S A": "UNITED STATES",
 }
-
-
-def countries(ports):
-    out = defaultdict(set)
-    for r in ports.itertuples():
-        if clean(r.name) and clean(r.country):
-            out[(normport(r.name), normport(r.country))].add(r.port_id)
-    return {key: next(iter(v)) for key, v in out.items() if len(v) == 1}
 
 
 def regional_fields(r, result, by_country):
@@ -507,9 +523,7 @@ def process():
             obj = json.loads(line)
             if obj.get("fields"):
                 responses[obj["hash"]] = obj["fields"]
-    gaz, lookup = ports()
-    by_country = countries(gaz)
-    gaz.to_parquet(WORK / "ports.parquet", index=False)
+    gaz, lookup, by_country = ports()
     d = pd.read_parquet(WORK / "observations.parquet")
     out = []
     for r in d.itertuples():
@@ -537,6 +551,9 @@ def process():
             )
         out.append(dict(rid=r.rid, **fields))
     result = pd.DataFrame(out)
+    used = set(result.origin_id.dropna()) | set(result.destination_id.dropna())
+    gaz = gaz[gaz.gazetteer.eq("WPI") | gaz.port_id.isin(used)].copy()
+    gaz.to_parquet(WORK / "ports.parquet", index=False)
     for k in ["engine_hp", "year_built", "lives_lost"]:
         result[k] = result[k].astype("Int32")
     result.to_parquet(WORK / "fields.parquet", index=False, compression="zstd")

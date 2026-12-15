@@ -14,6 +14,7 @@ FIXED = {
         "clusters.parquet",
         "credits.json",
         "gallery.parquet",
+        "gallery.json",
         "globalwrecks.duckdb",
         "globalwrecks.parquet",
         "globalwrecks.geo.parquet",
@@ -32,6 +33,7 @@ FIXED = {
         "models.parquet",
         "ships.json",
     },
+    "context_by_sa": {"ports.geo.parquet", "routes.geo.parquet"},
     "satellites": {
         "wikidata.parquet",
         "mass_by_sa.parquet",
@@ -65,13 +67,17 @@ def permitted(entries):
     }
     allowed.add("gallery/index.json")
     for item in entries:
+        directory = item.get("directory", "gallery")
+        if directory not in {"gallery", "gallery_fl"}:
+            raise ValueError("Unrecognized gallery batch")
+        allowed.add(directory + "/index.json")
         if item["chart_context_only"] is not True:
             raise ValueError("Non-chart gallery entry")
         for key, suffix in [("cog", ".tif"), ("png", ".png"), ("profile", ".json")]:
             name = item[key]
-            path = Path("gallery", name)
+            path = Path(directory, name)
             if (
-                path.parent != Path("gallery")
+                path.parent != Path(directory)
                 or path.suffix != suffix
                 or path.as_posix() in allowed
             ):
