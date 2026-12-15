@@ -2,6 +2,8 @@
 
 Ejecutar en la raíz del repositorio. Los scripts de este documento no publican contenido. Las métricas científicas y sus límites se documentan en [las auditorías](../research/audits/). El [contrato](../docs/FRONTEND_DATA_CONTRACT.md) describe el formato de lectura. La reproducción exacta requiere conservar el corte de datos y las versiones de los modelos localmente. Los portales cambian y Git omite las copias, rásteres, pesos y datos sensibles.
 
+**La entrega en uso es la [fase 1B](phase1b/README.md).** Las instrucciones que siguen reproducen el corte histórico 1A. El lector MLX, la publicación y el ajuste anteriores quedan fuera de la ejecución actual.
+
 ## Entorno local
 
 El contraste con NOAA y la transcripción de Alaska necesitan `pdftotext` de Poppler, probado con 26.12.0. El cálculo se verificó en macOS Apple Silicon con CPython 3.12.14. Las dependencias directas tienen versiones fijadas. La instalación auxiliar evita modificar el entorno científico compartido. En una instalación limpia, instalar todas las dependencias listadas en un entorno separado. En el entorno ya preparado basta con establecer las variables.
