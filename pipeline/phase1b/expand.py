@@ -60,7 +60,8 @@ def unified():
 def remaining(stage, suffix, retries=1):
     """Resume a prefix and allow bounded retries of transient transport errors only."""
     requested, attempted, failed, terminal = {}, Counter(), {}, set()
-    for part in ("pilot", "main"):
+    parts = ("sample", "extended") if stage == "bag" else ("pilot", "main")
+    for part in parts:
         stream = lines(ROOT / f"{stage}-{part}.gz")
         header = next(stream)
         for row in stream:

@@ -11,7 +11,7 @@ from pipeline.phase1b.queues import lines
 
 
 def totals(stage, require_complete=True):
-    parts = ["pilot", "main"]
+    parts = ["sample", "extended"] if stage == "bag" else ["pilot", "main"]
     if stage == "blue" and (ROOT / "blue-unified.gz").exists():
         parts.append("unified")
     requested = {}
