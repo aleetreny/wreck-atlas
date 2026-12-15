@@ -54,11 +54,91 @@ def feature_table(d):
     )
     enc = x.src.eq("ENC")
     x.loc[enc, "src"] = d.loc[enc, "source_id"].str.split("_").str[0]
+    x["single_pos"] = ~x.duplicated(["src", "lat", "lon"], keep=False) & ~x.src.isin(
+        ["DARMC", "NRHE", "NMRW"]
+    )
     for i, (a, b) in enumerate([(0, 0), (0, 0.5), (0.5, 0), (0.5, 0.5)]):
         x["area" + str(i)] = np.floor(x.lat * 20 + a).astype(
             "int64"
         ) * 20000 + np.floor(x.lon * 10 + b).astype("int64")
     return x.reset_index(drop=True)
+
+
+def exclusive_level(model, train):
+    """Split the <=12 m level without multiplying correlated spatial evidence.
+
+    Estimate the exact-position component on non-held-out sources only. Shift
+    controls estimate chance coincidences at a coordinate precision of 1e-7°.
+    The estimate is a sensitivity scenario, not calibrated truth.
+    """
+    from scipy.spatial import cKDTree
+
+    eligible = train[
+        train.src.isin(
+            [
+                "AWOIS",
+                "UKHO",
+                "INFOMAR",
+                "approach",
+                "berthing",
+                "coastal",
+                "general",
+                "harbour",
+                "overview",
+            ]
+        )
+    ]
+    n_pairs = (len(eligible) ** 2 - int((eligible.src.value_counts() ** 2).sum())) // 2
+    coords = eligible[["lat", "lon"]].to_numpy()
+    a, b = np.radians(coords.T)
+    xyz = np.stack([np.cos(a) * np.cos(b), np.cos(a) * np.sin(b), np.sin(a)], axis=1)
+    i, j = cKDTree(xyz).query_pairs(12 / 6371004.4, output_type="ndarray").T
+    src = eligible.src.to_numpy()
+    keep = eligible.single_pos.to_numpy()
+    other = src[i] != src[j]
+    exact = (coords[i] == coords[j]).all(axis=1) & keep[i] & keep[j] & other
+    delta = np.rint((coords[i] - coords[j]) * 1e7).astype(int)
+    offsets = np.array(
+        [(a, b) for a in range(-50, 51, 10) for b in range(-50, 51, 10) if a or b]
+    )
+    control = sum(
+        int(((delta == offset).all(axis=1) & other & keep[i] & keep[j]).sum())
+        for offset in offsets
+    )
+    levels = next(
+        c for c in model["comparisons"] if c["output_column_name"] == "lat_lon"
+    )["comparison_levels"]
+    near = levels[1]
+    freq = float(exact.sum() + 1) / (int(other.sum()) + 2)
+    m = freq * near["m_probability"]
+    u = min(
+        near["u_probability"] * 0.99, max(1e-10, (control + 3) / len(offsets) / n_pairs)
+    )
+    near["m_probability"] -= m
+    near["u_probability"] -= u
+    levels.insert(
+        1,
+        dict(
+            sql_condition="single_pos_l AND single_pos_r AND lat_l = lat_r AND lon_l = lon_r",
+            label_for_charts="Exclusive exact coordinates",
+            m_probability=m,
+            u_probability=u,
+        ),
+    )
+    (WORK / "position_controls.json").write_text(
+        json.dumps(
+            dict(
+                training_pairs=n_pairs,
+                near=int(other.sum()),
+                unique_exact=int(exact.sum()),
+                offsets=len(offsets),
+                controls=control,
+                m=m,
+                u=u,
+            ),
+            indent=2,
+        )
+    )
 
 
 def score(x, held):
@@ -123,6 +203,8 @@ def score(x, held):
                 rec[k] = v / sum(vals)
     fitted.pop("linker_uid", None)
     fitted["linker_uid"] = "atlas_links"
+    (WORK / "splink_base.json").write_text(json.dumps(fitted, indent=2))
+    exclusive_level(fitted, x[~held])
     (WORK / "splink.json").write_text(json.dumps(fitted, indent=2) + "\n")
     link = Linker(api.register(x, dataset_display_name="predict"), fitted)
     pairs = link.inference.predict().as_pandas_dataframe()
@@ -143,7 +225,7 @@ def distance(lat1, lon1, lat2, lon2):
     )
 
 
-def cluster(x, p):
+def cluster(x, p, official=None):
     p = p.copy()
     p["metres"] = distance(p.lat_l, p.lon_l, p.lat_r, p.lon_r)
     p["named"] = p.nm_l.notna() & p.nm_r.notna()
@@ -165,9 +247,25 @@ def cluster(x, p):
         ["conflict", "splink", "chart", "name"],
         default="unresolved",
     )
-    candidates = p[p.rule.isin(["splink", "chart", "name"])].sort_values(
-        ["match_probability", "metres", "unique_id_l", "unique_id_r"],
-        ascending=[False, True, True, True],
+    # With multiple unnamed wrecks at one reported location, ordering IDs is not evidence.
+    ambiguous = p.loc[colocated & ~date_conflict]
+    unresolved = ambiguous.duplicated(
+        ["unique_id_l", "src_r"], keep=False
+    ) | ambiguous.duplicated(["unique_id_r", "src_l"], keep=False)
+    p.loc[unresolved[unresolved].index, "rule"] = "ambiguous"
+    p["official"] = False
+    if official is not None:
+        left = p.unique_id_l.map(official)
+        right = p.unique_id_r.map(official)
+        known = left.notna() & right.notna()
+        p.loc[known, "rule"] = "conflict"
+        p.loc[known & left.eq(right) & ~date_conflict & p.metres.le(4), "rule"] = (
+            "official"
+        )
+        p["official"] = p.rule.eq("official")
+    candidates = p[p.rule.isin(["splink", "chart", "name", "official"])].sort_values(
+        ["official", "match_probability", "metres", "unique_id_l", "unique_id_r"],
+        ascending=[False, False, True, True, True],
     )
     groups = {uid: {uid} for uid in x.unique_id}
     attrs = x.set_index("unique_id").to_dict(orient="index")
@@ -178,6 +276,11 @@ def cluster(x, p):
             continue
         merged = a | b
         if len({attrs[i]["src"] for i in merged}) != len(merged):
+            continue
+        if (
+            official is not None
+            and len({official[i] for i in merged if i in official}) > 1
+        ):
             continue
         years = [attrs[i]["yr"] for i in merged if pd.notna(attrs[i]["yr"])]
         if years and max(years) - min(years) > 1:
@@ -214,7 +317,16 @@ def run():
         d.source.eq("HERITAGE") & d.original_id.str.fullmatch("W[0-9]+", na=False)
     )
     p = score(x, held)
-    roots, p = cluster(x, p)
+    # Freeze probabilistic results before applying authoritative crosswalks to production.
+    before, blind = cluster(x, p)
+    d["blind_anchor"] = d.rid.map(before)
+    official = {
+        r.rid: (r.original_id if r.source == "HERITAGE" else r.source_id)
+        for r in d[held].itertuples()
+    }
+    roots, p = cluster(x, p, official)
+    p["blind_cluster"] = blind.same_cluster
+    p["blind_rule"] = blind.rule
     d["anchor"] = d.rid.map(roots)
     d["wreck_id"] = d.anchor.map(
         lambda s: "gw_" + hashlib.sha256(s.encode()).hexdigest()[:20]

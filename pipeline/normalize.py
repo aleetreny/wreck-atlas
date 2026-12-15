@@ -145,6 +145,8 @@ def row(src, ident, lat, lon, **attributes):
         "loss_date",
         "tonnage_type",
     ]:
+        if key == "status" and str(rec[key]).casefold() == "wreck":
+            continue
         rec[key] = clean(rec[key])
     return rec
 
@@ -449,6 +451,11 @@ def enrichment():
             continue
         body = RAW / "mass" / (str(r["id"]) + ".json")
         item = json.loads(body.read_bytes()) if body.is_file() else {}
+        if item and (
+            str(item["id"]) != str(r["id"])
+            or "CC BY-SA 4.0" not in item["license"]["title"]
+        ):
+            raise ValueError("MaSS identifier or rights changed")
         yield row(
             "MASS",
             r["id"],
@@ -474,8 +481,12 @@ def extra():
             r["DD_Lat"],
             r["DD_Long"],
             name=r["Wreck_Name"],
-            narrative=r["Description"],
-            position_quality=r["Source_of_Co_ordinate"],
+            narrative=None
+            if (r["Description"] or "").startswith(
+                "We regret that we are unable to supply descriptive details"
+            )
+            else r["Description"],
+            provider=clean(r["Source_of_Co_ordinate"]),
             year_sunk=r["Date_of_Loss_Year_Only"],
             loss_date=r["Date_of_Loss"],
             ship_type=r["Classification"],
@@ -564,6 +575,12 @@ def build():
     frame.loc[nameless, "name"] = None
     secondary = frame.provider.str.contains(r"wrecksite|gmwd", case=False, na=False)
     frame.loc[secondary, "exclusion"] = "third_party"
+    # A citation in an authority's text does not determine the authority's position.
+    # Do not derive public fields from those excerpts.
+    frame["text_withheld"] = frame.narrative.str.contains(
+        r"wrecksite|gmwd", case=False, na=False
+    )
+    frame.loc[frame.text_withheld, "narrative"] = None
     coords = (
         frame.lat.between(-90, 90)
         & frame.lon.between(-180, 180)

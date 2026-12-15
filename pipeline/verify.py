@@ -1,0 +1,211 @@
+"""Independently decode every vector tile and check joins, lineage and published coordinates."""
+
+import gzip
+import json
+import subprocess
+from collections import Counter
+
+import duckdb
+import geopandas as gpd
+import numpy as np
+import pandas as pd
+from mapbox_vector_tile.Mapbox.vector_tile_pb2 import tile
+from pmtiles.reader import MmapSource, Reader, all_tiles
+
+from pipeline.bundle import MANIFEST, inventory
+from pipeline.product import BUNDLES, CORE, OUT, WORK, approved
+from pipeline.tiles import EXTENT, LAYERS, MAX_LAT, project
+
+
+def check(ok, label):
+    if not ok:
+        raise ValueError(label)
+
+
+def verify_tiles(core):
+    c = pd.read_parquet(CORE / "clusters.parquet")
+    idx = core[core.lat.abs() <= MAX_LAT].set_index("wreck_id")
+    c = c[c.lat.abs() <= MAX_LAT].set_index("h3")
+    count = Counter()
+    seen = set()
+    ntiles = 0
+    prev = -1
+    with (CORE / "wrecks.pmtiles").open("rb") as f:
+        source = MmapSource(f)
+        reader = Reader(source)
+        meta = reader.metadata()
+        check(
+            {d["id"] for d in meta["vector_layers"]} == set(LAYERS),
+            "PMTiles layer list",
+        )
+        for (z, x, y), data in all_tiles(source):
+            ntiles += 1
+            if z != prev:
+                check(z == prev + 1, "Zoom gap")
+                prev = z
+                seen.clear()
+                want = {}
+
+                def expected(frame, key, attr):
+                    xs, ys = project(frame.lat.to_numpy(), frame.lon.to_numpy(), z)
+                    for k, a, b, v in zip(frame.index, xs, ys, frame[attr]):
+                        want[(key, k)] = (a, b, v)
+
+                if z >= 6:
+                    for i in [1, 2, 3]:
+                        expected(idx[idx.tier.eq(i)], f"tier{i}", "kind")
+                else:
+                    expected(c[c.resolution.eq([1, 1, 2, 3, 4, 5][z])], "clusters", "n")
+                if z >= 4:
+                    expected(c[c.cemetery], "cemeteries", "n")
+                count["expected"] += len(want)
+            t = tile.FromString(gzip.decompress(data))
+            for layer in t.layers:
+                check(
+                    layer.extent == EXTENT
+                    and list(layer.keys) == list(LAYERS[layer.name][2]),
+                    "Layer metadata",
+                )
+                values = [
+                    v.string_value if v.HasField("string_value") else v.uint_value
+                    for v in layer.values
+                ]
+                for ft in layer.features:
+                    check(
+                        ft.type == 1
+                        and len(ft.geometry) == 3
+                        and ft.geometry[0] == 9
+                        and len(ft.tags) == 4
+                        and ft.tags[0] == 0
+                        and ft.tags[2] == 1,
+                        "MVT geometry or fields",
+                    )
+                    key = (layer.name, values[ft.tags[1]])
+                    check(
+                        key not in seen and key in want,
+                        "Unapproved or duplicate feature",
+                    )
+                    seen.add(key)
+                    a, b, v = want[key]
+                    check(
+                        (a // EXTENT, b // EXTENT) == (x, y)
+                        and ft.geometry[1] == 2 * (a % EXTENT)
+                        and ft.geometry[2] == 2 * (b % EXTENT)
+                        and values[ft.tags[3]] == v,
+                        "Projection or attribute mismatch",
+                    )
+                    count["actual"] += 1
+    check(prev == 12 and count["actual"] == count["expected"], "Incomplete pyramid")
+    return ntiles, count["actual"]
+
+
+def verify():
+    check(
+        not subprocess.check_output(
+            [
+                "git",
+                "ls-files",
+                "data/restricted",
+                "data/raw",
+                "data/processed",
+                "data/interim",
+            ]
+        ),
+        "Tracked data",
+    )
+    for p in [
+        "data/restricted/test",
+        "data/raw/test",
+        "data/interim/test",
+        "data/processed/test",
+    ]:
+        check(
+            subprocess.run(["git", "check-ignore", "-q", p]).returncode == 0,
+            "Git exposure",
+        )
+    inv = json.loads(MANIFEST.read_bytes())
+    check(inv == inventory(), "Manifest differs from assets")
+    d = pd.read_parquet(WORK / "linked.parquet")
+    approved(d)
+    obs = pd.read_parquet(CORE / "observations.parquet")
+    core = pd.read_parquet(CORE / "globalwrecks.parquet")
+    orig = pd.read_parquet(WORK / "observations.parquet").set_index("rid")
+    check(
+        set(obs.rid) == set(orig[orig.exclusion.isna()].index) == set(d.rid)
+        and obs.rid.is_unique,
+        "Membership drift",
+    )
+    check(
+        core.wreck_id.is_unique and set(core.wreck_id) == set(obs.wreck_id),
+        "Entity count",
+    )
+    check(
+        np.array_equal(
+            core[["lat", "lon"]].to_numpy(),
+            orig.loc[core.anchor, ["lat", "lon"]].to_numpy(),
+        ),
+        "Non-catalogue coordinates",
+    )
+    allowed = obs.set_index("rid").wreck_id.to_dict()
+    bases = {group[0] for group in BUNDLES}
+    for w, a, raw in core[["wreck_id", "anchor", "lineage"]].itertuples(
+        index=False, name=None
+    ):
+        m = json.loads(raw)
+        check(
+            set(m) <= bases
+            and allowed[a] == w
+            and all(allowed[k] == w for k in m.values()),
+            "Lineage crossed entity boundary",
+        )
+    geo = gpd.read_parquet(CORE / "globalwrecks.geo.parquet")
+    check(
+        geo.crs.to_epsg() == 4326
+        and np.array_equal(geo.geometry.x, core.lon)
+        and np.array_equal(geo.geometry.y, core.lat)
+        and geo.wreck_id.equals(core.wreck_id),
+        "GeoParquet mismatch",
+    )
+    with duckdb.connect(str(CORE / "globalwrecks.duckdb"), read_only=True) as con:
+        for root in [CORE, OUT / "abyss"]:
+            for p in root.glob("*.parquet"):
+                if p.name.endswith(".geo.parquet"):
+                    continue
+                check(
+                    con.execute(f'SELECT count(*) FROM "{p.stem}"').fetchone()[0]
+                    == inv["files"][str(p.relative_to(OUT))]["rows"],
+                    "DuckDB row count",
+                )
+        n = con.execute(
+            "SELECT count(*) FROM routes JOIN globalwrecks USING(wreck_id) JOIN ports a ON a.port_id=routes.origin_id JOIN ports b ON b.port_id=routes.destination_id WHERE a.port_id<>b.port_id"
+        ).fetchone()[0]
+        check(
+            n
+            == len(json.loads((CORE / "routes.json").read_bytes()))
+            == con.execute("SELECT count(*) FROM routes").fetchone()[0],
+            "Orphan route",
+        )
+        check(
+            con.execute("SELECT count(*) FROM duckdb_indexes()").fetchone()[0] >= 12,
+            "Missing indexes",
+        )
+    col = pd.read_parquet(OUT / "abyss/column.parquet")
+    check(
+        np.array_equal(col.depth_m, np.arange(6896))
+        and col.pressure_abs_pa.is_monotonic_increasing,
+        "Column",
+    )
+    z, features = verify_tiles(core)
+    print(
+        dict(
+            entities=len(core),
+            observations=len(obs),
+            routes=n,
+            tiles=z,
+            features=features,
+        )
+    )
+
+
+if __name__ == "__main__":
+    verify()

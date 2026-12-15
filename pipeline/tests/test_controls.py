@@ -100,3 +100,85 @@ class TextRegression(TestCase):
             (r["origin_port"], r["destination_port"]), ("LIVERPOOL", "LE HAVRE")
         )
         self.assertEqual(r["cause_primary"], "grounding")
+
+
+class ReleaseChecks(TestCase):
+    def test_layers(self):
+        import pandas as pd
+
+        from pipeline.normalize import row
+        from pipeline.product import approved
+
+        base = row("NMRW", "a", 40, -2, status="Wreck")
+        self.assertEqual(base["status"], "Wreck")
+        obs = pd.DataFrame(
+            [dict(base, rid="NMRW:a", anchor="NMRW:a", wreck_id="one", is_anchor=True)]
+        )
+        approved(obs)
+        for field, value in [
+            ("license", "CC-BY-SA-4.0"),
+            ("license", "ODbL"),
+            ("source", "MASS"),
+            ("source", "candidate"),
+            ("exclusion", "third_party"),
+            ("lat", 91),
+            ("is_anchor", False),
+        ]:
+            with self.assertRaises(ValueError):
+                approved(obs.assign(**{field: value}))
+
+    def test_matching(self):
+        import pandas as pd
+
+        from pipeline.link import cluster, feature_table
+        from pipeline.validation import metrics
+
+        x = pd.DataFrame(
+            dict(
+                source=["UKHO", "AWOIS", "AWOIS"],
+                source_id=["1", "2", "3"],
+                rid=["UKHO:1", "AWOIS:2", "AWOIS:3"],
+                lat=12.0,
+                lon=21.0,
+                depth_m=42.0,
+                year_sunk=1942,
+                name=None,
+            )
+        )
+        ft = feature_table(x)
+        self.assertEqual(int(ft.single_pos.sum()), 1)
+        p = (
+            ft.iloc[:1]
+            .merge(ft.iloc[1:], how="cross", suffixes=("_l", "_r"))
+            .assign(match_probability=0.2, gamma_nm=-1)
+        )
+        roots, p = cluster(ft, p)
+        self.assertEqual(len(set(roots.values())), 3)
+        self.assertTrue(p.rule.eq("ambiguous").all())
+        self.assertAlmostEqual(metrics(6, 3, 1)["f1"], 0.75)
+        self.assertIsNone(metrics(0, 0, 0)["f1"])
+
+    def test_pressure_and_profiles(self):
+        from pipeline.abyss import ships
+
+        for vessel in ships():
+            xy = vessel["schematic_outline_m"]
+            self.assertEqual(xy[0], xy[-1])
+            self.assertAlmostEqual(max(x for x, _ in xy), vessel["length_m"])
+            self.assertAlmostEqual(
+                2 * max(y for _, y in xy), vessel["beam_m"], places=3
+            )
+
+    def test_mvt(self):
+        import gzip
+
+        import mapbox_vector_tile
+
+        from pipeline.tiles import encode
+
+        t = mapbox_vector_tile.decode(
+            gzip.decompress(encode({"tier1": [(4, 71, ("gw_test", "hydrographic"))]}))
+        )
+        f = t["tier1"]["features"][0]
+        self.assertEqual(f["properties"]["wreck_id"], "gw_test")
+        self.assertEqual(f["geometry"]["coordinates"], [4, 4096 - 71])

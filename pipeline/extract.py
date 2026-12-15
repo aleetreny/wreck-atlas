@@ -33,7 +33,7 @@ ROUTE = re.compile(
     + PORT
     + r") +(?:BOUND +)?(?:FOR|TO) +("
     + PORT
-    + r")(?=[.;:,(]|$| +(?:VIA|IN |WITH|WAS|WH[AIE]|CARRY|SANK|AND |UNDER|STRUCK|WHEN|LOADED|ON |AT |DURING|HAVING|CARGO|& |SHE |THEN ))"
+    + r")(?=[.;:,(]|$| +(?:VIA|IN (?!FURNESS|MAKERFIELD)|WITH|WAS|WH[AIE]|CARRY|SANK|AND |UNDER|STRUCK|WHEN|LOADED|ON |AT |DURING|HAVING|CARGO|& |SHE |THEN ))"
 )
 BAD_PORT = re.compile(
     r"\b(?:UNKNOWN|UNSPECIFIED|SEA|OFF|GROUND[S]?|FISHING|TRIALS|ORDER[S]?|HOME|WATER[S]?|DESTINATION|ANOTHER|PORTS|PATROL|TRAINING|DUTY|TOW|RETURN|RESCUE|BALLAST|POSITION|WRECK|CARGO|HARBOUR ENTRANCE|NORTH ATLANTIC)\b"
@@ -51,9 +51,9 @@ ATTACK = re.compile(
 )
 CAUSES = {
     "grounding": r"RAN (?:HARD )?AGROUND|GROUNDED|STRAND(?:ED|ING)|STRUCK (?:A |THE )?(?:REEF|ROCK|SHOAL|SANDBANK)|WENT ASHORE",
-    "collision": r"COLLI(?:SION|DED)|RAMMED|RUN DOWN BY|STRUCK BY (?:SS|MV|HMS|ANOTHER)",
+    "collision": r"COLLI(?:SION|DED)|RAMMED|R(?:AN|UN) DOWN (?:AND SUNK )?BY|STRUCK BY (?:SS|MV|HMS|ANOTHER)",
     "storm": r"STORM|GALE|TYPHOON|HURRICANE|BAD WEATHER|HEAVY WEATHER|H[E]?AVY SEAS|FOUL WEATHER|CYCLONE",
-    "fire": r"CAUGHT FIRE|FIRE BROKE OUT|ON FIRE|BURNT OUT|BURNED OUT|DESTROYED BY FIRE|FIRE ON BOARD",
+    "fire": r"CAUGHT FIRE|CAUGHT ALIGHT|FIRE BROKE OUT|ON FIRE|BURNT OUT|BURNED OUT|DESTROYED BY FIRE|FIRE ON BOARD",
     "mine": r"MINED|(?:HIT|STRUCK|STRIKING|EXPLODED|SUNK BY|DET[O]?NATED) (?:ON |BY )?(?:A |AN |FLOATING |GERMAN |ENEMY |CONTACT |MAGNETIC )*MINE|MINE EXPLOSION",
     "torpedo": r"TORPEDOED|STRUCK BY (?:A )?TORPEDO|SUNK BY (?:A )?TORPEDO",
     "air_attack": r"(?:BOMBED|ATTACKED|SUNK|DAMAGED|STRAFED) BY (?:AN? |GERMAN |BRITISH |ALLIED |ENEMY |JAPANESE |ITALIAN |US |RUSSIAN )*(?:AIRCRAFT|PLANE[S]?|BOMBER[S]?)|AIR (?:RAID|ATTACK)|AERIAL BOMB(?:ING)?",
@@ -143,12 +143,22 @@ def extract(r, reader=None):
         put("shipyard", yard[1].rstrip("."), yard[0])
         if (
             not re.search(
-                r"\b(?:TIME|OWNED|LOSS|LTD|LIMITED|CO|COMPANY|CORP|INC|SONS?|ENGINE|BOILER|SHAFT|STEEL|IRON|CREW|TWO|HULL OF|STEAM|WORKS)\b",
+                r"\b(?:TIME|OWNED|LOSS|LTD|LIMITED|CO|COMPANY|CORP|INC|SONS?|ENGINE|BOILER|SHAFT|STEEL|IRON|CREW|TWO|HULL OF|STEAM|WORKS|TAKEN|OVER|SOLD|FITTED|LAUNCHED|HER|SINGLE|DOUBLE|ORIGINALLY|REBUILT|REPAIRED|LATER|MASTER|CAPTAIN|RENAMED|PROPULSION)\b",
                 yard[2],
             )
             and len(yard[2]) >= 3
         ):
             put("build_city", yard[2], yard[0])
+    else:
+        yard_only = re.search(
+            r"\bBUILT\b[^.;]{0,38}?\bBY +([A-ZÀ-Ž0-9’'&. /-]{2,64}?)(?=\.(?: |$)|$)",
+            construction,
+        )
+        if yard_only and re.search(
+            r"(?:LTD|LIMITED|CO|SONS?|BROS?|COMPANY|SHIPBUILDERS?|YARD|WORKS|SHIPBUILDING|WOLFF)$",
+            yard_only[1],
+        ):
+            put("shipyard", yard_only[1], yard_only[0])
     owner = OWNER.search(text)
     if owner:
         put("owner", owner[1].strip(), owner[0])
@@ -315,7 +325,22 @@ def ports():
                 for t in candidates:
                     lookup[normport(t)].add(pid)
     return pd.DataFrame(values), {
-        k: next(iter(ids)) for k, ids in lookup.items() if len(ids) == 1 and len(k) > 2
+        k: next(iter(ids))
+        for k, ids in lookup.items()
+        if len(ids) == 1
+        and len(k) > 2
+        and k
+        not in {
+            "NEWCASTLE",
+            "VICTORIA",
+            "SAINT JOHN",
+            "ST JOHN",
+            "KINGSTON",
+            "GEORGETOWN",
+            "SAN JOSE",
+            "ALEXANDRIA",
+            "COLUMBIA",
+        }
     }
 
 

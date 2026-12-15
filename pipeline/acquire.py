@@ -230,6 +230,14 @@ def collect():
         "hes": lambda: fetch("scotland.zip", HES),
         "wales": lambda: arc("wales", NMRW, "site_type LIKE '%WRECK%'"),
         "wiid": lambda: arc("wiid", WIID),
+        "royal_navy": lambda: fetch(
+            "royal_navy.pdf",
+            "https://www.3hconsulting.com/research/royalnavyshipwecks.pdf",
+        ),
+        "lic_heritage": lambda: fetch(
+            "license/heritage.xml",
+            "https://emodnet.ec.europa.eu/geonetwork/srv/api/records/e965088b-a265-4517-84df-c49b156af8a7/formatters/xml",
+        ),
         "marine": lambda: fetch(
             "marine.geojson",
             "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_10m_geography_marine_polys.geojson",

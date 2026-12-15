@@ -1,0 +1,335 @@
+"""Audits with distinct scopes: external identifiers, independent reader, blind hand review."""
+
+import json
+from itertools import combinations
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from scipy.spatial import cKDTree
+
+from pipeline.acquire import atomic, sha
+from pipeline.extract import FIELDS, extract
+from pipeline.llm import VERSION, key
+from pipeline.normalize import WORK, clean
+from pipeline.product import CORE
+
+CHECKS = WORK / "validation"
+HEAD = [
+    "year_built",
+    "cause_primary",
+    "propulsion_type",
+    "origin_port",
+    "destination_port",
+]
+SEED = 1532257
+
+
+def metrics(tp, fp, fn):
+    tp, fp, fn = map(int, [tp, fp, fn])
+    return dict(
+        tp=tp,
+        fp=fp,
+        fn=fn,
+        precision=tp / (tp + fp) if tp + fp else None,
+        recall=tp / (tp + fn) if tp + fn else None,
+        f1=2 * tp / (2 * tp + fp + fn) if 2 * tp + fp + fn else None,
+    )
+
+
+def crosswalk(d, p):
+    heritage = d[
+        d.source.eq("HERITAGE") & d.original_id.str.fullmatch("W[0-9]+", na=False)
+    ].set_index("rid")
+    wiid = d[d.source.eq("WIID")].set_index("rid")
+    expected = set(heritage.original_id) & set(wiid.source_id)
+    if not heritage.original_id.is_unique or not wiid.source_id.is_unique:
+        raise ValueError("Ambiguous official reference")
+    a = p[p.unique_id_l.isin(heritage.index) & p.unique_id_r.isin(wiid.index)]
+    truth = a.unique_id_l.map(heritage.original_id).eq(
+        a.unique_id_r.map(wiid.source_id)
+    )
+    result = dict(
+        expected=len(expected), blocked=len(a), blocked_positive=int(truth.sum())
+    )
+    hit = a.match_probability >= 0.95
+    n = int((truth & hit).sum())
+    result["splink_at_095"] = metrics(n, hit.sum() - n, len(expected) - n)
+    # One-to-one conditional score within each catalogue pair. Reject tied maxima.
+    at = a.loc[hit].copy()
+    mutual = pd.Series(True, index=at.index)
+    for side in ["unique_id_l", "unique_id_r"]:
+        top = at.match_probability.eq(
+            at.groupby(side).match_probability.transform("max")
+        )
+        mutual &= top & top.groupby(at[side]).transform("sum").eq(1)
+    n = int(truth[at.index[mutual]].sum())
+    result["splink_mutual_095"] = metrics(n, mutual.sum() - n, len(expected) - n)
+    for name, col in [
+        ("blind_hybrid", "blind_anchor"),
+        ("production_includes_ids", "anchor"),
+    ]:
+        merged = heritage[[col, "original_id"]].merge(wiid[[col, "source_id"]], on=col)
+        n = int(merged.original_id.eq(merged.source_id).sum())
+        result[name] = metrics(n, len(merged) - n, len(expected) - n)
+    return result
+
+
+def draw(df, n):
+    if len(df) < n:
+        raise ValueError(f"Insufficient stratum {len(df)} < {n}")
+    return df.sample(n, random_state=SEED)
+
+
+def sample(d, p):
+    t = (
+        d.dropna(subset=["narrative"])
+        .sort_values("rid")
+        .drop_duplicates("narrative")
+        .copy()
+    )
+    # Keep the manually inspected development packet out of further review.
+    development = Path("pipeline/tests/development_hashes.txt")
+    t = t[~t.narrative.map(key).isin(development.read_text().splitlines())].copy()
+    t["band"] = pd.cut(t.narrative.str.len(), [0, 120, 350, np.inf], labels=False)
+    chunks = []
+    for src, n in [("UKHO", 300), ("AWOIS", 200), ("WIID", 50), ("HERITAGE", 50)]:
+        u = t[t.source.eq(src)]
+        each = min(n // 3, int(u.band.value_counts().min()))
+        selected = pd.concat([draw(gr, each) for _, gr in u.groupby("band")])
+        chunks.extend([selected, draw(u.drop(index=selected.index), n - len(selected))])
+    texts = pd.concat(chunks).sample(frac=1, random_state=SEED)
+    texts = texts[["rid", "narrative", "ship_type", "year_sunk", "cargo", "band"]]
+    texts["sample_id"] = [key(r.rid + "|" + r.narrative) for r in texts.itertuples()]
+    eligible = p[p.metres.le(2000)].copy()
+    eligible["family"] = np.select(
+        [
+            (eligible.src_l.eq("AWOIS") & eligible.src_r.eq("UKHO")),
+            eligible.src_l.eq("AWOIS"),
+            eligible.src_l.eq("UKHO") | eligible.src_r.eq("UKHO"),
+        ],
+        ["uk_us", "us", "uk"],
+        default="other",
+    )
+    eligible["band"] = pd.cut(eligible.metres, [-1, 20, 150, 500, 2000], labels=False)
+    pairs = []
+    for _, part in eligible.groupby("family"):
+        selected = pd.concat(
+            [draw(gr, min(62, len(gr))) for _, gr in part.groupby("band")]
+        )
+        pairs.extend(
+            [selected, draw(part.drop(index=selected.index), 250 - len(selected))]
+        )
+    pairs = pd.concat(pairs).sample(frac=1, random_state=SEED)[
+        ["unique_id_l", "unique_id_r", "metres", "family", "band"]
+    ]
+    for side in ["l", "r"]:
+        cols = [
+            "name",
+            "year_sunk",
+            "depth_m",
+            "ship_type",
+            "position_quality",
+            "narrative",
+        ]
+        pairs = pairs.join(
+            d.set_index("rid")[cols].add_suffix("_" + side), on="unique_id_" + side
+        )
+    pairs["sample_id"] = [
+        key(
+            json.dumps(
+                [None if pd.isna(x) else str(x) for x in row], ensure_ascii=False
+            )
+        )
+        for row in pairs.itertuples(index=False, name=None)
+    ]
+    for label, df in [("pairs", pairs), ("narratives", texts)]:
+        if not df.sample_id.is_unique:
+            raise ValueError("Duplicated unit")
+        path = CHECKS / f"{label}.jsonl"
+        data = df.to_json(orient="records", lines=True, force_ascii=False).encode()
+        # Version by content. A later rebuild must never overwrite a submitted annotation.
+        dest = CHECKS / (label + "-" + key(data.decode())[:12] + ".jsonl")
+        if not dest.exists():
+            atomic(dest, data)
+        atomic(path, data)
+    return pairs, texts
+
+
+def compare(ref, results, fields):
+    out = {}
+    for col in fields:
+
+        def norm(s):
+            v = clean(s)
+            return v.upper().strip() if v else ""
+
+        a = ref[col].map(norm)
+        b = results[col].map(norm)
+        match = a.eq(b) & a.ne("")
+        out[col] = metrics(
+            match.sum(), b.ne("").sum() - match.sum(), a.ne("").sum() - match.sum()
+        )
+    return out
+
+
+def reader_stats(d, texts):
+    raw = WORK / f"reader-{VERSION}.jsonl"
+    hashes = pd.read_parquet(WORK / "text_index.parquet").set_index("rid").text_hash
+    current = set(hashes)
+    responses = {}
+    for line in raw.open():
+        if not line.endswith("\n"):
+            break
+        obj = json.loads(line)
+        if obj["hash"] in current:
+            responses[obj["hash"]] = obj
+    valid = {k: r["fields"] for k, r in responses.items() if r.get("fields")}
+    subset = d[d.rid.isin(texts.rid) & d.rid.map(hashes).isin(valid)]
+    ref = pd.DataFrame([valid[hashes[r]] for r in subset.rid], columns=HEAD)
+    out = pd.DataFrame([extract(r) for r in subset.itertuples()], columns=HEAD)
+    return dict(
+        unique=len(current),
+        processed=len(responses),
+        valid=len(valid),
+        rejected=len(responses) - len(valid),
+        in_sample=len(subset),
+        rule_agreement_with_reader=compare(ref, out, HEAD),
+    )
+
+
+def reviewed(label, packet, p):
+    path = CHECKS / (label + "_review.jsonl")
+    if not path.exists():
+        return {"status": "missing", "reviewed": 0}
+    with path.open() as f:
+        rows = [json.loads(row) for row in f]
+    if len({r["sample_id"] for r in rows}) != len(rows):
+        raise ValueError("Duplicate review")
+    if any(
+        r.get("review_type") != "human" or not clean(r.get("reviewer")) for r in rows
+    ):
+        raise ValueError("Unattributed review")
+    ref = packet.merge(
+        pd.DataFrame(rows), on="sample_id", validate="1:1", suffixes=(None, "_input")
+    )
+    if len(ref) != len(rows):
+        raise ValueError("Review does not match packet")
+    if label == "pairs":
+        ref = ref[ref.match.notna()].merge(
+            p, on=["unique_id_l", "unique_id_r"], validate="1:1"
+        )
+        if not all(type(r) == bool for r in ref.match):
+            raise ValueError("Expected boolean gold")
+
+        def binary(hit):
+            return metrics(
+                (hit & ref.match).sum(),
+                (hit & ~ref.match).sum(),
+                (~hit & ref.match).sum(),
+            )
+
+        scores = {
+            "splink": binary(ref.match_probability >= 0.95),
+            "hybrid": binary(ref.blind_cluster),
+        }
+    else:
+        estimates = (
+            pd.read_parquet(WORK / "fields.parquet")
+            .set_index("rid")
+            .reindex(ref.rid)
+            .reset_index()
+        )
+        if not all(set(FIELDS) <= set(r) for r in rows):
+            raise ValueError("Use an explicit null for missing fields")
+        scores = compare(ref, estimates, FIELDS)
+    return dict(
+        status="sufficient_n" if len(ref) >= 300 else "insufficient_n",
+        reviewed=len(ref),
+        metrics=scores,
+    )
+
+
+def overlap(d):
+    trees = {}
+    for src, df in d.groupby("source"):
+        a, b = map(np.radians, (df.lat, df.lon))
+        trees[src] = cKDTree(
+            np.stack([np.cos(a) * np.cos(b), np.cos(a) * np.sin(b), np.sin(a)], axis=1)
+        )
+    radius = 2 * np.sin(500 / (2 * 6371004.4))
+    out = []
+    for left, right in combinations(trees, 2):
+        a = trees[left]
+        b = trees[right]
+        out.append(
+            dict(
+                source_l=left,
+                source_r=right,
+                n_l=a.n,
+                n_r=b.n,
+                pairs=int(a.count_neighbors(b, radius)),
+                l_with_neighbor=int(
+                    np.isfinite(b.query(a.data, distance_upper_bound=radius)[0]).sum()
+                ),
+                r_with_neighbor=int(
+                    np.isfinite(a.query(b.data, distance_upper_bound=radius)[0]).sum()
+                ),
+            )
+        )
+    return pd.DataFrame(out)
+
+
+def run():
+    CHECKS.mkdir(exist_ok=True, parents=True)
+    d = pd.read_parquet(WORK / "linked.parquet")
+    p = pd.read_parquet(WORK / "pairs.parquet")
+    core = pd.read_parquet(CORE / "globalwrecks.parquet")
+    records = pd.read_parquet(WORK / "observations.parquet")
+    grouped = records.groupby(
+        ["source", records.exclusion.fillna("admitted")]
+    ).narrative.agg(
+        rows="size",
+        text="count",
+        unique="nunique",
+        n80=lambda v: v.str.len().ge(80).sum(),
+        unique80=lambda v: v[v.str.len() >= 80].nunique(),
+    )
+    grouped.to_csv(CHECKS / "catalogues.csv")
+    overlap(d).to_csv(CHECKS / "overlap500m.csv", index=False)
+    cols = [
+        "name",
+        "length_m",
+        "depth_m",
+        "year_sunk",
+        "flag",
+        "ship_type",
+        "origin_id",
+        "destination_id",
+        *FIELDS,
+    ]
+    for axis in ["region", "century", "basin", "tier", "kind"]:
+        g = core.groupby(axis, dropna=False)
+        counts = g[cols].count()
+        stats = counts.div(g.size(), axis=0).mul(100).round(3)
+        stats.insert(0, "n", g.size())
+        stats.to_csv(CHECKS / (axis + ".csv"), na_rep="unknown")
+    pairs, texts = sample(d, p)
+    report = dict(
+        linkage=crosswalk(d, p),
+        reader=reader_stats(d, texts),
+        clusters=len(core),
+        rows=len(d),
+        sources=d.source.nunique(),
+        unique80=d[d.narrative.str.len().ge(80)].narrative.nunique(),
+        review={
+            k: dict(n=len(t), sha256=sha(CHECKS / (k + ".jsonl")), **reviewed(k, t, p))
+            for k, t in [("pairs", pairs), ("narratives", texts)]
+        },
+    )
+    atomic(CHECKS / "summary.json", json.dumps(report, indent=2).encode())
+    print(report)
+
+
+if __name__ == "__main__":
+    run()
