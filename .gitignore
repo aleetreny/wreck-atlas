@@ -48,3 +48,6 @@ web/node_modules/
 web/dist/
 web/.next/
 web/.wrangler/
+
+# Local blind packets and human annotations
+research/review_1b/local/
