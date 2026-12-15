@@ -43,7 +43,14 @@ Lee los documentos en este orden antes de proponer arquitectura, descargar datos
 
 ---
 
-## 3. Estado Actual del Proyecto
+## 3. Mandato Operativo Actual (Fase 1 · Backend, Datos y Modelos 100 % Completos)
 
-- **Fase actual:** Fase 0 completada (Scouting competitivo Ronda 1 + Ronda 2 + Auditoría exhaustiva de literatura, datos en vivo y viabilidad ML/GPU).
-- **Siguiente paso inmediato:** Ejecutar el **Plan de Validación de Semana 1** descrito en `docs/PLAN_VALIDACION_SEMANA_1.md` (5 pruebas Go/No-Go antes de comprometer el despliegue masivo).
+- **Alcance estricto de esta fase:**
+  - **SÍ hacer (al 100 %):** revisión extra de literatura/novedad (para descubrir datasets, covariables, métodos y huecos no cubiertos), descarga masiva e ingestión completa de todas las fuentes abiertas de internet, resolución probabilística de entidades (`Splink`), extracción NLP/LLM sobre narrativas históricas, modelo espacial global de peligrosidad/sesgo (LGCP + GEBCO_2026 TID), entrenamiento y evaluación completa de modelos de Computer Vision sobre batimetría multihaz abierta (`BathyWreck-Bench` + `SeafloorSSL` / detector multicanal `float32` + FROC `FPs/1000 km²`), auditorías intermedias recursivas y **empaquetado de todos los artefactos backend listos para enchufar la web** (Parquet / GeoParquet / PMTiles / DuckDB / JSON indexes / viñetas COG / manifiestos SHA-256).
+  - **NO hacer todavía:** **CERO frontend / diseño de interfaz / CSS / componentes en `web/`** (solo dejar el contrato de datos y artefactos backend listos para construir la web después, como en *flags*, *where-the-science-goes*, *arraigo* y *FireScope 3D*).
+  - **NO hacer todavía:** **CERO redacción de papers ni manuscritos académicos** (el objetivo principal es construir las mejores bases de datos y modelos entrenados del mundo listos para el producto; la revisión extra de literatura sirve para mejorar ciencia, fuentes y modelos, no para redactar un manuscrito).
+- **Presupuesto estricto en Modal:** **MÁXIMO $35,00 USD totales** para todo este repositorio (`alejandrotreny100`). Prohibido superarlo bajo ningún concepto. Mantener un registro acumulativo obligatorio en `pipeline/MODAL_BUDGET_LEDGER.md` antes y después de cada job en Modal (coste estimado antes, coste real al terminar, saldo restante). Reservar margen de seguridad (detener lanzamientos GPU nuevos si el gasto acumulado alcanza $32,00).
+- **Límite estricto de subagentes concurrentes (via `delegate_task` tras llamar `orchestrator_capabilities`):**
+  - Máximo **2 agentes Antigravity simultáneos** (`providerInstanceId: "antigravity_antigravity_lex"`, modelos `gemini-4-neon` o `gemini-4-carbon`) para extracción masiva de internet, APIs, descargas, limpieza y optimización.
+  - Máximo **1 agente GPT extra simultáneo** de la misma cuenta **Codex Noa** (`providerInstanceId: "codex"`, `gpt-6.3-astra`) para apoyo en ML, modelado, auditoría o ingeniería paralela.
+- **Modo Goal y bucle recursivo obligatorio:** No dar por terminado el proyecto hasta completar el 100 % de las fuentes, modelos, métricas, auditorías intermedias de completitud/calidad/fugas y artefactos finales listos para frontend, con todo versionado y commiteado limpiamente (manteniendo `data/restricted/` y pesos/rasters pesados fuera de Git según `.gitignore`).
