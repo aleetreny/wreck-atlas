@@ -35,8 +35,18 @@ ROUTE = re.compile(
     + PORT
     + r")(?=[.;:,(]|$| +(?:VIA|IN (?!FURNESS|MAKERFIELD)|WITH|WAS|WH[AIE]|CARRY|SANK|AND |UNDER|STRUCK|WHEN|LOADED|ON |AT |DURING|HAVING|CARGO|& |SHE |THEN ))"
 )
+# Narrative prose in state registers usually uses a departure verb rather than
+# the telegraphic PASSAGE notation of a chart.
+DEPARTURE = re.compile(
+    r"\b(?:DEPARTED|LEFT|LEAVING|SAILING FROM|TRIP FROM|TRAVELLING FROM|STEAMING FROM|CARRYING [A-Z ]{2,24} FROM|CARGO OF [A-Z ]{2,24} FROM) +(?:FROM +)?("
+    + PORT
+    + r") +(?:BOUND +)?(?:TO|FOR) +("
+    + PORT
+    + r")"
+    + r"(?=[.;:,(]|$| +(?:IN (?!FURNESS|MAKERFIELD)|WHEN|DURING|VIA|WITH|ON|WHILE|AND|AT|BUT|UNDER|WHERE|LOADED|CARRYING|HAVING|AFTER|BEFORE)\b)"
+)
 BAD_PORT = re.compile(
-    r"\b(?:UNKNOWN|UNSPECIFIED|SEA|OFF|GROUND[S]?|FISHING|TRIALS|ORDER[S]?|HOME|WATER[S]?|DESTINATION|ANOTHER|PORTS|PATROL|TRAINING|DUTY|TOW|RETURN|RESCUE|BALLAST|POSITION|WRECK|CARGO|HARBOUR ENTRANCE|NORTH ATLANTIC)\b"
+    r"\b(?:UNKNOWN|UNSPECIFIED|SEA|OFF|GROUND[S]?|FISHING|TRIALS|ORDER[S]?|HOME|WATER[S]?|DESTINATION|ANOTHER|PORTS|PATROL|TRAINING|DUTY|SHIP|SHE|THAT|THIS|AGAIN|CREW|PORT OF DEPARTURE|REPAIRS?|SAFETY|TOW|RETURN|RESCUE|BALLAST|POSITION|WRECK|CARGO|HARBOUR ENTRANCE|NORTH ATLANTIC)\b"
 )
 BUILD = re.compile(r"\bBUILT\b[^.;]{0,85}?\b((?:1[2-9]|20)\d{2})\b")
 YARD = re.compile(
@@ -108,7 +118,12 @@ def port(s):
     if not s:
         return None
     t = re.sub("^(?:FROM |THE )", "", s, flags=re.I).split(",")[0].strip(" -")
-    if len(t) < 2 or BAD_PORT.search(t) or t.startswith(("FOR ", "TO ")):
+    if (
+        t.upper() in {"NA", "N/A", "NIL", "NOT APPLICABLE", "UNK", "N K", "N.K."}
+        or len(t) < 2
+        or BAD_PORT.search(t)
+        or t.startswith(("FOR ", "TO "))
+    ):
         return None
     return t
 
@@ -123,7 +138,7 @@ def extract(r, reader=None):
             result[k] = v
             spans[k] = s
 
-    route = ROUTE.search(text)
+    route = ROUTE.search(text) or DEPARTURE.search(text)
     if route:
         for i, k in enumerate(["origin_port", "destination_port"], 1):
             put(k, port(route[i]), route[0])
@@ -344,6 +359,143 @@ def ports():
     }
 
 
+DEFAULT_COUNTRY = {
+    "ENGLAND": "UNITED KINGDOM",
+    "SCOTLAND": "UNITED KINGDOM",
+    "WALES": "UNITED KINGDOM",
+    "NSW": "AUSTRALIA",
+    "N S W": "AUSTRALIA",
+    "NEW SOUTH WALES": "AUSTRALIA",
+    "QUEENSLAND": "AUSTRALIA",
+    "QLD": "AUSTRALIA",
+    "SOUTH AUSTRALIA": "AUSTRALIA",
+    "WESTERN AUSTRALIA": "AUSTRALIA",
+    "TASMANIA": "AUSTRALIA",
+    "NOVA SCOTIA": "CANADA",
+    "NEW BRUNSWICK": "CANADA",
+    "BRITISH COLUMBIA": "CANADA",
+    "USA": "UNITED STATES",
+    "U S A": "UNITED STATES",
+}
+
+
+def countries(ports):
+    out = defaultdict(set)
+    for r in ports.itertuples():
+        if clean(r.name) and clean(r.country):
+            out[(normport(r.name), normport(r.country))].add(r.port_id)
+    return {key: next(iter(v)) for key, v in out.items() if len(v) == 1}
+
+
+def regional_fields(r, result, by_country):
+    if r.source not in ("NS", "WAM", "HELCOM", "RAA", "AUCHD"):
+        return
+    evidence = json.loads(result["evidence"])
+    if r.source in {"AUCHD", "NS", "WAM"}:
+        for k, value in [
+            ("owner", r.official_owner),
+            ("shipyard", r.official_yard),
+            ("build_city", r.official_city),
+            ("engine_hp", r.official_hp),
+            ("lives_lost", r.official_deaths),
+        ]:
+            if pd.isna(value) or str(value).strip().upper() in {
+                "NA",
+                "NOT APPLICABLE",
+                "NIL",
+            }:
+                continue
+            if k in ["engine_hp", "lives_lost"]:
+                if (
+                    not float(value).is_integer()
+                    or value < 0
+                    or value > 500000
+                    or (k == "engine_hp" and value == 0)
+                ):
+                    continue
+                value = int(value)
+            result[k] = value
+            evidence[k] = r.source + ":" + k
+            if k == "engine_hp":
+                result["engine_hp_unit"] = "HP (individual)"
+                evidence["engine_hp_unit"] = "AUCHD:Individual horsepower"
+        prop, _ = matches((clean(r.engine_hint) or "").upper(), PROPULSION)
+        if r.source == "AUCHD":
+            code = (clean(r.engine_hint) or "").split(" ", 1)[0].upper()
+            prop = {
+                "TRPLEXPN": "steam",
+                "COMPOUND": "steam",
+                "QDRPEXPN": "steam",
+                "DIESEL": "motor",
+                "STMTRBNE": "turbine",
+            }.get(code, prop)
+            if code == "REMOVED":
+                prop = None
+        if prop:
+            evidence["propulsion_type"] = r.source + ":propulsion"
+            result["propulsion_type"] = prop
+    built = year(r.structured_built)
+    if built and built >= 500 and (pd.isna(r.year_sunk) or built <= r.year_sunk):
+        result["year_built"] = built
+        evidence["year_built"] = "source:year_built"
+    if r.source in ("NS", "WAM", "AUCHD") and (
+        clean(r.origin_hint) or clean(r.destination_hint)
+    ):
+        # A one-sided structured record must not be spliced with another voyage.
+        for slot in ["origin", "destination"]:
+            raw = clean(getattr(r, slot + "_hint"))
+            k = slot + "_port"
+            result[k] = result[slot + "_id"] = None
+            evidence.pop(k, None)
+            if (
+                not raw
+                or raw.upper() in {"NA", "N/A", "NIL", "NOT APPLICABLE"}
+                or re.search(
+                    r"\?|\b(?:UNKNOWN|VARIOUS|HULK|ORDER[S]?|UNSPECIFIED|LOCAL|NOT KNOWN|FISHING)\b",
+                    raw,
+                    re.I,
+                )
+            ):
+                continue
+            city = port(raw.upper())
+            if not city:
+                continue
+            result[k] = city
+            evidence[k] = "source:" + k
+            if "," in raw:
+                country = normport(raw.split(",")[-1])
+                match = by_country.get(
+                    (normport(city), DEFAULT_COUNTRY.get(country, country))
+                )
+                # Do not drop a country qualifier to force a modern match.
+                result[slot + "_id"] = match if match else False
+    hint = clean(r.cause_hint)
+    text = (hint or "").upper()
+    if r.source == "RAA":
+        text = (clean(r.narrative) or "").upper()
+    options = {
+        **CAUSES,
+        "grounding": CAUSES["grounding"]
+        + r"|GRUNDSTÖTNING|GRUNDSTÖTTE|GICK PÅ GRUND|STRANDNING",
+        "collision": CAUSES["collision"] + r"|KOLLISION|KOLLIDERADE",
+        "fire": CAUSES["fire"] + r"|BURNT|BRAND|BRANN|FIRE",
+        "storm": CAUSES["storm"] + r"|STRESS OF WEATHER|STORMEN",
+        "capsized": CAUSES["capsized"] + r"|KANTRING|KANTRADE",
+        "flooding": CAUSES["flooding"] + r"|LÄCK|LÄCKA",
+        "mine": CAUSES["mine"] + r"|MIIN|MINSPRÄNGNING",
+        "torpedo": CAUSES["torpedo"] + r"|TORPEDERAD|TORPEDERADES",
+    }
+    hits = [k for k, v in options.items() if re.search(r"\b(?:" + v + r")\b", text)]
+    if hits:
+        for k in ["cause_primary", "cause_secondary"]:
+            result[k] = None
+            evidence.pop(k, None)
+        for k, val in zip(["cause_primary", "cause_secondary"], hits):
+            result[k] = val
+            evidence[k] = "source:cause_loss" if hint else "source:description"
+    result["evidence"] = json.dumps(evidence, sort_keys=True)
+
+
 def process():
     index = pd.read_parquet(WORK / "text_index.parquet").set_index("rid").text_hash
     responses = {}
@@ -356,18 +508,33 @@ def process():
             if obj.get("fields"):
                 responses[obj["hash"]] = obj["fields"]
     gaz, lookup = ports()
+    by_country = countries(gaz)
     gaz.to_parquet(WORK / "ports.parquet", index=False)
     d = pd.read_parquet(WORK / "observations.parquet")
     out = []
     for r in d.itertuples():
         if str(r.exclusion) == "third_party":
             continue
-        if pd.isna(r.narrative) and pd.isna(r.cargo) and pd.isna(r.ship_type):
+        if (
+            pd.isna(r.narrative)
+            and pd.isna(r.cargo)
+            and pd.isna(r.ship_type)
+            and pd.isna(getattr(r, "structured_built", None))
+            and not clean(r.origin_hint)
+            and not clean(r.destination_hint)
+            and r.source != "AUCHD"
+        ):
             continue
         fields = extract(r, responses.get(index.get(r.rid)))
+        regional_fields(r, fields, by_country)
         for slot in ["origin", "destination"]:
             v = fields[slot + "_port"]
-            fields[slot + "_id"] = lookup.get(normport(v)) if v else None
+            fixed = fields.get(slot + "_id")
+            fields[slot + "_id"] = (
+                (fixed or None)
+                if fixed is not None
+                else (lookup.get(normport(v)) if v else None)
+            )
         out.append(dict(rid=r.rid, **fields))
     result = pd.DataFrame(out)
     for k in ["engine_hp", "year_built", "lives_lost"]:

@@ -205,6 +205,9 @@ def supplemental():
             page += 1
 
 
+WOA = "https://www.ncei.noaa.gov/data/oceans/woa/WOA23/"
+
+
 def collect():
     tasks = {
         "ukho": lambda: fetch("ukho.zip", UK + "60c0908526b844a68494c038a457e1a7/data"),
@@ -237,6 +240,15 @@ def collect():
         "lic_heritage": lambda: fetch(
             "license/heritage.xml",
             "https://emodnet.ec.europa.eu/geonetwork/srv/api/records/e965088b-a265-4517-84df-c49b156af8a7/formatters/xml",
+        ),
+        "australia": lambda: fetch(
+            "australia.json",
+            "https://auchd.dcceew.gov.au/public/wreck/mapSearch/results",
+            {"mchType": "SHIPWRECK"},
+        ),
+        "basin": lambda: fetch("basinmask_04.msk", WOA + "MASKS/basinmask_04.msk"),
+        "woa": lambda: fetch(
+            "woa23.pdf", WOA + "DOCUMENTATION/WOA23_Product_Documentation.pdf"
         ),
         "marine": lambda: fetch(
             "marine.geojson",

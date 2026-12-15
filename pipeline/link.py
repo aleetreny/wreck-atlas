@@ -11,6 +11,7 @@ import pandas as pd
 import splink.comparison_library as cl
 from splink import DuckDBAPI, Linker, SettingsCreator, block_on
 
+from pipeline.admission import GENERAL, KIND
 from pipeline.normalize import WORK
 
 SEED = 260315
@@ -61,6 +62,10 @@ def feature_table(d):
         x["area" + str(i)] = np.floor(x.lat * 20 + a).astype(
             "int64"
         ) * 20000 + np.floor(x.lon * 10 + b).astype("int64")
+    x["coarse"] = x.src.isin(["NRHE", "NMRW", "DARMC", *GENERAL])
+    if "regional_kind" in d:
+        x["coarse"] |= d.regional_kind.isin(["report", "generalized"])
+    x.loc[x.coarse, "single_pos"] = False
     return x.reset_index(drop=True)
 
 
@@ -172,13 +177,13 @@ def score(x, held):
         + [
             "l.nm = r.nm AND abs(l.lat-r.lat)<0.12 AND abs(l.lon-r.lon)<0.25 AND l.src <> r.src"
         ],
-        additional_columns_to_retain=["src"],
+        additional_columns_to_retain=["src", "coarse"],
         max_iterations=100,
         retain_intermediate_calculation_columns=True,
     )
     link = Linker(
         api.register(
-            x[~held & ~x.src.isin(["NRHE", "NMRW", "DARMC"])].copy(),
+            x[~held & ~x.src.isin(["NRHE", "NMRW", "DARMC", *KIND])].copy(),
             dataset_display_name="fit",
         ),
         settings,
@@ -234,6 +239,7 @@ def cluster(x, p, official=None):
     place_only = p.src_l.isin(["NRHE", "NMRW", "DARMC"]) | p.src_r.isin(
         ["NRHE", "NMRW", "DARMC"]
     )
+    place_only |= p.coarse_l | p.coarse_r
     depth_agree = (p.dep_l - p.dep_r).abs().le(1).fillna(False)
     # Adjacent scales of the same chart often repeat unnamed features.
     colocated = (

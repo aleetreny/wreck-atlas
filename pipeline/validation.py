@@ -12,6 +12,7 @@ from pipeline.acquire import atomic, sha
 from pipeline.extract import FIELDS, extract
 from pipeline.llm import VERSION, key
 from pipeline.normalize import WORK, clean
+from pipeline.official_check import audit
 from pipeline.product import CORE
 
 CHECKS = WORK / "validation"
@@ -101,7 +102,7 @@ def sample(d, p):
     texts = pd.concat(chunks).sample(frac=1, random_state=SEED)
     texts = texts[["rid", "narrative", "ship_type", "year_sunk", "cargo", "band"]]
     texts["sample_id"] = [key(r.rid + "|" + r.narrative) for r in texts.itertuples()]
-    eligible = p[p.metres.le(2000)].copy()
+    eligible = p[p.metres.le(2000)].sort_values(["unique_id_l", "unique_id_r"]).copy()
     eligible["family"] = np.select(
         [
             (eligible.src_l.eq("AWOIS") & eligible.src_r.eq("UKHO")),
@@ -161,11 +162,18 @@ def compare(ref, results, fields):
     for col in fields:
 
         def norm(s):
+            if col in {"year_built", "lives_lost", "engine_hp"} and pd.notna(s):
+                n = float(s)
+                if not n.is_integer() or isinstance(s, (bool, np.bool_)):
+                    raise ValueError("Expected integer reference")
+                return str(int(n))
             v = clean(s)
             return v.upper().strip() if v else ""
 
-        a = ref[col].map(norm)
-        b = results[col].map(norm)
+        a = ref[col].reset_index(drop=True).map(norm)
+        b = results[col].reset_index(drop=True).map(norm)
+        if len(a) != len(b):
+            raise ValueError("Mismatched lengths")
         match = a.eq(b) & a.ne("")
         out[col] = metrics(
             match.sum(), b.ne("").sum() - match.sum(), a.ne("").sum() - match.sum()
@@ -195,6 +203,7 @@ def reader_stats(d, texts):
         rejected=len(responses) - len(valid),
         in_sample=len(subset),
         rule_agreement_with_reader=compare(ref, out, HEAD),
+        external_auchd=audit(d, hashes, valid),
     )
 
 

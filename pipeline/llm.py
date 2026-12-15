@@ -94,18 +94,46 @@ def validate(raw, text):
     )
 
 
-def run(limit, batch):
+RETRY_PROMPT = (
+    "Return a five-element JSON array only. No prose. Every missing or uncertain value must be null, never 0. Ports must be exact copied substrings. "
+    + PROMPT
+)
+
+
+def batches(queue, batch, max_chars=24000):
+    """Bound padding memory even when a few records are full site histories."""
+    if batch <= 0:
+        raise ValueError("Non-positive batch")
+    buf = []
+    for row in sorted(queue, key=lambda item: len(item[1])):
+        if buf and (len(buf) >= batch or len(row[1]) * (len(buf) + 1) > max_chars):
+            yield buf
+            buf = []
+        buf.append(row)
+    if buf:
+        yield buf
+
+
+def run(limit, batch, retry=False):
     import mlx.core as mx
     from mlx_lm import batch_generate, load
 
     model, tok = load(str(WORK / "qwen4b"))
     result = WORK / f"reader-{VERSION}.jsonl"
-    done = set()
+    done = {}
     if result.exists():
         for line in result.open():
-            done.add(json.loads(line)["hash"])
+            obj = json.loads(line)
+            done[obj["hash"]] = obj
     data = [json.loads(line) for line in (WORK / "reader.jsonl").open()]
     queue = [r for r in data if r[0] not in done]
+    if retry:
+        queue = [
+            r
+            for r in data
+            if "rejected" in done.get(r[0], {}) and not done[r[0]].get("retry")
+        ]
+    prompt = RETRY_PROMPT if retry else PROMPT
     # Interleave across the entire input for pilot batches, then sort by size.
     import random
 
@@ -114,11 +142,11 @@ def run(limit, batch):
     t = time.monotonic()
     good = 0
     with result.open("a", buffering=1) as out:
-        for offset in range(0, len(queue), batch):
-            subset = queue[offset : offset + batch]
+        offset = 0
+        for subset in batches(queue, batch):
             prompts = [
                 tok.apply_chat_template(
-                    [dict(role="user", content=PROMPT + text)],
+                    [dict(role="user", content=prompt + text)],
                     tokenize=True,
                     add_generation_prompt=True,
                 )
@@ -128,13 +156,15 @@ def run(limit, batch):
                 model,
                 tok,
                 prompts,
-                max_tokens=64,
+                max_tokens=96 if retry else 64,
                 verbose=False,
-                prefill_batch_size=8,
-                completion_batch_size=batch,
+                prefill_batch_size=min(8, len(subset)),
+                completion_batch_size=len(subset),
             )
             for (h, text), raw in zip(subset, result_batch.texts, strict=True):
                 rec = {"hash": h, "revision": REV, "prompt": VERSION}
+                if retry:
+                    rec["retry"] = key(RETRY_PROMPT)
                 try:
                     rec["fields"] = validate(raw, text)
                     good += 1
@@ -149,12 +179,14 @@ def run(limit, batch):
                 round(mx.get_peak_memory() / 1e9, 2),
                 flush=True,
             )
+            offset += len(subset)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("step", choices=["prepare", "download", "run"])
     parser.add_argument("--limit", type=int)
+    parser.add_argument("--retry-rejected", action="store_true")
     parser.add_argument("--batch", type=int, default=24)
     args = parser.parse_args()
     if args.step == "download":
@@ -168,6 +200,6 @@ if __name__ == "__main__":
             max_workers=3,
         )
     elif args.step == "run":
-        run(args.limit, args.batch)
+        run(args.limit, args.batch, args.retry_rejected)
     else:
         prepare()

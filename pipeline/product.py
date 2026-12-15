@@ -8,6 +8,7 @@ import h3
 import numpy as np
 import pandas as pd
 
+from pipeline import admission, basins
 from pipeline.acquire import RAW, atomic
 from pipeline.extract import FIELDS
 from pipeline.link import PRIORITY, canonical, distance
@@ -17,7 +18,8 @@ OUT = Path("data/processed")
 CORE = OUT / "core"
 SAT = OUT / "satellites"
 TOLERATED = {"PD-US", "OGL-3.0", "CC-BY-4.0", "CC0-1.0"}
-APPROVED = {k: LICENSES[k] for k in PRIORITY}
+APPROVED = {k: LICENSES[k] for k in PRIORITY} | admission.LICENSE
+TOLERATED.update(admission.LICENSE.values())
 # Bundles are copied from one observation to avoid inventing composite routes or engines.
 BUNDLES = [
     ["name"],
@@ -84,11 +86,14 @@ def place(core):
         marine[["name", "size", "featurecla", "geometry"]], predicate="within"
     ).sort_values(["size", "name"])
     for key, frame in [
-        ("basin", pairs[pairs.featurecla == "ocean"]),
+        ("ne_ocean", pairs[pairs.featurecla == "ocean"]),
         ("sea", pairs[pairs.featurecla != "ocean"]),
     ]:
         core[key] = frame.loc[~frame.index.duplicated(), "name"]
-    core["region"] = core.sea.fillna(core.basin).fillna("Unassigned")
+    basins.surface(core)
+    core["region"] = (
+        core.sea.fillna(core.ne_ocean).fillna(core.basin).fillna("Unassigned")
+    )
     core["century"] = ((core.year_sunk - 1) // 100 + 1).astype("Int16")
     core["h3_5"] = [h3.latlng_to_cell(a, b, 5) for a, b in zip(core.lat, core.lon)]
 
@@ -112,6 +117,8 @@ def assemble(d):
     approved(d)
     d = d.copy()
     d["kind"] = evidence(d)
+    if "regional_kind" in d:
+        d["kind"] = d.regional_kind.fillna(d.kind)
     # A lower quality position must not replace a source point by averaging or snapping.
     d["order"] = d.source.map({s: i for i, s in enumerate(PRIORITY)}).fillna(100)
     d = d.sort_values(["is_anchor", "order", "rid"], ascending=[False, True, True])
@@ -219,14 +226,40 @@ def wikidata(obs, core):
 
 def mass(obs, fields):
     rows = obs.loc[
-        obs.source.eq("MASS") & obs.narrative.notna(),
+        obs.source.eq("MASS"),
         ["rid", "source_url", "author", "name", "year_min", "year_max", "license"],
     ]
     save(
         rows.merge(
-            fields.drop(columns=["evidence", "crosscheck"]), on="rid", validate="1:1"
+            fields.drop(columns=["evidence", "crosscheck"]),
+            on="rid",
+            how="left",
+            validate="1:1",
         ),
         SAT / "mass_by_sa.parquet",
+    )
+
+
+def shom(obs, fields):
+    # A distinct, attributed share-alike adaptation. Never link it back into Core.
+    records = obs.loc[
+        obs.source.eq("external_fr_shom"),
+        ["rid", "source_id", "source_url", "license", "name", "ship_type"],
+    ].copy()
+    if set(records.license) != {"CC BY-SA 4.0"}:
+        raise ValueError("SHOM license drift")
+    records["attribution"] = (
+        "Shom, Épaves et obstructions. Adaptation WreckAtlas, extraction de champs, coordonnées omises."
+    )
+    records["terms"] = "https://creativecommons.org/licenses/by-sa/4.0/"
+    save(
+        records.merge(
+            fields.drop(columns=["evidence", "crosscheck"]),
+            how="left",
+            on="rid",
+            validate="1:1",
+        ),
+        SAT / "shom_by_sa.parquet",
     )
 
 
@@ -318,9 +351,48 @@ def build():
         ]
     ].rename(columns={"wreck_id": "cluster_id"})
     model["source_id"] = model.pop("anchor").str.split(":", n=1).str[1]
+    # Count repeated hydrographic records at the selected chart anchor.
+    # Never let a documentary-only record contribute an extra survey.
+    row_kinds = d.regional_kind.fillna(pd.Series(evidence(d), index=d.index))
+    hydro = d[row_kinds.eq("hydrographic")].groupby("wreck_id").source
+    model["n_sources"] = model.cluster_id.map(hydro.nunique()).astype("int16")
+    model["n_raw_hydro"] = model.cluster_id.map(hydro.size()).astype("int16")
+    model["sources_csv"] = model.cluster_id.map(
+        hydro.agg(lambda v: ",".join(sorted(set(v))))
+    )
     save(model, WORK / "model_points.parquet")
     obs = pd.read_parquet(WORK / "observations.parquet")
     # Retired chart entries can document a loss but cannot locate surviving remains.
+    archive = obs[obs.exclusion.eq("no_position") & obs.source.isin(APPROVED)].copy()
+    if not archive.license.eq(archive.source.map(APPROVED)).all():
+        raise ValueError("Unknown archival license")
+    save(
+        archive[
+            [
+                "rid",
+                "name",
+                "ship_type",
+                "year_sunk",
+                "source",
+                "source_id",
+                "source_url",
+                "license",
+                "status",
+            ]
+        ],
+        SAT / "unlocated.parquet",
+    )
+    norway = obs.loc[
+        obs.source.eq("external_no_ra_kulturminner")
+        & obs.status.ne("FJE").fillna(False),
+        ["rid", "name", "ship_type", "status", "source_url", "license", "license_url"],
+    ].copy()
+    if set(norway.license) != {"NLOD 1.0"}:
+        raise ValueError("Norway rights drift")
+    norway["credit"] = (
+        "Riksantikvaren, Kulturminnesøk. Utvalg og bearbeiding av WreckAtlas, 2026."
+    )
+    save(norway, SAT / "norway_nlod.parquet")
     history = obs[
         obs.source.eq("UKHO")
         & obs.exclusion.eq("withdrawn_or_uncertain")
@@ -343,6 +415,7 @@ def build():
     save(history, SAT / "retired_ukho.parquet")
     wikidata(obs, core)
     mass(obs, fields)
+    shom(obs, fields)
     routes = graph(core)
     cells = aggregates(core)
     print(

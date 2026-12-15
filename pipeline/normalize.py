@@ -13,6 +13,7 @@ import geopandas as gpd
 import pandas as pd
 from shapely.geometry import Polygon
 
+from pipeline import admission
 from pipeline.acquire import AW, ENC, HES, MASS, NMRW, RAW, UK, WFS, WIID
 
 WORK = Path("data/interim")
@@ -47,7 +48,7 @@ LINKS = {
     "MASS": MASS + "list/",
 }
 NONSHIP = re.compile(
-    r"^(aircraft$|airplane$|aeroplane$|vehicle|structure|fishing farm|mobile crane|platform|float/|stones/|cables/|helicopter|anchor|dolphins/|explosives/|reef|boiler/|buoy|cement/|equipment|caisson|metal|pipes/|storage tank|light$|container$|lighthouse|beacon|fisherman's fastener|monolith/|mulberry unit|bombardon|wellhead|wood$|bridge)",
+    r"^(flying fortress bomber|aircraft$|airplane$|aeroplane$|vehicle|structure|fishing farm|mobile crane|platform|float/|stones/|cables/|helicopter|anchor|dolphins/|explosives/|reef|boiler/|buoy|cement/|equipment|caisson|metal|pipes/|storage tank|light$|container$|lighthouse|beacon|fisherman's fastener|monolith/|mulberry unit|bombardon|wellhead|wood$|bridge)",
     re.I,
 )
 MISSING = {
@@ -102,8 +103,8 @@ def row(src, ident, lat, lon, **attributes):
         source_id=str(ident),
         lat=num(lat),
         lon=num(lon),
-        license=LICENSES[src],
-        source_url=LINKS[src],
+        license=LICENSES.get(src),
+        source_url=LINKS.get(src),
         status=None,
         position_quality=None,
         name=None,
@@ -487,6 +488,10 @@ def extra():
             )
             else r["Description"],
             provider=clean(r["Source_of_Co_ordinate"]),
+            secondary_record=any(
+                re.search(r"wrecksite|gmwd|uboat[.]net", str(v), re.I)
+                for v in r.values()
+            ),
             year_sunk=r["Date_of_Loss_Year_Only"],
             loss_date=r["Date_of_Loss"],
             ship_type=r["Classification"],
@@ -537,10 +542,33 @@ def extra():
         )
 
 
-def pilot(frame):
-    selected = frame[
-        frame.exclusion.isna() & ~frame.source.isin(["NRHE", "NMRW", "DARMC"])
-    ]
+def replay_pilot():
+    """Rebuild the original in-house input, never a release table.
+
+    The pilot predated stricter exclusion of aircraft and secondary sources.
+    The MBES reader admits only the four hydrographic catalogues. Validate
+    their exact record and coordinate identity against current admissions.
+    """
+    from pipeline.acquire import sha
+
+    frame = pd.DataFrame.from_records(
+        r for func in (ukho, europe, us, extra) for r in func()
+    )
+    frame = frame[
+        frame.source.isin(["HERITAGE", "UKHO", "AWOIS", "ENC", "WIID", "INFOMAR"])
+    ].copy()
+    frame.loc[
+        frame.source.isin(["HERITAGE", "WIID"]) & frame.ship_type.eq("Airplane"),
+        "exclusion",
+    ] = None
+    frame.loc[
+        frame.provider.str.contains("wrecksite|gmwd", case=False, na=False)
+        & frame.source.eq("HERITAGE"),
+        "exclusion",
+    ] = "third_party"
+    for c in ["year_sunk", "discovery_year"]:
+        frame[c] = frame[c].astype("Int32")
+    selected = frame[frame.exclusion.isna()]
     cols = [
         "source",
         "source_id",
@@ -556,12 +584,21 @@ def pilot(frame):
     selected = selected.drop_duplicates(["lat", "lon", "name"])[cols]
     tmp = WORK / "pilot.tmp"
     selected.to_parquet(tmp, index=False)
+    expected = json.loads(Path("pipeline/mbes/metrics.json").read_text())["benchmark"][
+        "points_sha256"
+    ]
+    if sha(tmp) != expected:
+        raise ValueError(
+            "Pilot snapshot changed. Revalidate MBES before replacing its anchors"
+        )
     tmp.replace(WORK / "public_points.parquet")
 
 
 def build():
     frame = pd.DataFrame.from_records(
-        r for func in (ukho, europe, us, archaeology, enrichment, extra) for r in func()
+        r
+        for func in (ukho, europe, us, archaeology, enrichment, extra, admission.rows)
+        for r in func()
     )
     non_boats = frame.name.str.fullmatch(
         r"(?i)(?:obstruction|rock|fish haven|dump site|buoy|anchor|aircraft|airplane)",
@@ -574,6 +611,8 @@ def build():
     )
     frame.loc[nameless, "name"] = None
     secondary = frame.provider.str.contains(r"wrecksite|gmwd", case=False, na=False)
+    secondary |= frame.secondary_record.eq(True)
+    frame.loc[secondary, "narrative"] = None
     frame.loc[secondary, "exclusion"] = "third_party"
     # A citation in an authority's text does not determine the authority's position.
     # Do not derive public fields from those excerpts.
@@ -597,7 +636,7 @@ def build():
     print(frame.groupby(["source", frame.exclusion.fillna("admitted")]).size())
     frame.to_parquet(WORK / "observations.parquet", index=False, compression="zstd")
     if not (WORK / "public_points.parquet").exists():
-        pilot(frame)
+        replay_pilot()
     return frame
 
 
