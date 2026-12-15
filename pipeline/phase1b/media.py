@@ -141,6 +141,64 @@ def gallery(url):
     return get(url, "gsi-" + key(url), image=True)
 
 
+def noaa():
+    """Credit each NOAA mesh separately. Prefer direct primary-source embeds."""
+    from pipeline.abyss import models
+    from pipeline.acquire import RAW
+
+    registry = models()
+    d = pd.read_parquet(OBS, columns=["name", "source_url", "source", "rid"])
+    subset = d[d.source.eq("NOAA_ONMS")]
+    by_url = subset.set_index("source_url").rid.to_dict()
+    links = {}
+    for f in sorted(
+        (CACHE.parent / "extra_na/noaa_onms_pd/pages/monitor").glob("*.html")
+    ):
+        meta = json.loads(f.with_suffix(".html.meta.json").read_bytes())
+        rid = by_url.get(meta["url"]) or by_url.get(meta["final_url"])
+        if not rid:
+            continue
+        if sha(f) != meta["sha256"] or meta["http_status"] != 200:
+            raise ValueError("NOAA page provenance")
+        body = f.read_text()
+        for uid in registry.id:
+            if uid in body:
+                if uid in links and links[uid][0] != rid:
+                    raise ValueError("Ambiguous primary embed")
+                links[uid] = (rid, "official_embed")
+    # Only accept an exact, unique vessel title inside the corresponding NOAA collection.
+    d = subset[subset.rid.str.startswith("NOAA_ONMS:html:mallows_potomac/")]
+    unique = d[~d.name.str.upper().duplicated(False)]
+    titles = dict(zip(unique.name.str.upper(), unique.rid, strict=True))
+    for f in sorted((RAW / "collections").glob("*.json")):
+        for m in json.loads(f.read_bytes())["results"]:
+            uid = m["uid"]
+            rid = titles.get(m["name"].upper())
+            if (
+                rid
+                and uid not in links
+                and re.search(r"\b(?:Mallows|Potomac)\b", m["description"], re.I)
+            ):
+                links[uid] = (rid, "official_collection_exact_title")
+    for m in registry.itertuples():
+        if m.id in links:
+            rid, method = links[m.id]
+            yield dict(
+                rid=rid,
+                kind="model",
+                url=m.source_url,
+                verified=True,
+                source_url=m.source_url,
+                license=m.license,
+                license_url=m.license_url,
+                asset_id=m.id,
+                attribution=m.creator,
+                publisher=m.publisher,
+                method=m.method,
+                association=method,
+            )
+
+
 def collect():
     df = pd.read_parquet(OBS, columns=["source", "rid", "photo_url", "model_url"])
     urls = sorted(set(df[df.source.eq("INFOMAR")].photo_url.dropna()))
@@ -195,7 +253,8 @@ def collect():
                     license_url=lic.get("url"),
                 )
             )
-    data = pd.DataFrame(rows)
+    data = pd.DataFrame(rows + list(noaa()))
+    data["association"] = data.association.fillna("source_link")
     data["link_only"] = True
     data["asset_terms_known"] = data.license.notna()
     data["asset_credit_required"] = True

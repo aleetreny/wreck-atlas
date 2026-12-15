@@ -283,6 +283,27 @@ def verify_view(root, view, original, trial):
             == s["vignettes" if name == "gallery" else name],
             "JSON length",
         )
+    assets = pd.read_parquet(path / "media.parquet")
+    if not trial:
+        check(
+            assets.link_only.all()
+            and assets.asset_terms_known.equals(assets.license.notna()),
+            "Media terms flags",
+        )
+        for field, kind in [("has_photo", "image"), ("has_3d_model", "model")]:
+            valid = assets[assets.verified & assets.kind.eq(kind)]
+            check(
+                c[field].equals(c.wreck_id.isin(valid.wreck_id)),
+                "Unverified media badge",
+            )
+        noaa = assets[assets.asset_id.notna()]
+        registered = pd.read_parquet(root / "abyss/models.parquet").set_index("id")
+        check(
+            len(noaa) >= 6
+            and noaa.license.eq("CC-BY-4.0").all()
+            and noaa.asset_id.map(registered.source_url).eq(noaa.url).all(),
+            "NOAA model credit",
+        )
     n, f = verify_tiles(c, path)
     return dict(
         **s,
