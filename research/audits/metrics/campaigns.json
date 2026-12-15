@@ -1,0 +1,198 @@
+{
+  "checks": [
+    {
+      "cut": 2015,
+      "known_loss": {
+        "events": 766,
+        "methods": {
+          "lgcp_observed": {
+            "auc": 0.9281490856883784,
+            "average_precision": 0.2968669361008345,
+            "nats_per_detection": -5.696916751427663
+          },
+          "lgcp_true": {
+            "auc": 0.9281248562661393,
+            "average_precision": 0.2969439383971164,
+            "nats_per_detection": -5.695155708554385
+          },
+          "maxent_logistic_naive": {
+            "auc": 0.9269322758901644,
+            "average_precision": 0.3121702366624418,
+            "nats_per_detection": -6.085670829955512
+          },
+          "poisson_glm_naive": {
+            "auc": 0.9253848782122465,
+            "average_precision": 0.2836612673785224,
+            "nats_per_detection": -5.7685261478219605
+          },
+          "xgb_poisson_naive": {
+            "auc": 0.9255680362176475,
+            "average_precision": 0.2723987589507661,
+            "nats_per_detection": -5.913431568120152
+          }
+        },
+        "paired_gain_vs_xgb": {
+          "blocks": 82,
+          "effective_blocks": 6.0558984415316335,
+          "estimate": 0.21827585956576734,
+          "high": 0.4336834216138577,
+          "low": 0.013847021172305728,
+          "max_share": 0.3368146214099217
+        },
+        "passes": false,
+        "positive_cells": 208
+      },
+      "main": {
+        "events": 4362,
+        "methods": {
+          "lgcp_observed": {
+            "auc": 0.9411049754121802,
+            "average_precision": 0.5865053220480009,
+            "nats_per_detection": -5.201679617991196
+          },
+          "lgcp_true": {
+            "auc": 0.9411173182275903,
+            "average_precision": 0.5864381640048835,
+            "nats_per_detection": -5.198725814139268
+          },
+          "maxent_logistic_naive": {
+            "auc": 0.9382819639328961,
+            "average_precision": 0.5603786778573466,
+            "nats_per_detection": -5.832178848648179
+          },
+          "poisson_glm_naive": {
+            "auc": 0.9369971467136905,
+            "average_precision": 0.5583913163409764,
+            "nats_per_detection": -5.268023678128236
+          },
+          "xgb_poisson_naive": {
+            "auc": 0.9467664851108386,
+            "average_precision": 0.6016347158946682,
+            "nats_per_detection": -5.086374155260518
+          }
+        },
+        "paired_gain_vs_xgb": {
+          "blocks": 107,
+          "effective_blocks": 5.466693099346653,
+          "estimate": -0.11235165887874889,
+          "high": 0.19368165604595333,
+          "low": -0.30355662264670585,
+          "max_share": 0.38376891334250346
+        },
+        "passes": false,
+        "positive_cells": 372
+      },
+      "support": {
+        "haversine_km": 100.01548758995976,
+        "min_km": 100.01548758995987,
+        "n_buffer": 50385,
+        "n_test": 11915,
+        "n_train": 149367
+      },
+      "training_events": 45304
+    },
+    {
+      "cut": 2020,
+      "known_loss": {
+        "events": 399,
+        "methods": {
+          "lgcp_observed": {
+            "auc": 0.9109932713411113,
+            "average_precision": 0.3632174955754544,
+            "nats_per_detection": -4.017230505904573
+          },
+          "lgcp_true": {
+            "auc": 0.9110835162296409,
+            "average_precision": 0.3633863123021286,
+            "nats_per_detection": -4.016232425174308
+          },
+          "maxent_logistic_naive": {
+            "auc": 0.9091053482730739,
+            "average_precision": 0.36098363078079554,
+            "nats_per_detection": -4.835833111973939
+          },
+          "poisson_glm_naive": {
+            "auc": 0.9072535231604483,
+            "average_precision": 0.3690314877283888,
+            "nats_per_detection": -4.075279483567674
+          },
+          "xgb_poisson_naive": {
+            "auc": 0.9120581610257595,
+            "average_precision": 0.324781496443205,
+            "nats_per_detection": -4.123937018324659
+          }
+        },
+        "paired_gain_vs_xgb": {
+          "blocks": 31,
+          "effective_blocks": 2.616414942396503,
+          "estimate": 0.1077045931503516,
+          "high": 0.3405612103780541,
+          "low": -0.15155389013251733,
+          "max_share": 0.5989974937343359
+        },
+        "passes": false,
+        "positive_cells": 88
+      },
+      "main": {
+        "events": 1077,
+        "methods": {
+          "lgcp_observed": {
+            "auc": 0.9246317529507143,
+            "average_precision": 0.563025703731882,
+            "nats_per_detection": -3.745147966069627
+          },
+          "lgcp_true": {
+            "auc": 0.9246949261400129,
+            "average_precision": 0.5623136720266705,
+            "nats_per_detection": -3.7423762491580916
+          },
+          "maxent_logistic_naive": {
+            "auc": 0.9216731419185697,
+            "average_precision": 0.5169811637195428,
+            "nats_per_detection": -4.646079355165499
+          },
+          "poisson_glm_naive": {
+            "auc": 0.9223259315413206,
+            "average_precision": 0.5545126327098474,
+            "nats_per_detection": -3.810670227247706
+          },
+          "xgb_poisson_naive": {
+            "auc": 0.930648999231393,
+            "average_precision": 0.5568879330271583,
+            "nats_per_detection": -3.73013955919751
+          }
+        },
+        "paired_gain_vs_xgb": {
+          "blocks": 47,
+          "effective_blocks": 3.148686835783216,
+          "estimate": -0.012236689960582072,
+          "high": 0.18855205672025235,
+          "low": -0.4172821714776063,
+          "max_share": 0.5376044568245125
+        },
+        "passes": false,
+        "positive_cells": 122
+      },
+      "support": {
+        "haversine_km": 100.01548758995996,
+        "min_km": 100.01548758996044,
+        "n_buffer": 16584,
+        "n_test": 3236,
+        "n_train": 191847
+      },
+      "training_events": 57799
+    }
+  ],
+  "inputs_sha256": {
+    "CAMPAIGNS.md": "5e04c7f3e961c8c1507dea9dd4bdd8a333564b7b692eeda77297c31cd2fb5182",
+    "campaigns.py": "5529ce4331a3bb1ce3b0d664f9428d6f9d392d32e7a2fa154e9bd82840455fbb",
+    "etopo1_r4.parquet": "c49a8f41476319ecb61a56144bf27eb80724b05155b065c93e40e3a26a4fc210",
+    "h3_r4_ocean_features.parquet": "08ed6dab51875944a961c754734b518ce46af7d5a7e681591b785b280bbf165f",
+    "models_lgcp.py": "53d023c7ace993fc96b0ec8dfb67bdedc52996a1285488a26b23090285800d68",
+    "prepared_entities.parquet": "17f57f492339248999fd334f0dc3ddf6917a7c6a703e9b6676c2ba3b88ccfd0f",
+    "temporal.py": "20e1329fbd5c0073d7bb490a45cae48d87742ff3fa3fc27ae7ebb05fbcfec153",
+    "validate_spatial.py": "f518642dddf7a1c0ad28c1a4244955b96bc3695e5f47a69f6e20c23bb9a77180",
+    "wreck_counts_h3_r4.parquet": "7ce130cdf223a227f51d72e96ae4a6d35e7e20711092931ac5514ca5282cbf97"
+  },
+  "scope": "Contemporary geographic transfer, not discovery"
+}
