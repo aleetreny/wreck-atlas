@@ -23,6 +23,24 @@ HULLS = [
         "https://www.history.navy.mil/research/histories/ship-histories/danfs/m/monitor-i.html",
     ),
     (
+        "SS Edmund Fitzgerald",
+        530 * FT,
+        729,
+        75,
+        "laker",
+        "https://nmssanctuaries.blob.core.windows.net/sanctuaries-prod/media/archive/protect/ppw/pdfs/edmund_fitzgerald.pdf#page=7",
+        "https://nmssanctuaries.blob.core.windows.net/sanctuaries-prod/media/archive/protect/ppw/pdfs/edmund_fitzgerald.pdf#page=6",
+    ),
+    (
+        "Endurance",
+        3008,
+        144,
+        25,
+        "barquentine",
+        "https://endurance22.org/endurance-is-found",
+        "https://documents.ats.aq/ATCM46/att/ATCM46_att010_e.pdf#page=14",
+    ),
+    (
         "RMS Titanic",
         3800,
         882.75,
@@ -30,6 +48,15 @@ HULLS = [
         "liner",
         "https://www.gc.noaa.gov/documents/05varmer2006an.pdf",
         "https://titanicinternationalsociety.org/wp-content/uploads/2020/02/titanic-fact-sheet.pdf",
+    ),
+    (
+        "USS Indianapolis",
+        5500,
+        610,
+        66,
+        "cruiser",
+        "https://www.history.navy.mil/news-and-events/news/2020/USS_Indianapolis_Supreme_Success_and_Sacrifice.html",
+        "https://www.history.navy.mil/research/histories/ship-histories/danfs/i/indianapolis-ii.html",
     ),
     (
         "USS Samuel B. Roberts",
@@ -42,6 +69,9 @@ HULLS = [
     ),
 ]
 PROFILES = {
+    "laker": [0.36, 0.93, 1, 1, 1, 1, 1, 1, 1, 0.85, 0],
+    "barquentine": [0.24, 0.68, 0.88, 0.96, 1, 1, 0.99, 0.93, 0.8, 0.53, 0],
+    "cruiser": [0.25, 0.65, 0.88, 1, 1, 1, 0.97, 0.8, 0.51, 0.24, 0],
     "round": [0, 0.74, 0.98, 1, 1, 1, 1, 1, 0.98, 0.74, 0],
     "liner": [0, 0.63, 0.94, 1, 1, 1, 1, 0.95, 0.74, 0.39, 0],
     "narrow": [0.45, 0.67, 0.86, 0.97, 1, 1, 0.97, 0.87, 0.64, 0.34, 0],

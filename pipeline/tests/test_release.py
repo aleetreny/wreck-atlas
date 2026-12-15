@@ -15,6 +15,23 @@ from pipeline.validation import compare
 
 
 class PublicRelease(unittest.TestCase):
+    def test_metric_ship_outlines(self):
+        from pipeline.abyss import ships
+
+        records = ships()
+        self.assertEqual(len({r["name"] for r in records}), len(records))
+        self.assertEqual(sum(r["record"] is not None for r in records), 1)
+        previous = 0
+        for r in records:
+            self.assertTrue(previous < r["depth_m"] <= 6895)
+            previous = r["depth_m"]
+            ring = r["schematic_outline_m"]
+            self.assertEqual(ring[0], ring[-1])
+            x, y = zip(*ring)
+            self.assertAlmostEqual(max(x) - min(x), r["length_m"], delta=0.0001)
+            self.assertAlmostEqual(max(y) - min(y), r["beam_m"], delta=0.00011)
+            self.assertFalse({"lat", "lon", "coordinates"} & r.keys())
+
     def test_json_matches_values_nulls_and_shape(self):
         from pipeline.check_ocean import compare_formats
         from pipeline.product import records, save
