@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+type: software
+message: "Cite WreckAtlas when using the interactive chart. Cite the GlobalWrecks Core dataset listed below when analysing the Zenodo files. Retain the relevant source credits."
+title: "WreckAtlas — Shipwrecks of the World"
+authors:
+  - family-names: "Treny Ortega"
+    given-names: "Alejandro"
+    orcid: "https://orcid.org/0009-0006-5270-0481"
+version: "1.0.0"
+date-released: 2026-12-17
+url: "https://aleetreny.github.io/wreck-atlas/"
+keywords:
+  - maritime history
+  - shipwrecks
+  - digital cartography
+  - bathymetry
+references:
+  - type: data
+    title: "GlobalWrecks Core — Historical shipwreck records, intended voyages and seafloor profiles"
+    authors:
+      - family-names: "Treny Ortega"
+        given-names: "Alejandro"
+        orcid: "https://orcid.org/0009-0006-5270-0481"
+    year: 2026
+    version: "1.0.0"
+    doi: "10.5281/zenodo.25254271"
+    publisher:
+      name: "Zenodo"

@@ -1,0 +1,298 @@
+/* WreckAtlas · what the panel prints besides a plain record: lists from the archive, the voyage
+   inset, the relief of the floor, a reading of the sea, the legend of what lies beneath the
+   water, and the relief viewer. All of it is set in the record's own type, rules and inks. */
+:root { --rule-fine: 1px solid rgba(31, 27, 24, .22); }
+
+.title-links { display: flex; align-items: center; gap: .22em; flex-wrap: wrap; }
+.title-links .tl { white-space: nowrap; }
+
+/* ---------- the finder's answers: vessels, then ports, seas and the texts ---------- */
+/* Keep the entire list tappable above a record sheet or the open legend. */
+.title-card:has(.finder-list:not([hidden])) { z-index: 31; }
+.finder-list .fk { color: var(--ink-3); font-style: italic; font-size: .86em; white-space: nowrap; margin-left: auto; }
+.finder-list .fy + .fk { margin-left: .2em; }
+.finder-list .f-port, .finder-list .f-water { border-top: var(--rule-fine); }
+.finder-list .f-port + .f-port, .finder-list .f-water + .f-water, .finder-list .f-port + .f-water { border-top: 0; }
+.finder-list :is(.f-port, .f-water) + li:not(.f-port):not(.f-water):not(.f-text) { border-top: var(--rule-fine); }
+.finder-list li:first-child { border-top: 0; }
+.finder-list :is(.f-text, .f-names) { border-top: var(--rule-fine); }
+.finder-list :is(.f-text, .f-names) .fn { font-family: var(--f-text); font-style: italic; letter-spacing: 0; }
+.finder-list .fn { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.finder-list .f-none { cursor: default; }
+.finder-list .f-none:hover { background: none; }
+
+/* ---------- a list from the archive ---------- */
+.rec-rule { border: 0; border-top: 1px solid var(--hair); margin: .4em 0 0; }
+.rec-date + .rec-rule { display: none; }
+.list-lede { margin: .6em 0 .2em; font-style: italic; color: var(--ink-2); line-height: 1.22; }
+.ink-choice { margin: .35em 0 0; font-size: calc(var(--body) * .93); line-height: 1.35; }
+.ink-choice .sep { color: var(--ink-3); }
+.ink-opt {
+  border: 0;
+  background: none;
+  padding: .12em 0;
+  cursor: pointer;
+  font-style: italic;
+  color: var(--ink-3);
+}
+.ink-opt:hover { color: var(--ink); }
+.ink-opt[aria-checked="true"] {
+  color: var(--red);
+  cursor: default;
+  text-decoration: underline;
+  text-decoration-thickness: .5px;
+  text-underline-offset: .16em;
+}
+.ink-opt:focus-visible { outline: 1px dotted var(--red); outline-offset: 1px; }
+.entries { margin-top: .7em; border-top: 1px solid var(--hair); }
+.entry {
+  display: grid;
+  grid-template-columns: 3.3em minmax(0, 1fr) auto;
+  column-gap: .6em;
+  align-items: baseline;
+  width: 100%;
+  border: 0;
+  border-bottom: var(--rule-fine);
+  background: none;
+  padding: .42em .1em .46em 0;
+  text-align: left;
+  cursor: pointer;
+}
+.entry:hover, .entry:focus-visible { background: rgba(165, 44, 39, .05); outline: none; }
+.entry:focus-visible .e-name { text-decoration: underline; text-underline-offset: .16em; text-decoration-thickness: .5px; }
+.e-date { font-style: italic; font-weight: 700; font-size: .93em; text-align: right; white-space: nowrap; }
+.e-name {
+  color: var(--red-head);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  font-size: .94em;
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+.e-cap {
+  display: block;
+  margin-top: .12em;
+  text-transform: none;
+  letter-spacing: 0;
+  font-style: italic;
+  color: var(--ink-3);
+  font-size: .92em;
+  line-height: 1.2;
+}
+.e-file { font-size: .82em; color: var(--ink-3); white-space: nowrap; }
+.entry.last-read { background: rgba(165, 44, 39, .05); }
+.entry.last-read .e-date::before { content: "› "; color: var(--red); font-weight: 400; }
+.pager {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .6em;
+  margin: .7em 0 0;
+  font-style: italic;
+  color: var(--ink-2);
+  font-size: calc(var(--body) * .92);
+}
+.pager .linklike:disabled { color: var(--ink-3); opacity: .45; cursor: default; text-decoration: none; }
+
+/* ---------- a record: the file note, the voyage inset, the relief ---------- */
+.rec-file {
+  margin: .7em 0 0;
+  padding: .35em 0 .4em;
+  border-top: var(--rule-fine);
+  border-bottom: var(--rule-fine);
+  font-style: italic;
+  color: var(--ink-2);
+  font-size: calc(var(--body) * .92);
+  line-height: 1.22;
+}
+.rec-text + .rec-text { margin-top: .5em; }
+.rec-text .port { font-style: normal; }
+.voyage { margin: .55em 0 0; }
+.voyage-plate {
+  display: block;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: none;
+  text-align: left;
+}
+button.voyage-plate { cursor: zoom-in; }
+button.voyage-plate:focus-visible { outline: 1px dotted var(--red); outline-offset: 3px; }
+.voyage-chart { display: block; max-width: 100%; height: auto; opacity: 0; transition: opacity .35s ease; mix-blend-mode: multiply; }
+.voyage-chart.printed { opacity: 1; }
+.voyage-key {
+  margin: .4em 0 0;
+  font-style: italic;
+  color: var(--ink-2);
+  font-size: calc(var(--body) * .88);
+  line-height: 1.22;
+}
+/* ---------- a record: what it was, where it lies, its figures ---------- */
+.rec-kind { margin: .35em 0 0; font-size: calc(var(--body) * .95); color: var(--ink-2); }
+.rec-history { margin: .45em 0 .2em; }
+.rec-history:empty { display: none; }
+.rec-story { margin-top: .7em; }
+.rec-where { margin: .1em 0 .1em; font-size: calc(var(--body) * .98); }
+.rec-water:not(:empty)::before { content: " · "; color: var(--ink-3); }
+.rec-water { font-style: italic; }
+.fig { margin: .35em 0 0; }
+.fig canvas { display: block; width: 100%; }
+.fig-block:empty { display: none; }
+.fig-h {
+  margin: 1em 0 .1em;
+  font-weight: 400;
+  font-style: italic;
+  font-size: calc(var(--body) * .98);
+  color: var(--ink);
+}
+.fig-h[hidden] { display: none; }
+.fig-cap {
+  margin: .3em 0 0;
+  font-size: calc(var(--body) * .88);
+  color: var(--ink-2);
+  line-height: 1.24;
+}
+.fig-cap:empty { display: none; }
+.fig-pair { display: grid; grid-template-columns: minmax(96px, 128px) 1fr; gap: .1em .9em; align-items: start; }
+.fig-pair .fig { margin: .25em 0 0; }
+.fig-side .rec-text { text-align: left; font-size: calc(var(--body) * .93); line-height: 1.22; }
+.fig-side .rec-text + .rec-text { margin-top: .45em; }
+.fig-side .rec-text[hidden] { display: none; }
+.near-names .linklike { text-align: left; }
+.rec-notes { margin-top: .7em; color: var(--ink-2); }
+.rec-history .fig-cap { font-size: calc(var(--body) * .8); color: var(--ink-3); margin-top: .1em; }
+
+/* ---------- a reading of the sea ---------- */
+.sea-note .rec-name { letter-spacing: .05em; }
+.sea-note .rec-text { white-space: normal; }
+.sea-note .rec-date { font-weight: 400; font-size: calc(var(--body) * .98); }
+
+/* ---------- the legend: beneath the water ---------- */
+.floor { margin-top: .75em; }
+.floor .period-head output { font-size: calc(var(--body) * .84); }
+.floor-choice { grid-template-rows: repeat(2, auto); margin-top: .15em; }
+.lg.fl { gap: .5em; }
+.fl .fl-swatch { width: 26px; height: 16px; flex: none; }
+.lg.fl[aria-pressed="false"] { opacity: 1; }
+.lg.fl[aria-pressed="false"] .lbl { text-decoration: none; }
+.lg.fl[aria-pressed="true"] .lbl {
+  color: var(--red);
+  text-decoration: underline;
+  text-decoration-thickness: .5px;
+  text-underline-offset: .18em;
+}
+.floor-key { display: block; margin: .45em 0 0; }
+.floor-key[hidden] { display: none; }
+.floor-cap {
+  margin: .25em 0 0;
+  font-style: italic;
+  color: var(--ink-2);
+  font-size: calc(var(--body) * .8);
+  line-height: 1.2;
+}
+.floor:not(.on) .floor-cap { display: none; }
+.depth-range { margin-top: .5em; }
+.depth-range[hidden] { display: none; }
+.depth-label { font-style: italic; font-size: calc(var(--body) * .88); color: var(--ink); }
+.depth-range .period-head output { font-size: calc(var(--body) * .84); }
+.rr.depth-rule { height: 30px; }
+.panel .floor { margin-top: 1.2em; }
+.panel .fl .fl-swatch { width: 32px; height: 20px; }
+.panel .rr.depth-rule { height: 38px; }
+.panel .floor-cap { font-size: calc(var(--body) * .86); }
+
+/* ---------- the relief viewer: a sheet laid over the chart ---------- */
+.ink-action {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  color: var(--red);
+  font: 1em/1.18 var(--f-sc);
+  letter-spacing: .035em;
+  padding: .42em .08em;
+  text-decoration: none;
+}
+.ink-action:hover, .ink-action[aria-pressed="true"] { text-decoration: underline; text-underline-offset: .2em; }
+.ink-action:disabled { color: var(--ink-3); opacity: .6; cursor: default; text-decoration: none; }
+:is(.ink-action, .surface):focus-visible { outline: 1px dashed var(--red); outline-offset: -2px; }
+.rec-credit, .rec-text, .rec-name { overflow-wrap: anywhere; }
+/* ---------- the seabed up close, inside the record ---------- */
+.survey { margin: .5em 0 0; }
+.survey-nav { display: flex; justify-content: space-between; align-items: baseline; margin: 0 0 .3em; font-style: italic; color: var(--ink-2); font-size: calc(var(--body) * .92); }
+.survey-nav[hidden] { display: none; }
+.survey-nav .linklike:disabled { color: var(--ink-3); opacity: .45; cursor: default; text-decoration: none; }
+.survey-stage {
+  position: relative;
+  mix-blend-mode: multiply;
+  border: 1px solid var(--ink-3);
+  outline: 1px solid var(--hair);
+  outline-offset: -4px;
+  background: linear-gradient(#5984781f 1px, transparent 1px), linear-gradient(90deg, #5984781f 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.surface { display: block; width: 100%; height: clamp(190px, 26dvh, 260px); touch-action: none; cursor: grab; }
+.surface:active { cursor: grabbing; }
+.no-mesh .surface { display: none; }
+.no-mesh .rec-note { padding: .8em; margin: 0; }
+.survey-hint {
+  position: absolute;
+  left: 8px;
+  bottom: 5px;
+  margin: 0;
+  font-size: calc(var(--body) * .78);
+  font-style: italic;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+.survey-tools { display: flex; flex-wrap: wrap; gap: 0 1.1em; margin: .15em 0 0; }
+.survey-tools .ink-action { padding: .45em .05em .3em; font-size: calc(var(--body) * .92); }
+.survey-tools [hidden] { display: none; }
+.survey-key { margin: .2em 0 0; font-size: calc(var(--body) * .86); color: var(--ink-2); line-height: 1.24; }
+.survey-ramp {
+  display: inline-block;
+  width: 46px;
+  height: .62em;
+  margin-right: .15em;
+  vertical-align: baseline;
+  border: .5px solid var(--ink-2);
+  background: linear-gradient(90deg, #fffde0, #96c2b3 45%, #134a55);
+}
+.survey-slice { margin-top: .7em; }
+.survey-slice-head { display: flex; justify-content: space-between; align-items: baseline; gap: .6em; margin: 0; font-size: calc(var(--body) * .9); font-style: italic; color: var(--ink); }
+.survey-slice-head .linklike { font-size: .95em; white-space: nowrap; }
+.profile { width: 100%; height: 96px; display: block; margin-top: .2em; }
+.survey .rec-note, .survey .rec-credit { margin-top: .45em; }
+
+@media (pointer: coarse) {
+  .entry { padding: .6em .1em .62em 0; }
+  .ink-opt { padding: .4em 0; }
+  .pager .linklike { padding: .4em 0; }
+}
+@media (max-width: 759px), (max-height: 500px) {
+  .title-links { display: none; }
+  .ink-action { min-height: 32px; }
+  .surface { height: clamp(180px, 28dvh, 260px); }
+}
+@media (max-width: 360px) {
+  .panel-head { margin: 0 10px; }
+  .panel-close { width: 34px; }
+  .title .t-main { font-size: clamp(13px, 4.45vw, 16px); letter-spacing: .035em; }
+  .title .t-of { font-size: 13px; }
+  .panel-body { padding-inline: 14px; }
+}
+
+/* how to read this chart: numbered steps, then each term above its explanation */
+.about .about-steps { margin: .2em 0 .9em; padding: 0 0 0 1.35em; }
+.about .about-steps li { margin: 0 0 .45em; line-height: 1.2; padding-left: .15em; }
+.about .about-steps li::marker { font-style: italic; color: var(--red); }
+.about .about-key { display: block; margin: .3em 0 .8em; }
+.about .about-key dt { margin: .6em 0 .1em; font-style: italic; }
+.about .about-key dd { margin: 0; line-height: 1.2; }
+.about .about-how { display: block; margin-top: .2em; font-size: .9em; opacity: .78; }
+.about .about-kinds dt { display: flex; align-items: center; gap: .35em; margin-top: .5em; }
+.about .about-kinds dt svg { width: 32px; height: 22px; flex: none; }
+.about .about-kinds dt .fl-swatch { width: 30px; height: 18px; flex: none; margin-inline: 1px; }
+.about .about-kinds dd { padding-left: calc(32px + .35em); }
+.period-ticks span { white-space: nowrap; }

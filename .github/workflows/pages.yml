@@ -1,0 +1,49 @@
+name: Publish WreckAtlas
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' && github.event.repository.private
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fetch the pinned chart archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="$(jq -er .tag web/pages-data.json)"
+          gh release download "$tag" --pattern 'chart-*.zip' --dir "$RUNNER_TEMP/packs"
+      - name: Check hashes and assemble the public files
+        run: python3 web/tools/pages.py "$RUNNER_TEMP/packs"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: web/dist
+          retention-days: 1
+
+  deploy:
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Publish the chart
+        id: deployment
+        uses: actions/deploy-pages@v4
