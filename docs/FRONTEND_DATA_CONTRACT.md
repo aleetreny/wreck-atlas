@@ -9,6 +9,10 @@ El manifiesto enumera las rutas relativas, bytes y SHA-256 de los objetos de dat
 
 **Alcance**. Catálogo histórico de fuentes heterogéneas. No apto para navegación, búsqueda de restos o evaluación de peligros individuales. La entrega local no autoriza publicación. Están excluidas todas las propuestas del detector y todas las posiciones corregidas mediante relieve. No exponer directorios de trabajo, colas de revisión, pesos de visión ni historiales de inferencia.
 
+## Entregas públicas derivadas · 17 de diciembre de 2026
+
+La [web](https://aleetreny.github.io/wreck-atlas/) tiene su propia [selección de 187.231 fichas](../web/README.md#fuentes-añadidas-de-unified). El empaquetador solo sirve los recursos de lectura del atlas. Las posiciones de los 76.370 sitios se cotejan contra el catálogo y se redondean a 0,001°. Los enlaces con `#w=gw_…` resuelven también fichas sin punto. Los [archivos de investigación](https://doi.org/10.5281/zenodo.25254271) son un extracto independiente de Core de 145.464 entidades, sin posiciones individuales ni relatos. Ninguna entrega pública contiene el árbol local completo.
+
 ## Elegir vista
 
 | Vista | Observaciones | Entidades | Sitios | Con posición | Museo | Rutas | Viñetas |

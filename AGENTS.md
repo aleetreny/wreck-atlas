@@ -65,7 +65,13 @@ Para una fase web autorizada por Alejandro, empezar por el contrato, validar los
 
 ---
 
-## 3. Mandato Operativo Actual (Fase 1 · Backend, Datos y Modelos 100 % Completos)
+## Edición pública 1.0.0 · 17 de diciembre de 2026
+
+Alejandro autorizó la [carta ampliada](https://aleetreny.github.io/wreck-atlas/) con créditos y avisos y el [depósito Core](https://doi.org/10.5281/zenodo.25254271). El repositorio sigue privado. La carta incluye 187.231 fichas, 76.370 de ellas dibujadas. El DOI corresponde a las 145.464 entidades de Core sin posiciones individuales. Para trabajar en la carta, consultar la [guía web](web/README.md) y conservar la separación de licencias. La publicación de Pages usa el manifiesto de la versión y un flujo manual. El backend completo, sus datos de trabajo y los candidatos privados quedan excluidos.
+
+## 3. Mandato histórico de la fase 1 · Backend, datos y modelos
+
+Los límites de presupuesto y protección del patrimonio se mantienen. Las restricciones de interfaz que siguen se aplicaban a las oleadas científicas iniciales.
 
 - **Alcance estricto de esta fase:**
   - **SÍ hacer (al 100 %):** revisión extra de literatura/novedad (para descubrir datasets, covariables, métodos y huecos no cubiertos), descarga masiva e ingestión completa de todas las fuentes abiertas de internet, resolución probabilística de entidades (`Splink`), extracción NLP/LLM sobre narrativas históricas, modelo espacial global de peligrosidad/sesgo (LGCP + GEBCO_2026 TID), entrenamiento y evaluación completa de modelos de Computer Vision sobre batimetría multihaz abierta (`BathyWreck-Bench` + `SeafloorSSL` / detector multicanal `float32` + FROC `FPs/1000 km²`), auditorías intermedias recursivas y **empaquetado de todos los artefactos backend listos para enchufar la web** (Parquet / GeoParquet / PMTiles / DuckDB / JSON indexes / viñetas COG / manifiestos SHA-256).

@@ -19,6 +19,8 @@ El pie de la carta y la ayuda llevan al apartado de cita del atlas y del conjunt
 
 El DOI identifica las 145.464 entidades de la edición científica. La carta ampliada incorpora otras fuentes con sus propias condiciones. En la selección web hay 36.464 fichas con alguna licencia declarada pendiente de verificación y 1.532 con disponibilidad presunta. La licencia CC BY 4.0 del depósito cubre la compilación original. Los términos de las fuentes se conservan.
 
+La [publicación inicial](https://github.com/aleetreny/wreck-atlas/actions/runs/50101426495) se construyó desde `e9589a3` con la [entrega privada de datos](https://github.com/aleetreny/wreck-atlas/releases/tag/chart-2026-12-17). Son 4.020 archivos y 878.292.472 bytes en total. Las teselas, fichas y mallas se cargan a medida que se consultan.
+
 ### Recuperar la edición de Pages
 
 Desde la raíz del repositorio privado, con GitHub CLI autenticado y Python 3.11 o posterior, se puede reconstruir la carta publicada sin la base de investigación. Hay que partir de una ruta `web/dist` libre. El proceso falla si una de las siete huellas de [pages-data.json](pages-data.json) difiere, si faltan índices o si hay archivos fuera de la lista permitida.
@@ -283,7 +285,9 @@ Con `PAGES=1` se prueba la carpeta de publicación, incluida la copia de citas y
 - las fuentes añadidas: Gier (MaSS: año del nombre, autor, CC BY-SA, títulos separados y referencias plegadas), Bay of Panama (NMHR: periodo en vez de año, viaje y sin «Owner»), Ancona 3 (OXREP: periodo romano y un solo texto en lugar de dos casi iguales), Rutenfjell (Shom: texto en francés con resumen y licencia) y Klungerholmen (Riksantikvaren, NLOD);
 - «How to read this chart»: pasos, clases, las cuatro muestras, todas las cifras de cobertura y el salto a las fuentes desde el pie.
 
-La prueba falla ante errores de página o cualquier petición HTTP.
+La prueba local falla ante errores de página o cualquier petición HTTP.
+
+Tras el despliegue, con la misma edición en `web/dist/`, ejecutar `node web/tools/test_pages.cjs` con Playwright y Chrome. Comprueba la web pública sin sesión, el portapapeles, once archivos en origen, una ficha con viaje, un documento sin posición, los créditos de licencia compartida y las dos secciones de un sondeo. El navegador de prueba solo admite peticiones al atlas.
 
 ## Estructura
 
@@ -309,6 +313,7 @@ tools/build_collections.py   archivo, textos, sondeos, lugares concurridos y pue
 tools/check_collections.py   conciliación con la selección y separación de lo CC BY-SA
 tools/pages.py               publicación de archivos verificados desde la entrega privada
 tools/test_atlas.cjs         recorridos desde disco en Chrome y WebKit
+tools/test_pages.cjs         comprobación de la edición pública en Chrome
 tools/featured_world.json    textos escogidos que se incorporan a la ficha de su barco
 tools/recordkit.py, textkit.py   nombres, fechas, clases y frases de los registros
 tools/make_assets.py       papel y tipografías

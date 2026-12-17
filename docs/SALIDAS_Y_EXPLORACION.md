@@ -1,6 +1,6 @@
 # WreckAtlas · El viaje que quedó a medias
 
-**Propuesta editorial para Alejandro.** La pregunta de entrada es «¿Adónde iba este barco?». La pregunta que queda al salir es «¿Cuántas historias se pierden si solo miro el mapa?». Esta nota propone contenido y acciones. La estética y el diseño quedan abiertos.
+**Nota editorial anterior a la [primera edición pública](https://aleetreny.github.io/wreck-atlas/).** La pregunta de entrada es «¿Adónde iba este barco?». La pregunta que queda al salir es «¿Cuántas historias se pierden si solo miro el mapa?». Esta nota propone contenido y acciones. La estética y el diseño quedan abiertos.
 
 ## Qué tomaría de tus otros atlas
 
@@ -51,7 +51,7 @@ Empezaría con una docena de casos tras revisar los enlaces, con varios puertos,
 
 ## Material para empezar
 
-El [contrato](FRONTEND_DATA_CONTRACT.md) describe el backend, todavía sin interfaz. La [selección reproducible](../pipeline/editorial_cases.py) genera `data/deposits/1.0.0/editorial/voyages.csv` para curación interna. Exige un sitio Core exacto, nombre, año filtrable, dos puertos y un recorte multihaz con centro de catálogo exacto y al menos la mitad de los píxeles medidos. La ventana se elige prefiriendo el ancla. Los totales proceden del corte 1B.
+El [contrato](FRONTEND_DATA_CONTRACT.md) describe el backend del ensayo previo a la interfaz. La [selección reproducible](../pipeline/editorial_cases.py) genera `data/deposits/1.0.0/editorial/voyages.csv` para curación interna. Exige un sitio Core exacto, nombre, año filtrable, dos puertos y un recorte multihaz con centro de catálogo exacto y al menos la mitad de los píxeles medidos. La ventana se elige prefiriendo el ancla. Los totales proceden del corte 1B.
 
 - 127 candidatos editoriales entre 1804 y 1983, 10 con identidad matizada. 126 disponen de ventana admisible sobre la propia ancla. 76 tienen profundidad de catálogo.
 - 42 tienen enlace a imagen y 28 a imagen y modelo 3D. En estos casos concretos el catálogo no registra términos de reutilización del activo. Partir del perfil propio y verificar la licencia antes de incorporar cualquier archivo externo.
