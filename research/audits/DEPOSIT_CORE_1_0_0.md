@@ -1,27 +1,27 @@
-# GlobalWrecks Core 1.0.0 · Control de depósito
+# GlobalWrecks Core 1.0.0 · Deposit verification
 
-**Publicado el 17 de diciembre de 2026** con autorización expresa del autor. El [DOI de versión](https://doi.org/10.5281/zenodo.25254271) identifica el corte del 15 de diciembre de 2026, fecha de la ficha bibliográfica. [DOI de la serie](https://doi.org/10.5281/zenodo.25254270). La compilación original lleva CC BY 4.0 y conserva los créditos y términos de cada origen. La revisión humana de los modelos sigue pendiente. No se modificó la entrega 1B.
+**Published on 17 December 2026** with the author’s explicit approval. The [version DOI](https://doi.org/10.5281/zenodo.25254271) identifies the 15 December 2026 snapshot, the date in the bibliographic record. The [concept DOI](https://doi.org/10.5281/zenodo.25254270) covers the series. CC BY 4.0 applies to the original compilation. Individual credits and source terms remain in force. Human model review is pending. The Phase 1B release was unchanged.
 
-## Alcance
+## Scope
 
-La [receta](../../pipeline/deposit/README.md) lee el catálogo Core con huella de manifiesto 1B comprobada y dos inventarios oficiales para el contraste de selección. No reutiliza el subdirectorio espacial de análisis mixto. Cada una de las 159.839 fichas tiene atribución, referencia de derechos y URL de fuente. Los grupos heredan decisiones de asociación de la agrupación general, pero solo se aportan atributos de miembros con licencia abierta verificada.
+The [export recipe](../../pipeline/deposit/README.md) reads the Core catalogue after verifying the 1B manifest hash and uses two official inventories to check selection. The mixed spatial analysis directory is excluded. All 159,839 observations have attribution, a rights reference and a source URL. Groups inherit linkage decisions from the broader catalogue. Only observations with verified open terms contribute attributes.
 
-Se publica una malla agregada de cobertura H3 r2 sin relación de sitio a celda. El mínimo de diez posiciones distintas conserva 73.611 de los 76.121 sitios clasificados como exactos. Se excluyen 2.510 del mapa agregado. Los índices conservan identificadores públicos que permiten volver al registro de origen. La omisión de coordenadas no garantiza anonimato ante un cruce con el inventario original.
+The coverage grid aggregates to H3 resolution 2 with no site-to-cell mapping. Requiring ten distinct positions retains 73,611 of the 76,121 sites classified as precise. The aggregate map excludes 2,510. Indexes retain public identifiers that link back to original records. Omitting coordinates cannot guarantee anonymity when records are joined to the source inventory.
 
-Las 4.527 asociaciones de relieve corresponden a 1.865 BAG, 1.765 INFOMAR, 881 BlueTopo y 16 NCEI. Hay 4.394 pares distintos de cortes con 1.323.086 filas de muestreo, incluidos huecos. Las alturas se centran sobre la mediana de cada eje. No se incluyen rasters georreferenciados, texto de archivo, imágenes de terceros ni resultados de prospección.
+The 4,527 relief associations comprise 1,865 BAG, 1,765 INFOMAR, 881 BlueTopo and 16 NCEI. There are 4,394 distinct profile pairs with 1,323,086 sample rows including gaps. Heights are centred on the median of each axis. The deposit excludes georeferenced rasters, archival text, third-party imagery and prospecting results.
 
-## Comprobaciones
+## Checks
 
-- Dos construcciones con los mismos cinco ficheros byte a byte. Extracción en un directorio vacío. Integridad de las tres descargas mediante CRC y SHA-256.
-- Correspondencia bidireccional CSV y Parquet con multiplicidad en las seis tablas. Integridad de claves, anclas, puertos, créditos y donantes. Cinco ejemplos de DuckDB ejecutados. Diccionario cotejado y doce comparaciones replicadas con Python estándar.
-- Geometrías GeoJSON y GeoParquet equivalentes en 595 celdas. Control de antimeridiano, orden de muestras, valores ausentes y correspondencia de claves. Siete pruebas unitarias superadas.
-- Exclusión elipsoidal de observaciones sin incidencias. Escaneo local del material extraído, los cinco entregables, la selección editorial y Git sin coincidencias restringidas. Inventario de archivos y pruebas archivados en la carpeta local del depósito.
-- Carga con la herramienta local de Zenodo. Tras errores HTTP 500 transitorios se comprobó el contenido existente antes de continuar. Los cinco objetos se verificaron por tamaño, MD5 del servicio y lectura remota con SHA-256. El estado observado fue `unsubmitted`, `submitted=false`, `doi=null`. Se conserva el recibo privado fuera de Git.
-- El 17 de diciembre se repitió la descarga de verificación de los cinco archivos. Sus SHA-256 coincidieron con los de la tabla. Se verificaron los 37 archivos del CSV y las siete pruebas del módulo. La publicación se hizo sobre el borrador revisado. Zenodo devolvió `done` y `submitted=true`. El DOI de versión resolvió al [registro público](https://zenodo.org/records/25254271) con cinco ficheros en acceso abierto.
+- Two builds produced five byte-identical files. All three archives passed CRC and SHA-256 checks and were extracted into an empty directory.
+- The six CSV and Parquet tables matched in both directions, including row multiplicity. Checks covered keys, anchors, ports, credits and field contributors. Five DuckDB examples ran successfully. The dictionary was checked and twelve comparisons reproduced in standard Python.
+- GeoJSON and GeoParquet geometries matched for 595 cells. Tests covered the antimeridian, sample order, missing values and key correspondence. Seven unit tests passed.
+- Ellipsoidal exclusion checks passed. A local scan of extracted material, the five deliverables, the editorial selection and Git found no restricted matches. The local deposit directory holds the inventory and test evidence.
+- Upload used the local Zenodo tool. After transient HTTP 500 responses the existing contents were checked before continuing. The five objects were verified by size, server MD5 and SHA-256 on remote readback. The draft initially reported `unsubmitted`, `submitted=false` and `doi=null`. Its private receipt remains outside Git.
+- On 17 December a second download of all five files matched the SHA-256 values below. Checks covered all 37 files in the CSV archive and all seven module tests. Publishing the reviewed draft returned `done` and `submitted=true`. The version DOI resolved to the [public record](https://zenodo.org/records/25254271) with five open-access files.
 
-## Huellas de los 26.935.308 bytes
+## Checksums · 26,935,308 bytes
 
-| Archivo | Bytes | SHA-256 |
+| File | Bytes | SHA-256 |
 |---|---:|---|
 | `GlobalWrecks-CSV-1.0.0.zip` | 9336303 | `b5714dea83cc7adfa52e3b5d831752bdc038534e0cfadc888feece9c38ae15d8` |
 | `GlobalWrecks-Parquet-1.0.0.zip` | 8117805 | `d62c1f3d04446e0a78e6352e6fd028312487db0ecd88c0bc8c34d23e71aa5454` |
@@ -29,4 +29,4 @@ Las 4.527 asociaciones de relieve corresponden a 1.865 BAG, 1.765 INFOMAR, 881 B
 | `SHA256SUMS.txt` | 366 | `9baab372d56657ce7b4e4f6adfe4d1d44ed78a2ba273e3e3a2be93c932efdb82` |
 | `START_HERE.md` | 3059 | `4c19348380c49287e19219283da2c8c2f902294db82ee69532384a24a3dee217` |
 
-La [selección editorial](../../docs/SALIDAS_Y_EXPLORACION.md) y las 164 filas de sensibilidad adicional se mantienen aparte. Para reproducirlas, ejecutar `python -m pipeline.editorial_cases` tras crear el corte local 1.0.0. No se depositaron.
+The [editorial selection](../../docs/SALIDAS_Y_EXPLORACION.md) and 164 additional sensitivity rows remain separate. Reproduce them with `python -m pipeline.editorial_cases` after building the local 1.0.0 snapshot. They were excluded from the deposit.

@@ -1,48 +1,48 @@
-# Integración de El Océano Invisible v2
+# The Invisible Ocean v2 · Integration guide
 
-Tras finalizar y cerrar ambos Parquet de fase 1B, ejecutar desde la raíz
+Once both Phase 1B Parquet inputs are final and closed, run from the repository root.
 
 ```sh
 bash pipeline/ocean_v2/run.sh
 ```
 
-El comando comprueba las pruebas unitarias antes de entrenar. Usa el Python científico compartido, las dependencias de `_local/deps` y tres hilos en CPU. Para ejecutar solo las pruebas, añadir `--test`. Con `--trial-v1` hace el ensayo integral con enlaces y extracciones existentes de v1 y las observaciones de `data/interim/unified/observations.parquet`. Los nuevos registros del ensayo quedan como entidades provisionales independientes y se pueden repetir entre fuentes y escalas. Las observaciones de la fase final deben llegar ya enlazadas.
+The command runs unit tests before training. It uses the shared scientific Python interpreter, `_local/deps` and three CPU threads. Add `--test` to run tests alone. The `--trial-v1` option uses legacy links and extractions with `data/interim/unified/observations.parquet`. New trial observations become provisional singletons that may repeat across sources and scales. The final run expects linked observations.
 
-## Entradas de solo lectura
+## Read-only inputs
 
-- `data/interim/phase1b/linked.parquet` aporta una fila por `rid`, con una única ancla `is_anchor` por `wreck_id`. El campo `anchor` corresponde al `rid` de esa ancla. Las columnas obligatorias están en `catalog.KEYS` y `catalog.BASE`. Las auxiliares `year_min`, `year_max` y `regional_kind` permiten clasificar intervalos y separar topografía de hidrografía.
-- `data/interim/phase1b/fields.parquet` requiere el mismo conjunto de `rid` y las columnas anulables `year_sunk`, `cause_primary` y `ppw_risk_proxy`. La ausencia de cualquier archivo hace fallar la ejecución final. No se recuperan extracciones de v1 en ese modo.
-- Las mallas contemporáneas se leen de `data/interim/spatial/h3_r4_ocean_features.parquet` y `h3_r5_coastal_features.parquet`, con recibos de la reconstrucción nativa, arrecifes y ERA5. No se leen recuentos, predicciones ni pesos de v1.
-- Los cortes históricos se reconstruyen a partir de `data/raw/catalog/ukho.zip`, `data/raw/catalog/etopo1.grd.gz` con su `.meta` y `data/raw/spatial/dcdb/dcdb_multibeam_surveys.parquet`. El relieve se descomprime temporalmente dentro del directorio de trabajo. Los predictores históricos se crean sin pasar por la máscara GEBCO de 2026.
+- `data/interim/phase1b/linked.parquet` supplies one row per `rid` and one `is_anchor` per `wreck_id`. The `anchor` field contains that anchor’s `rid`. Required columns are listed in `catalog.KEYS` and `catalog.BASE`. Optional `year_min`, `year_max` and `regional_kind` classify periods and separate topography from hydrography.
+- `data/interim/phase1b/fields.parquet` needs the same set of `rid` values and nullable `year_sunk`, `cause_primary` and `ppw_risk_proxy`. Missing inputs fail the final run. There is no v1 fallback.
+- Contemporary grids come from `data/interim/spatial/h3_r4_ocean_features.parquet` and `h3_r5_coastal_features.parquet`, with receipts for native reconstruction, reefs and ERA5. The run reads no v1 counts, predictions or weights.
+- Historical cut-offs use `data/raw/catalog/ukho.zip`, `data/raw/catalog/etopo1.grd.gz` and its `.meta`, and `data/raw/spatial/dcdb/dcdb_multibeam_surveys.parquet`. Terrain is unpacked temporarily in the workspace. Historical predictors bypass the 2026 GEBCO mask.
 
-## Contrato de entrega
+## Delivery contract
 
-La única salida que se debe integrar es **`data/interim/ocean_v2/export/`**. Esperar al código de salida cero. La compilación se prepara en un directorio temporal hermano y se publica tras validar los modelos y las tablas. Durante una ejecución aún puede estar visible la versión anterior. Un ensayo no puede reemplazar una salida de fase 1B.
+Integrate only **`data/interim/ocean_v2/export/`** after a zero exit status. The build stages files in a temporary sibling directory and promotes them after validating models and tables. The previous version may remain visible during a run. A trial cannot replace a Phase 1B export.
 
-Antes de copiar, exigir en `ocean/MANIFEST.json` los valores `input_mode="phase1b"` y `ocean_backend_ready=true`. Comprobar que ambos Parquet de entrada siguen coincidiendo con `inputs_sha256`. Los nombres de `files` son relativos a `export/` e incluyen las huellas SHA-256, tamaños, filas y columnas de los archivos publicados, excepto el propio manifiesto. Mantener la atribución de las fuentes originales del catálogo junto al manifiesto. El ajuste conjunto mezcla regímenes de licencia. Filtrar contadores por licencia no reentrena el modelo sobre el subconjunto estricto.
+Before copying, require `input_mode="phase1b"` and `ocean_backend_ready=true` in `ocean/MANIFEST.json`. Check both input Parquets against `inputs_sha256`. Paths in `files` are relative to `export/` and include SHA-256, sizes, rows and columns for exported files except the manifest itself. Keep source credits alongside the manifest. The joint fit uses multiple licence regimes. Filtering counts by licence leaves the joint model unchanged.
 
-| Ruta relativa | Uso |
+| Relative path | Contents |
 |---|---|
-| `core/ocean_r{2,3,4,5}.parquet` | Clave `h3` hexadecimal de texto. Campos ligeros v1, contribuciones y contadores nuevos. |
-| `core/observed_reference_r4.parquet` | Recuentos y predicciones de validación espacial. Unión uno a uno con r4 por `h3`. |
-| `ocean/ocean_h3_r{2,3,4}_lgcp.parquet`, `ocean/ocean_h3_r5_coastal_lgcp.parquet` | Clave `h3_index`, centros H3, área, covariables, cuantiles y términos explicativos. |
-| `ocean/site_era_models_h3_r2.parquet` | Cinco ajustes regionales del inventario de sitios, incluidas las posiciones aproximadas. |
-| `ocean/ocean_era_models_h3_r4.parquet` | Ajustes de anclas hidrográficas por época y de anclas con indicios PPW. Las estimaciones sin soporte quedan nulas. |
-| `ocean/causes.parquet` | Tabla larga de recuentos `n` por `resolution`, `h3`, `population`, `era`, `cause_primary`, `ppw_risk_proxy`, licencia del ancla y elegibilidad estricta de la entidad. Filtrar resolución y población antes de sumar. |
-| `ocean/lgcp_coefficients.parquet`, `ocean/scenarios.json` | Coeficientes, conteos de entrenamiento, soporte y cuantiles agregados. |
-| `ocean/populations.json` | Conciliación por fuente, pérdidas de cobertura, sucesos, documentos y sitios. Incluye los no ubicables. |
-| `ocean/validation_summary.json` | Métricas fuera de muestra por pliegue y globales, distancias y calibración. |
-| `ocean/temporal.json`, `ocean/hindcast_{2015,2020}.parquet` | Pruebas temporales y puntuaciones reconstruidas sobre un dominio histórico independiente. |
-| `ocean/weights/` | Estados numéricos del ajuste reproducible. Las consultas estáticas no requieren inferencia. |
+| `core/ocean_r{2,3,4,5}.parquet` | Hexadecimal string key `h3`, lightweight v1 fields, contributions and additional counts. |
+| `core/observed_reference_r4.parquet` | Validation counts and predictions, joined one-to-one to r4 by `h3`. |
+| `ocean/ocean_h3_r{2,3,4}_lgcp.parquet`, `ocean/ocean_h3_r5_coastal_lgcp.parquet` | `h3_index`, H3 centres, area, covariates, quantiles and explanatory terms. |
+| `ocean/site_era_models_h3_r2.parquet` | Five regional site inventory fits, including approximate positions. |
+| `ocean/ocean_era_models_h3_r4.parquet` | Hydrographic anchor fits by era and for potentially polluting wreck (PPW) indicators. Unsupported estimates stay null. |
+| `ocean/causes.parquet` | Long table of `n` by `resolution`, `h3`, `population`, `era`, `cause_primary`, `ppw_risk_proxy`, anchor licence and strict entity eligibility. Select resolution and population before summing. |
+| `ocean/lgcp_coefficients.parquet`, `ocean/scenarios.json` | Coefficients, training counts, support and aggregate quantiles. |
+| `ocean/populations.json` | Source reconciliation, coverage losses, events, documents and sites, including unlocated records. |
+| `ocean/validation_summary.json` | Overall and per-fold out-of-sample metrics, distances and calibration. |
+| `ocean/temporal.json`, `ocean/hindcast_{2015,2020}.parquet` | Temporal tests and reconstructed scores on an independent historical domain. |
+| `ocean/weights/` | Numerical fit state for reproduction. Static queries need no inference. |
 
-### Reglas de lectura
+## Interpretation
 
-1. Las resoluciones 2 y 3 agregan los hijos r4 admitidos. La resolución 5 usa la celda nativa costera, la batimetría local y el efecto espacial de su padre. El dominio es parcial. No sumar resoluciones. El centro H3 es una referencia gráfica.
-2. `observed_count` cuenta una sola ancla hidrográfica oficial elegible por entidad. `observed_density` y `true_risk_lambda` usan unidades por 1.000 km² de agua. La segunda es una intensidad latente bajo supuestos. `uncertainty` es la amplitud q95 menos q05 de esa intensidad. `detect_prob` depende del prior y las covariables de observación. `blindspot_score` es el percentil 0–100 dentro de la resolución del q05 del recuento latente pendiente. No indica probabilidad de hallazgo, riesgo para la navegación ni inventario real.
-3. `hazard_feature` y `effort_feature` identifican el término fijo estandarizado de mayor valor absoluto en el logaritmo de intensidad y el logit de detección. Sus contribuciones conservan el signo. En r2 y r3 se promedia cada término por superficie antes de escoger el mayor.
-4. `n_sites` incluye `n_hydro`, `n_other_exact_site` y `n_approximate_site`. `n_events` reúne `n_documentary` y `n_historical_event`. Los marcadores `n_named_location` y `n_chart_polygon` son subconjuntos. `n_hulk` queda separado. Una posición aproximada o de archivo solo informa sobre documentación. Los puntos sin celda admisible no se mueven a la costa. `n_obs_raw` cuenta los registros hidrográficos elegibles asociados a anclas hidrográficas y `n_obs_strict` cuenta las anclas cuyo grupo entero cumple el filtro estricto.
-5. `n_era_*` cuenta anclas hidrográficas. `n_sites_*` y `n_events_*` cuentan las dos poblaciones descriptivas. Las épocas son `antiquity` hasta 500, `sail` de 501 a 1849, `steam_industrial` de 1850 a 1913, `wwi_wwii` de 1914 a 1945 y `modern` de 1946 a 2026. `unknown` conserva cronologías ausentes o ambiguas. Son cortes editoriales por año de pérdida. No implican tecnología ni causa.
-6. `n_ppw` recoge las anclas con un indicio explícito admitido o el proxy de tonelaje y propulsión. `n_oil` es el subconjunto de indicios de carga, petrolero o combustible. `unknown` no excluye contaminación. En r4 la composición descriptiva de épocas se calibra al total de cada época con un resto sin fecha. PPW se calibra aparte y se solapa con las épocas. Sus medias quedan bajo el techo del total hidrográfico de la celda. Los intervalos condicionan en la composición estimada sin propagar su error. Las predicciones sin soporte son nulas. En r2 se normaliza cada época al total de sitios de esa época. El diagnóstico bruto y la traza de optimización se resumen en `scenarios.json`. Los resultados de prueba no se recalibran con los totales de evaluación.
-7. Para comparar modelos utilizar `*_expected_oof` y `*_presence_oof` en r4. Los prefijos son `naive` para XGBoost de entorno, `both` para XGBoost con esfuerzo, `bayes` para el conteo bayesiano con presencia calibrada y `lgcp` para el recuento observado del proceso adelgazado. `*_fitted` usa todas las anclas y no sirve como evaluación. No unir los mapas históricos por posición de fila.
+1. Resolutions 2 and 3 aggregate eligible r4 children. Resolution 5 uses native coastal cells, local bathymetry and the parent spatial effect. Coverage is partial. Never add resolutions together. The H3 centre is a graphical reference.
+2. `observed_count` counts one eligible official hydrographic anchor per entity. `observed_density` and `true_risk_lambda` are per 1,000 km² of water. The latter is a latent intensity conditional on assumptions. `uncertainty` is its q95 minus q05. `detect_prob` depends on the prior and observation covariates. `blindspot_score` ranks the lower q05 estimate of the remaining latent count within a resolution on a 0–100 percentile scale. It gives neither discovery probability nor navigational risk or verified inventory.
+3. `hazard_feature` and `effort_feature` identify the largest absolute standardised fixed term in log intensity and detection logit respectively. Contributions retain their sign. At r2 and r3 each term is area-weighted before selection.
+4. `n_sites` comprises `n_hydro`, `n_other_exact_site` and `n_approximate_site`. `n_events` combines `n_documentary` and `n_historical_event`. `n_named_location` and `n_chart_polygon` are subsets. `n_hulk` is separate. Approximate or archival positions indicate documentation only. Points without an eligible cell are never moved to the coast. `n_obs_raw` counts eligible hydrographic observations associated with hydrographic anchors. `n_obs_strict` counts anchors whose entire group passes the strict filter.
+5. `n_era_*` counts hydrographic anchors. `n_sites_*` and `n_events_*` count the descriptive populations. Loss-year bands are `antiquity` through 500, `sail` from 501 to 1849, `steam_industrial` from 1850 to 1913, `wwi_wwii` from 1914 to 1945 and `modern` from 1946 to 2026. Missing or ambiguous dates remain `unknown`. Editorial periods imply no technology or cause.
+6. `n_ppw` includes accepted explicit indicators or a tonnage and propulsion proxy. `n_oil` is the cargo, tanker or fuel subset. Unknown status cannot rule out pollution. At r4 each era’s descriptive composition is calibrated to its total, with an undated remainder. PPW is calibrated separately and overlaps eras. Means are bounded by the cell’s hydrographic total. Intervals condition on estimated composition without propagating its error. Unsupported predictions are null. At r2 each era is normalised to its site total. `scenarios.json` summarises raw diagnostics and optimisation. Test results receive no recalibration against evaluation totals.
+7. Use r4 `*_expected_oof` and `*_presence_oof` for comparisons. Prefixes are `naive` for environmental XGBoost, `both` for XGBoost with effort, `bayes` for Bayesian counts with calibrated presence and `lgcp` for observed counts from the thinned process. `*_fitted` uses all anchors and cannot support evaluation. Never join historical maps by row position.
 
-El estado del bloque espacial se refiere solo a sus artefactos. El integrador decide `product_backend_ready` para el producto completo. La certificación `academic_human_gold_certified` continúa en `pending_human_review`.
+Spatial readiness applies only to this module’s artefacts. The integrator determines `product_backend_ready` for the full product. The status of `academic_human_gold_certified` remains `pending_human_review`.

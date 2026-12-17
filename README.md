@@ -1,70 +1,86 @@
 # WreckAtlas · Shipwrecks of the World
 
-[**Explorar el atlas**](https://aleetreny.github.io/wreck-atlas/) · [**Descargar GlobalWrecks Core**](https://doi.org/10.5281/zenodo.25254271) · [**Citar**](https://aleetreny.github.io/wreck-atlas/#cite)
+[**Explore the chart**](https://aleetreny.github.io/wreck-atlas/) · [**Download GlobalWrecks Core**](https://doi.org/10.5281/zenodo.25254271) · [**Cite the atlas or dataset**](https://aleetreny.github.io/wreck-atlas/#cite)
 
-El Titanic salió de Southampton rumbo a Nueva York. Su [ficha](https://aleetreny.github.io/wreck-atlas/#w=gw_ce321f997ea6ccf3966d) reúne el relato del archivo, la carta del viaje y una lectura del fondo marino. Las líneas unen los lugares documentados. El rumbo que siguió el barco puede haber sido distinto.
+WreckAtlas brings together **187,231 shipwreck records from 44 sources**. Follow a ship’s last voyage, read the accounts of its loss and explore the shape of the seabed where it came to rest.
 
-[![Carta mundial de naufragios con su leyenda y rosa de los vientos](web/assets/chart.jpg)](https://aleetreny.github.io/wreck-atlas/)
+[![The world chart showing recorded shipwrecks, the engraved coastline, the legend and the compass rose](web/assets/chart.jpg)](https://aleetreny.github.io/wreck-atlas/)
 
-## Dos formas de explorar la colección
+## Where to begin
 
-**La carta interactiva** reúne 187.231 fichas de 44 fuentes. Se dibujan los 76.370 pecios cuyo catálogo da una posición precisa, redondeada en pantalla a 0,001°. Los otros 110.861 registros también aparecen en el buscador. Hay 9.870 viajes con ambos puertos y 11.324 ventanas del fondo en 7.880 fichas. [Cobertura y criterios de selección](web/README.md#cobertura-real).
+Open the [Titanic](https://aleetreny.github.io/wreck-atlas/#w=gw_ce321f997ea6ccf3966d) and follow the line from Southampton towards New York. The line changes at the wreck. The dots beyond it mark the journey the ship never finished. The chart connects documented places. The ship’s actual course may have differed.
 
-**La edición de investigación** reúne 145.464 entidades agrupadas a partir de 159.839 observaciones de 35 fuentes. En [Zenodo](https://zenodo.org/records/25254271) elige CSV para empezar con una hoja de cálculo o Parquet para trabajar en código. Las dos descargas contienen las mismas seis tablas. El complemento Relief incluye cortes del fondo vinculados a 4.527 sitios. Se omiten las posiciones individuales, los relatos de terceros y las propuestas del detector. [Guía de datos](pipeline/deposit/GUIDE.md) · [Actividad para clase](pipeline/deposit/CLASSROOM.md) · [Derechos y atribuciones](pipeline/deposit/RIGHTS.md).
+Try searching for **Southampton** to see which other ships left the same port. For a different kind of record, read the MaSS account of the [Gier](https://aleetreny.github.io/wreck-atlas/#w=gw_f25cc5b62261b9f0824d), lost in 1799. A ship can have a history even when its precise resting place is unknown.
 
-## Cómo citar
+| In the interactive atlas | Coverage |
+|---|---:|
+| Wrecks with a precise catalogue position, shown to 0.001° | 76,370 |
+| Additional records available through search | 110,861 |
+| Records with an account or survey note | 91,485 |
+| Voyages with both departure and destination ports | 9,870 |
+| Seabed survey windows | 11,324 across 7,880 records |
 
-**Si utilizas la carta**
+[How the chart works](web/README.md) · [Coverage and selection](web/README.md#coverage) · [Sources and terms](web/README.md#additional-sources-from-unified)
 
-> Treny Ortega, A. (2026). *WreckAtlas — Shipwrecks of the World* (v1.0.0) [Atlas interactivo]. https://aleetreny.github.io/wreck-atlas/
+## Work with the data
 
-[Descargar BibTeX](https://aleetreny.github.io/wreck-atlas/cite/atlas.bib) · [Descargar RIS](https://aleetreny.github.io/wreck-atlas/cite/atlas.ris) · [CITATION.cff](CITATION.cff)
+[GlobalWrecks Core 1.0.0 on Zenodo](https://zenodo.org/records/25254271) is the research edition. It groups **159,839 observations from 35 sources into 145,464 records**. Its scope is narrower than the chart’s because it draws on sources with verified open terms.
 
-**Si analizas los archivos de Zenodo**
+Choose **CSV** for a spreadsheet or **Parquet** for analysis in code. Both downloads contain the same six tables. The optional **Relief** archive adds seabed profiles linked to 4,527 sites. The deposit omits individual wreck coordinates, archival narratives and detector proposals.
 
-> Treny Ortega, A. (2026). *GlobalWrecks Core — Historical shipwreck records, intended voyages and seafloor profiles* (v1.0.0) [Conjunto de datos]. Zenodo. https://doi.org/10.5281/zenodo.25254271
+[Data guide](pipeline/deposit/GUIDE.md) · [Classroom exercise](pipeline/deposit/CLASSROOM.md) · [Rights and attribution](pipeline/deposit/RIGHTS.md)
 
-[Descargar BibTeX](https://aleetreny.github.io/wreck-atlas/cite/core.bib) · [Descargar RIS](https://aleetreny.github.io/wreck-atlas/cite/core.ris) · [ORCID del autor](https://orcid.org/0009-0006-5270-0481)
+## How to cite
 
-Cada ficha incluye su propia cita y un enlace permanente. Al citar un relato o una medición, conserva también la referencia del proveedor. La licencia CC BY 4.0 del depósito cubre la compilación original. La carta ampliada incorpora otras fuentes con licencias propias, declaradas o sin especificar.
+**For the interactive chart**
 
-## Cómo interpretar el mapa
+> Treny Ortega, A. (2026). *WreckAtlas — Shipwrecks of the World* (v1.0.0) [Interactive atlas]. https://aleetreny.github.io/wreck-atlas/
 
-El archivo refleja tanto la historia marítima como las diferencias entre inventarios y campañas de sondeo. *Wrecks per area* cuenta pérdidas registradas. *Undiscovered* presenta un escenario estadístico regional cuya magnitud depende de los supuestos de detección. La batimetría muestra la forma del fondo. Identificar un casco requiere más evidencia. La revisión humana independiente de los modelos sigue pendiente.
+[Download BibTeX](https://aleetreny.github.io/wreck-atlas/cite/atlas.bib) · [Download RIS](https://aleetreny.github.io/wreck-atlas/cite/atlas.ris) · [CITATION.cff](CITATION.cff)
 
-La carta carece de uso náutico y no mide el peligro por travesía. Las propuestas de nuevos hallazgos se mantienen fuera de las entregas públicas. [Protocolo de protección del patrimonio](docs/PROTOCOLO_ETICO_Y_LEGAL.md).
+**For analyses of the Zenodo files**
 
-## Guía del repositorio
+> Treny Ortega, A. (2026). *GlobalWrecks Core — Historical shipwreck records, intended voyages and seafloor profiles* (v1.0.0) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.25254271
 
-| Para | Abrir |
+[Download BibTeX](https://aleetreny.github.io/wreck-atlas/cite/core.bib) · [Download RIS](https://aleetreny.github.io/wreck-atlas/cite/core.ris) · [Author’s ORCID](https://orcid.org/0009-0006-5270-0481)
+
+Each record has a permanent link and its own citation. When quoting an account or using a measurement, retain the original provider’s credit and terms. CC BY 4.0 covers the original compilation in the deposit. Additional sources in the atlas have their own terms, some declared but unverified and some unspecified.
+
+## Reading the evidence
+
+A dense cluster of dots can reflect a busy shipping lane, a well-surveyed coast or a particularly thorough archive. *Wrecks per area* counts documented losses. *Undiscovered* gives a regional estimate that depends on assumptions about detection. A feature on the seabed requires further evidence before it can be identified as a hull. Independent human validation of the models is pending.
+
+**Do not use the chart for navigation or to assess the risk of a voyage.** Potential new discoveries are excluded from public releases. See the [heritage protection protocol](docs/PROTOCOLO_ETICO_Y_LEGAL.md).
+
+## Repository guide
+
+| Task | Starting points |
 |---|---|
-| Consultar o reconstruir la web | [Guía web](web/README.md) · [Manifiesto de datos](web/pages-data.json) · [Publicación manual](.github/workflows/pages.yml) |
-| Reproducir el depósito | [Receta de exportación](pipeline/deposit/README.md) · [Control del depósito](research/audits/DEPOSIT_CORE_1_0_0.md) |
-| Trabajar con los datos locales | [Contrato de lectura](docs/FRONTEND_DATA_CONTRACT.md) · [Preparación del entorno](pipeline/phase1b/README.md) |
-| Evaluar los modelos | [Auditoría del backend](research/audits/FINAL_COMPLETENESS_AUDIT.md) · [Revisión humana](research/review_1b/README.md) |
-| Continuar el proyecto | [Instrucciones](AGENTS.md) · [Especificación científica](docs/GOAL_SPEC_V2.md) |
+| Run or rebuild the atlas | [Web guide](web/README.md) · [Data manifest](web/pages-data.json) · [Manual deployment](.github/workflows/pages.yml) |
+| Reproduce the deposit | [Export recipe](pipeline/deposit/README.md) · [Deposit checks](research/audits/DEPOSIT_CORE_1_0_0.md) |
+| Read the local data | [Data contract](docs/FRONTEND_DATA_CONTRACT.md) · [Environment and verification](pipeline/phase1b/README.md) |
+| Evaluate the models | [Backend audit](research/audits/FINAL_COMPLETENESS_AUDIT.md) · [Human review protocol](research/review_1b/README.md) |
+| Continue development | [Project instructions](AGENTS.md) · [Scientific specification](docs/GOAL_SPEC_V2.md) |
 
-La web pública se genera desde una selección de archivos de este repositorio privado y paquetes de datos con SHA-256. Las fuentes completas, los pesos y las colas de revisión quedan fuera de Git y de Pages.
+The public site uses selected files from this private repository and data archives pinned by SHA-256. Raw inputs, model weights and review queues stay out of both Git and Pages. Original project briefs and research logs retain their working language.
 
 <details>
-<summary>Inventario técnico de las dos vistas locales y huellas de la entrega 1B</summary>
+<summary>Local data inventory and checksums · Phase 1B, 15 December 2026</summary>
 
-## Entrega 1B · 15 de diciembre de 2026
-
-| Vista | Observaciones | Entidades | Sitios | Museo | Rutas | Viñetas |
+| View | Observations | Entities | Sites | Museum tier | Voyages | Survey windows |
 |---|---:|---:|---:|---:|---:|---:|
-| Unified | 243.293 | 208.094 | 130.463 | 13.512 | 9.886 | 11.659 |
-| Core | 159.839 | 145.464 | 98.801 | 11.140 | 5.830 | 10.765 |
+| Unified | 243,293 | 208,094 | 130,463 | 13,512 | 9,886 | 11,659 |
+| Core | 159,839 | 145,464 | 98,801 | 11,140 | 5,830 | 10,765 |
 
-La galería compartida cubre 8.104 entidades. 8.434 viñetas proceden exclusivamente de multihaz. Core se reconstruye con las observaciones de licencia abierta verificada. Hay grupos con miembros de varias licencias. Las dos vistas se solapan.
+The two local views overlap. Core rebuilds the groups using observations with verified open licences. Some Unified groups contain contributions under several licences. The shared gallery covers 8,104 entities, with 8,434 windows drawn exclusively from multibeam surveys.
 
-El paquete de `data/processed/` contiene 46.736 archivos y 2.863.635.354 bytes, incluidos los dos índices raíz.
+The `data/processed/` package contains 46,736 files totalling 2,863,635,354 bytes, including both root indexes.
 
-| Índice | SHA-256 |
+| Index | SHA-256 |
 |---|---|
 | `manifest.json` | `c52db8d08d95a6655a082448e989def2d6fc582a59bd867822709df4cf7c8ecb` |
 | `SHA256SUMS` | `8d6bf93d3bd0dcc83eaeef3ac677a3bfc8173dfa4e51e59fa6fab37139d917dc` |
 
-Consultar [el contrato](docs/FRONTEND_DATA_CONTRACT.md), [la auditoría](research/audits/FINAL_COMPLETENESS_AUDIT.md) y [los comandos de comprobación](pipeline/phase1b/README.md). Git conserva los programas y las evidencias agregadas. Los datos, los pesos y los paquetes de anotación se conservan en la copia local. La preparación del backend no autoriza publicar el catálogo mixto ni realizar prospección automática.
+See the [data contract](docs/FRONTEND_DATA_CONTRACT.md), [audit](research/audits/FINAL_COMPLETENESS_AUDIT.md) and [verification commands](pipeline/phase1b/README.md). Git stores code and aggregate evidence. The data, weights and annotation packs remain local. Backend readiness grants no permission to publish the full mixed catalogue or run automated prospecting.
 
 </details>

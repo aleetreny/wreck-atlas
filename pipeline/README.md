@@ -1,12 +1,12 @@
-# Reproducción del backend
+# Reproducing the backend
 
-Ejecutar en la raíz del repositorio. Los scripts de este documento no publican contenido. Las métricas científicas y sus límites se documentan en [las auditorías](../research/audits/). El [contrato](../docs/FRONTEND_DATA_CONTRACT.md) describe el formato de lectura. La reproducción exacta requiere conservar el corte de datos y las versiones de los modelos localmente. Los portales cambian y Git omite las copias, rásteres, pesos y datos sensibles.
+**Use the [Phase 1B guide](phase1b/README.md) for the current release.** This page records the historical Phase 1A workflow. Its MLX reader, fitting and packaging steps are superseded. Do not run these commands against the installed 1B product.
 
-**La entrega en uso es la [fase 1B](phase1b/README.md).** Las instrucciones que siguen reproducen el corte histórico 1A. El lector MLX, la publicación y el ajuste anteriores quedan fuera de la ejecución actual.
+Run from the repository root. These scripts do not publish anything. See the [audits](../research/audits/) for scientific results and limitations, and the [data contract](../docs/FRONTEND_DATA_CONTRACT.md) for the read interface. Exact reproduction requires local snapshots and pinned models. Portals change, and Git excludes data copies, rasters, weights and sensitive material.
 
-## Entorno local
+## Local environment
 
-El contraste con NOAA y la transcripción de Alaska necesitan `pdftotext` de Poppler, probado con 26.12.0. El cálculo se verificó en macOS Apple Silicon con CPython 3.12.14. Las dependencias directas tienen versiones fijadas. La instalación auxiliar evita modificar el entorno científico compartido. En una instalación limpia, instalar todas las dependencias listadas en un entorno separado. En el entorno ya preparado basta con establecer las variables.
+The NOAA comparison and Alaska transcription require Poppler’s `pdftotext`, tested with 26.12.0. The reference platform was Apple Silicon macOS with CPython 3.12.14. Direct dependencies are pinned. A separate installation directory keeps the shared scientific environment intact. On a prepared machine only the environment variables are needed.
 
 ```sh
 set -e
@@ -22,7 +22,7 @@ mkdir -p -m 700 data/restricted
 umask 077
 ```
 
-En un entorno nuevo, instalar `requirements.txt`, preparar el lector MLX y el comprobador de formatos. El decodificador adicional para archivos Deflate64 se indica en la [guía de MBES](mbes/README.md). El lector MLX usa otro proceso y su propio entorno.
+On a fresh machine, use an isolated environment for the listed requirements. The legacy MLX reader runs in its own environment and process. The [MBES guide](mbes/README.md) covers the extra Deflate64 decoder.
 
 ```sh
 uv pip install --python "$p" --target _local/deps -r pipeline/requirements.txt
@@ -33,9 +33,9 @@ npm install --prefix "$PWD/_local/wasm" --ignore-scripts --no-fund --no-audit @d
 env -u PYTHONPATH HF_HOME="$PWD/_local/hf" _local/llm/bin/python -m pipeline.llm download
 ```
 
-## Adquisición y enlace
+## Acquisition and linkage
 
-La lectura de MaSS y AUCHD dura varias horas por las pausas entre peticiones. Los recibos guardan SHA-256, URL de procedencia y fecha. AUCHD conserva los campos históricos elegidos y las huellas del HTML y del objeto reducido. Para retomar se repite el comando. Las dos tareas de fichas pueden convivir porque usan servicios distintos. Mantener un solo lector por servicio. El flujo sueco descarga y procesa cada provincia por separado, guarda la extracción y las huellas de ambas capas. Un cambio de versión o de licencia requiere revisar antes de publicar.
+MaSS and AUCHD take several hours because of pauses between requests. Receipts record SHA-256, source URL and date. AUCHD retains selected historical fields plus hashes of the HTML and reduced object. Repeat a command to resume. The two services can run concurrently with one reader per service. The Swedish workflow handles one county at a time and retains the extraction and hashes of both layers. Review changes to versions or licences before publication.
 
 ```sh
 "$p" -m pipeline.acquire
@@ -49,9 +49,9 @@ La lectura de MaSS y AUCHD dura varias horas por las pausas entre peticiones. Lo
 "$p" -m pipeline.australia
 ```
 
-Alaska se lee desde el PDF con hash fijado. La primera normalización reconstruye los límites físicos de las celdas con pdfplumber y exige que coincidan con la huella de la malla. Las ejecuciones siguientes reutilizan `data/interim/alaska/grid.json`. Poppler extrae las palabras en cada ejecución.
+Alaska uses a pinned PDF. The first normalisation reconstructs physical cell boundaries using pdfplumber and checks the grid hash. Subsequent runs reuse `data/interim/alaska/grid.json`. Poppler extracts words on every run.
 
-Para repetir únicamente desde la caché regional usar `python -m pipeline.regional.run --normalize-only`. La normalización conserva las exclusiones en la tabla interna. La primera construcción verifica y fija los puntos de referencia del experimento de visión, ajenos al catálogo público final. No reutilizar un conjunto de puntos alternativo con esos mismos pesos y métricas.
+Use `python -m pipeline.regional.run --normalize-only` for the regional cache alone. Exclusions remain in the internal table. The first build checks and fixes the vision benchmark’s reference points independently of the final public catalogue. Never substitute a different point set under the same weights and metrics.
 
 ```sh
 "$p" -m pipeline.normalize
@@ -68,7 +68,7 @@ for step in link extract product hydro validation; do
 done
 ```
 
-Tras completar el lector, verificar cada entrada de la cola y el contraste histórico. La primera vez se obtienen el libro histórico, sus metadatos y los PDF oficiales filtrados por procedencia. En repeticiones sin red añadir `--offline` al último comando.
+After the reader finishes, check every queue entry and the historical comparison. The first pass collects the historical register, metadata and official PDFs screened for provenance. Add `--offline` to the last command for later offline runs.
 
 ```sh
 "$p" -m pipeline.extra_na.run --verify-only
@@ -81,11 +81,11 @@ Tras completar el lector, verificar cada entrada de la cola y el contraste hist�
 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 "$p" -m pipeline.historical_check.run_all
 ```
 
-Los resultados de Qwen se conservan por huella del texto, modelo y versión de instrucciones. Un valor rechazado por el esquema no se importa. Los patrones y campos estructurados siguen disponibles. Una salida nula no se convierte en etiqueta negativa. [La guía de revisión](../research/audits/REVIEW_PROTOCOL.md) explica cómo incorporar anotaciones humanas ciegas.
+Qwen results are keyed by text hash, model and prompt version. Schema failures are rejected. Structured fields and patterns remain available. Null output conveys missing evidence. See the [blind review guide](../research/audits/REVIEW_PROTOCOL.md) for human annotation.
 
-## Superficies, validación temporal y visión
+## Surfaces, temporal validation and vision
 
-Preparar el entorno de [ERA5](../research/audits/ERA5.md) con los tres paquetes de descompresión locales. La descarga conserva los hashes por bloque y requiere espacio temporal además de la caché. Repetir la proyección de ERA5 y arrecifes cuando cambien las claves de las celdas.
+Prepare the [ERA5 environment](../research/audits/ERA5.md) with its three local decompression packages. Each block has a hash. Allow temporary storage beyond the cache. Reproject ERA5 and reef data when cell keys change.
 
 ```sh
 "$p" -m pipeline.spatial.acquire_covariates
@@ -106,15 +106,15 @@ done
 "$p" -m pipeline.redteam_spatial.dating --verify
 ```
 
-El [análisis de fechas ausentes](redteam_spatial/DATING.md) usa las predicciones guardadas y las trazas fechadas de DCDB. Genera `data/interim/redteam_spatial/dating.json` con límites agregados y contrasta cada extremo por enumeración directa. La opción `--verify` reproduce el cálculo y exige coincidencia byte a byte. La auditoría de entrega repite ese control y conserva la huella en `metrics/gates.json`. Si aparecen pérdidas anteriores documentadas en el soporte estricto, el análisis se detiene para que se revise su definición.
+The [missing-date analysis](redteam_spatial/DATING.md) combines saved predictions with dated DCDB tracks. It writes aggregate bounds to `data/interim/redteam_spatial/dating.json` and checks both extremes by direct enumeration. The `--verify` option requires byte-for-byte reproduction. The release audit repeats the check and stores its hash in `metrics/gates.json`. Documented earlier losses on the strict sample halt the analysis for review of that sample’s definition.
 
-La orden `run_all` verifica las huellas antes de reutilizar la rejilla. Repetir el cruce de [arrecifes](reefs/README.md) si cambia la base de celdas. La validación ejecuta internamente `relief` y las dos configuraciones de `temporal`. La agregación nativa requiere compilador C++17 con la API H3 de la versión fijada. El control temporal con relieve usa la edición antigua ETOPO1 a propósito. En el ajuste espacial, una parte de PyTorch puede ejecutarse sobre Metal. Conviene comparar resultados y tolerancias en otra plataforma antes de asumir identidad numérica. Los parámetros se guardan en `data/interim/spatial/weights/` y `data/interim/temporal/weights/`, se recargan sin pickle y se repiten predicciones en una muestra antes de exportar.
+`run_all` verifies hashes before reusing the grid. Repeat the [reef join](reefs/README.md) after any grid change. Validation invokes `relief` and both `temporal` configurations internally. Native aggregation requires C++17 and the pinned H3 API. The temporal relief control deliberately uses the earlier ETOPO1 edition. Parts of PyTorch can run on Metal during spatial fitting. Compare numerical tolerances across platforms. Parameters in `data/interim/spatial/weights/` and `data/interim/temporal/weights/` are reloaded without pickle and sample predictions repeated before export.
 
-El [protocolo de campañas](redteam_spatial/CAMPAIGNS.md) define el contraste geográfico adicional. La comparación exploratoria de tres ajustes anteriores se conserva en [environment.json](../research/audits/metrics/environment.json). La orden `python -m pipeline.redteam_spatial.environment base.json arrecifes.json arrecifes_viento.json` lee tres resúmenes de validación guardados sobre la misma población y rechaza cambios de malla o de soporte entre regiones.
+The [campaign protocol](redteam_spatial/CAMPAIGNS.md) defines the additional geographical check. [environment.json](../research/audits/metrics/environment.json) records an exploratory comparison of three earlier fits. Run `python -m pipeline.redteam_spatial.environment base.json arrecifes.json arrecifes_viento.json` with validation summaries for the same population. The comparison rejects changes to grids or regional coverage.
 
-El orden de ejecución de visión es [MBES base y ampliación](mbes/README.md), [prueba británica y ampliación de galería](../research/audits/UK_SURVEY.md) y [refinamiento de perfiles](../research/audits/MBES_REFINEMENT.md). Instalar primero las dependencias indicadas en la guía MBES. Los experimentos guardan datos derivados de inferencia exclusivamente bajo `data/restricted/`. Cargar únicamente pesos y cachés locales con procedencia verificada.
+For vision, install the MBES dependencies, then run the [base benchmark and extension](mbes/README.md), [British test and gallery extension](../research/audits/UK_SURVEY.md) and [profile refinement](../research/audits/MBES_REFINEMENT.md), in that order. Store inference-derived material only under `data/restricted/`. Load only local weights and caches of verified provenance.
 
-La prueba independiente de Florida sigue el [protocolo congelado](transfer/PROTOCOL.md). Desde la raíz se ejecuta la serie completa antes de montar el paquete.
+The independent Florida evaluation follows the [frozen protocol](transfer/PROTOCOL.md). Run the full sequence before assembly.
 
 ```sh
 for step in fetch trial test gallery verify; do
@@ -125,9 +125,9 @@ PROJ_NETWORK=OFF GDAL_PAM_ENABLED=NO "$p" -B -m pipeline.extra_charts
 PROJ_NETWORK=OFF GDAL_PAM_ENABLED=NO "$p" -B -m pipeline.extra_charts --verify
 ```
 
-Repetir la galería británica después de cualquier reconstrucción base. El ensamblador solo acepta los tres índices revisados y copia las viñetas oficiales de Florida y de la ampliación en directorios separados. El [control de expedientes](../research/audits/DOSSIERS.md) requiere el catálogo final y conserva únicamente resultados privados.
+Repeat the British gallery step whenever the base gallery changes. The assembler accepts only the three reviewed indexes and copies the official Florida and additional windows into separate directories. The [dossier check](../research/audits/DOSSIERS.md) needs the final catalogue and retains results privately.
 
-El experimento complementario de aprendizaje autosupervisado se puede volver a puntuar con los pesos ya existentes.
+The supplementary self-supervised experiment can be rescored with the existing weights.
 
 ```sh
 for stage in train test report; do
@@ -135,13 +135,13 @@ for stage in train test report; do
 done
 ```
 
-Este recorrido local no lanza trabajos en Modal. Los trabajos de inventario y preentrenamiento originales se conservan en [el libro de gasto](MODAL_BUDGET_LEDGER.md). Una repetición remota requiere primero comprobar el saldo acumulado y registrar una reserva con `pipeline.budget reserve` para el trabajo concreto. Después de cada ejecución hay que conciliar el informe de facturación por aplicación, incluidas las revisiones posteriores. Una reserva abierta bloquea el siguiente lanzamiento. El máximo absoluto del proyecto es 35 USD y los nuevos trabajos GPU se bloquean al alcanzar 32 USD.
+Local replay launches no Modal jobs. The [budget ledger](MODAL_BUDGET_LEDGER.md) records the original inventory and pretraining. Historically each remote job required a balance check, a specific `pipeline.budget reserve` entry and reconciliation against application billing, including later revisions. An open reservation blocks the next launch. The absolute cap is USD 35. Phase 1A used a USD 32 GPU cut-off. The active 1B GPU cut-off of USD 32.50 has already been reached.
 
-## Cola de revisión privada
+## Private review queue
 
-Después de inmovilizar el catálogo, ejecutar el [procedimiento privado](../research/audits/DOSSIERS.md) con la carpeta de destino aislada y sin seguir enlaces simbólicos. El modo de verificación necesita una cola que ya corresponda al mismo corte. Si cambia el catálogo, conservar la anterior dentro del perímetro restringido. Repetir la verificación cuando estén listos los artefactos y el índice de Git. No incluir la cola en la distribución.
+Once the catalogue is frozen, follow the [private procedure](../research/audits/DOSSIERS.md) with an isolated destination and no symlink traversal. Verification needs a matching queue. Retain previous versions inside the restricted perimeter if the catalogue changes. Repeat verification with the final artefacts and Git index ready. Exclude the queue from distributions.
 
-## Montaje y pruebas de consumo
+## Assembly and consumer tests
 
 ```sh
 for step in source_audit tiles abyss bundle verify contract; do
@@ -159,4 +159,4 @@ git diff --check
 git status --short
 ```
 
-El control de integridad recorre todas las teselas, contrasta cada punto con su fuente, verifica las huellas, la correspondencia con el entrenamiento y los índices de la base. La [auditoría final](../research/audits/FINAL_COMPLETENESS_AUDIT.md) decide qué afirmaciones son defendibles. Una comprobación de formato exitosa no es un aval científico.
+Integrity checks read all tiles, match each point to its source and verify hashes, training correspondence and database indexes. The [final audit](../research/audits/FINAL_COMPLETENESS_AUDIT.md) sets the limits on scientific claims. Format checks alone cannot validate a model.
