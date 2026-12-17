@@ -1,9 +1,0 @@
-cohort,n_records,field,n_ref,n_pred_on_ref,n_abstain_on_ref,abstain_rate,n_agree,n_mismatch,cond_agreement,doc_recovery,n_pred_on_missing_or_excluded_ref,in_text_n_ref,in_text_n_pred,in_text_n_agree,in_text_cond_agreement,in_text_recovery,not_in_text_n_ref,not_in_text_n_pred,not_in_text_n_abstain
-primary_strict_ukho_admitted_exact_date,683,year_built,611,386,225,0.368249,352,34,0.911917,0.576105,29,354.0,352.0,352.0,1.0,0.99435,257.0,34.0,223.0
-primary_strict_ukho_admitted_exact_date,683,cause_primary,587,527,60,0.102215,503,24,0.954459,0.856899,73,,,,,,,,
-primary_strict_ukho_admitted_exact_date,683,origin_port,460,341,119,0.258696,278,63,0.815249,0.604348,139,306.0,293.0,278.0,0.948805,0.908497,154.0,48.0,106.0
-primary_strict_ukho_admitted_exact_date,683,build_city,538,103,435,0.80855,68,35,0.660194,0.126394,35,121.0,79.0,68.0,0.860759,0.561983,417.0,24.0,393.0
-primary_strict_ukho_admitted_exact_date,683,attacking_vessel,385,210,175,0.454545,199,11,0.947619,0.516883,11,252.0,199.0,199.0,1.0,0.789683,133.0,11.0,122.0
-primary_strict_ukho_admitted_exact_date,683,lives_lost,532,156,376,0.706767,112,44,0.717949,0.210526,42,156.0,114.0,112.0,0.982456,0.717949,376.0,42.0,334.0
-primary_strict_ukho_admitted_exact_date,683,shipyard,578,249,329,0.569204,28,221,0.11245,0.048443,38,,,,,,,,
-primary_strict_ukho_admitted_exact_date,683,owner,608,320,288,0.473684,20,300,0.0625,0.032895,24,,,,,,,,

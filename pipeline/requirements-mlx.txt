@@ -1,7 +1,0 @@
-# Local MLX reader on Apple Silicon, isolated interpreter.
-mlx==0.32.5
-mlx-lm==0.32.2
-huggingface-hub==2.7.0
-transformers==5.27.1
-tokenizers==0.23.3
-safetensors==0.8.0

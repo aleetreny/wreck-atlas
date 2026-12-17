@@ -1,6 +1,7 @@
 """Reproduce the map-selection example without any non-standard packages."""
 
 import csv
+import sys
 from collections import Counter
 from pathlib import Path
 
@@ -55,7 +56,7 @@ def from_csv(root):
 
 
 if __name__ == "__main__":
-    root = Path(__file__).resolve().parent
+    root = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).resolve().parent
     result = list(contrast(from_csv(root)))
     with (root / "study/selection.csv").open(encoding="utf-8", newline="") as f:
         expected = list(csv.DictReader(f))

@@ -1,34 +1,54 @@
 # WreckAtlas · Shipwrecks of the World
 
-[**Explore the chart**](https://aleetreny.github.io/wreck-atlas/) · [**Download GlobalWrecks Core**](https://doi.org/10.5281/zenodo.25254271) · [**Cite the atlas or dataset**](https://aleetreny.github.io/wreck-atlas/#cite)
+[**Explore the chart**](https://aleetreny.github.io/wreck-atlas/) · [**Download GlobalWrecks Core**](https://doi.org/10.5281/zenodo.25254271) · [**Methods and results**](docs/methods.md) · [**Cite this work**](#how-to-cite)
 
-WreckAtlas brings together **187,231 shipwreck records from 44 sources**. Follow a ship’s last voyage, read the accounts of its loss and explore the shape of the seabed where it came to rest.
+WreckAtlas, by [Alejandro Treny Ortega](https://orcid.org/0009-0006-5270-0481), brings together **187,231 shipwreck records from 44 sources**. Follow a ship’s last voyage, read the accounts of its loss and explore the seabed around its recorded position.
 
-[![The world chart showing recorded shipwrecks, the engraved coastline, the legend and the compass rose](web/assets/chart.jpg)](https://aleetreny.github.io/wreck-atlas/)
+[![World chart of shipwrecks with an engraved coastline, legend and compass rose](web/assets/chart.jpg)](https://aleetreny.github.io/wreck-atlas/)
 
-## Where to begin
+## A voyage cut short
 
-Open the [Titanic](https://aleetreny.github.io/wreck-atlas/#w=gw_ce321f997ea6ccf3966d) and follow the line from Southampton towards New York. The line changes at the wreck. The dots beyond it mark the journey the ship never finished. The chart connects documented places. The ship’s actual course may have differed.
+Open [RMS Titanic](https://aleetreny.github.io/wreck-atlas/#w=gw_ce321f997ea6ccf3966d) and follow the line from Southampton towards New York. At the wreck, the ink changes. The dots trace the journey the ship never finished. The line connects documented places. The actual course may have differed.
 
-Try searching for **Southampton** to see which other ships left the same port. For a different kind of record, read the MaSS account of the [Gier](https://aleetreny.github.io/wreck-atlas/#w=gw_f25cc5b62261b9f0824d), lost in 1799. A ship can have a history even when its precise resting place is unknown.
+[![Titanic’s intended voyage from Southampton to New York, interrupted in the North Atlantic](docs/titanic.png)](https://aleetreny.github.io/wreck-atlas/#w=gw_ce321f997ea6ccf3966d)
 
-| In the interactive atlas | Coverage |
+Search for **Southampton** to find other ships that left the same port. Or look up the [Gier](https://aleetreny.github.io/wreck-atlas/#w=gw_f25cc5b62261b9f0824d), lost in 1799. Its history survives in the archive even though its precise resting place is unknown.
+
+## Below the surface
+
+In the [Tayleur’s record](https://aleetreny.github.io/wreck-atlas/#w=gw_599f571e6c9bc6d1cb3e), scroll to **The seabed up close**. Turn the relief, switch to real heights and change the direction of the profile. The red ring marks the catalogue position. The survey shows the shape of the seabed around it.
+
+[![Measured seabed around the Tayleur, with a red line marking the cross-section](docs/tayleur.png)](https://aleetreny.github.io/wreck-atlas/#w=gw_599f571e6c9bc6d1cb3e)
+
+*Voyage from UK Hydrographic Office records. Relief adapted from INFOMAR, Geological Survey Ireland and Marine Institute. [Credits and terms](RIGHTS.md).*
+
+## What the atlas covers
+
+| Evidence | Records |
 |---|---:|
-| Wrecks with a precise catalogue position, shown to 0.001° | 76,370 |
+| Wrecks shown on the chart, rounded to 0.001° | 76,370 |
 | Additional records available through search | 110,861 |
 | Records with an account or survey note | 91,485 |
-| Voyages with both departure and destination ports | 9,870 |
+| Voyages with both ports identified | 9,870 |
 | Seabed survey windows | 11,324 across 7,880 records |
 
-[How the chart works](web/README.md) · [Coverage and selection](web/README.md#coverage) · [Sources and terms](web/README.md#additional-sources-from-unified)
+The chart reflects where ships were lost, where people looked and which inventories survive. A blank stretch of sea can tell us as much about the archive as about shipping. [Read the evidence behind the four map layers](docs/methods.md#reading-the-sea).
 
 ## Work with the data
 
-[GlobalWrecks Core 1.0.0 on Zenodo](https://zenodo.org/records/25254271) is the research edition. It groups **159,839 observations from 35 sources into 145,464 records**. Its scope is narrower than the chart’s because it draws on sources with verified open terms.
+[GlobalWrecks Core 1.0.0 on Zenodo](https://zenodo.org/records/25254271) groups **159,839 observations from 35 sources into 145,464 records**. This research edition draws on sources with verified open terms. The interactive atlas includes additional sources with individual conditions.
 
-Choose **CSV** for a spreadsheet or **Parquet** for analysis in code. Both downloads contain the same six tables. The optional **Relief** archive adds seabed profiles linked to 4,527 sites. The deposit omits individual wreck coordinates, archival narratives and detector proposals.
+Choose **CSV** for a spreadsheet or **Parquet** for analysis in code. Both downloads contain the same six tables. The optional **Relief** archive adds profiles linked to 4,527 sites. The deposit omits individual wreck coordinates, archival narratives and detector proposals.
 
-[Data guide](pipeline/deposit/GUIDE.md) · [Classroom exercise](pipeline/deposit/CLASSROOM.md) · [Rights and attribution](pipeline/deposit/RIGHTS.md)
+[CSV](https://zenodo.org/records/25254271/files/GlobalWrecks-CSV-1.0.0.zip?download=1) · [Parquet](https://zenodo.org/records/25254271/files/GlobalWrecks-Parquet-1.0.0.zip?download=1) · [Relief](https://zenodo.org/records/25254271/files/GlobalWrecks-Relief-1.0.0.zip?download=1) · [Dictionary](pipeline/deposit/dictionary.csv) · [Check the files](pipeline/README.md)
+
+**Which half-century saw more recorded losses in Ireland?** The answer reverses when you require a position on the map. [Repeat the comparison](research/README.md) using the CSV download.
+
+## Open the chart locally
+
+[Download the viewer](https://github.com/aleetreny/wreck-atlas/archive/refs/tags/v1.0.0.zip), unzip it and open [`web/index.html`](web/index.html) in a modern browser. No build or account is required. **Keep an internet connection** for the chart data. The browser verifies each file against the checksums for this edition.
+
+[Viewer guide and tests](web/README.md) · [Research methods and evaluation](docs/methods.md) · [Rights and attribution](RIGHTS.md)
 
 ## How to cite
 
@@ -38,49 +58,18 @@ Choose **CSV** for a spreadsheet or **Parquet** for analysis in code. Both downl
 
 [Download BibTeX](https://aleetreny.github.io/wreck-atlas/cite/atlas.bib) · [Download RIS](https://aleetreny.github.io/wreck-atlas/cite/atlas.ris) · [CITATION.cff](CITATION.cff)
 
+**For the software**
+
+> Treny Ortega, A. (2026). *WreckAtlas viewer* (v1.0.0) [Computer software]. GitHub. [Source at this version](https://github.com/aleetreny/wreck-atlas/tree/v1.0.0).
+
 **For analyses of the Zenodo files**
 
 > Treny Ortega, A. (2026). *GlobalWrecks Core — Historical shipwreck records, intended voyages and seafloor profiles* (v1.0.0) [Data set]. Zenodo. https://doi.org/10.5281/zenodo.25254271
 
-[Download BibTeX](https://aleetreny.github.io/wreck-atlas/cite/core.bib) · [Download RIS](https://aleetreny.github.io/wreck-atlas/cite/core.ris) · [Author’s ORCID](https://orcid.org/0009-0006-5270-0481)
+[Download BibTeX](https://aleetreny.github.io/wreck-atlas/cite/core.bib) · [Download RIS](https://aleetreny.github.io/wreck-atlas/cite/core.ris) · [Dataset CFF](pipeline/deposit/CITATION.cff) · [All versions](https://doi.org/10.5281/zenodo.25254270)
 
-Each record has a permanent link and its own citation. When quoting an account or using a measurement, retain the original provider’s credit and terms. CC BY 4.0 covers the original compilation in the deposit. Additional sources in the atlas have their own terms, some declared but unverified and some unspecified.
+For an individual vessel, use **Copy citation** in its record and keep the original provider credits.
 
-## Reading the evidence
+---
 
-A dense cluster of dots can reflect a busy shipping lane, a well-surveyed coast or a particularly thorough archive. *Wrecks per area* counts documented losses. *Undiscovered* gives a regional estimate that depends on assumptions about detection. A feature on the seabed requires further evidence before it can be identified as a hull. Independent human validation of the models is pending.
-
-**Do not use the chart for navigation or to assess the risk of a voyage.** Potential new discoveries are excluded from public releases. See the [heritage protection protocol](docs/PROTOCOLO_ETICO_Y_LEGAL.md).
-
-## Repository guide
-
-| Task | Starting points |
-|---|---|
-| Run or rebuild the atlas | [Web guide](web/README.md) · [Data manifest](web/pages-data.json) · [Manual deployment](.github/workflows/pages.yml) |
-| Reproduce the deposit | [Export recipe](pipeline/deposit/README.md) · [Deposit checks](research/audits/DEPOSIT_CORE_1_0_0.md) |
-| Read the local data | [Data contract](docs/FRONTEND_DATA_CONTRACT.md) · [Environment and verification](pipeline/phase1b/README.md) |
-| Evaluate the models | [Backend audit](research/audits/FINAL_COMPLETENESS_AUDIT.md) · [Human review protocol](research/review_1b/README.md) |
-| Continue development | [Project instructions](AGENTS.md) · [Scientific specification](docs/GOAL_SPEC_V2.md) |
-
-The public site uses selected files from this private repository and data archives pinned by SHA-256. Raw inputs, model weights and review queues stay out of both Git and Pages. Original project briefs and research logs retain their working language.
-
-<details>
-<summary>Local data inventory and checksums · Phase 1B, 15 December 2026</summary>
-
-| View | Observations | Entities | Sites | Museum tier | Voyages | Survey windows |
-|---|---:|---:|---:|---:|---:|---:|
-| Unified | 243,293 | 208,094 | 130,463 | 13,512 | 9,886 | 11,659 |
-| Core | 159,839 | 145,464 | 98,801 | 11,140 | 5,830 | 10,765 |
-
-The two local views overlap. Core rebuilds the groups using observations with verified open licences. Some Unified groups contain contributions under several licences. The shared gallery covers 8,104 entities, with 8,434 windows drawn exclusively from multibeam surveys.
-
-The `data/processed/` package contains 46,736 files totalling 2,863,635,354 bytes, including both root indexes.
-
-| Index | SHA-256 |
-|---|---|
-| `manifest.json` | `c52db8d08d95a6655a082448e989def2d6fc582a59bd867822709df4cf7c8ecb` |
-| `SHA256SUMS` | `8d6bf93d3bd0dcc83eaeef3ac677a3bfc8173dfa4e51e59fa6fab37139d917dc` |
-
-See the [data contract](docs/FRONTEND_DATA_CONTRACT.md), [audit](research/audits/FINAL_COMPLETENESS_AUDIT.md) and [verification commands](pipeline/phase1b/README.md). Git stores code and aggregate evidence. The data, weights and annotation packs remain local. Backend readiness grants no permission to publish the full mixed catalogue or run automated prospecting.
-
-</details>
+WreckAtlas is a historical atlas. Do not use it for navigation, diving or salvage. Treat wrecks as cultural heritage and possible memorials. Please keep sensitive locations out of public reports.

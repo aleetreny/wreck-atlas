@@ -826,7 +826,7 @@
       packs.set(key, "loading");
       packsLoading++;
       const s = document.createElement("script");
-      s.src = base + "p" + key + ".js";
+      window.WAData(s, base + "p" + key + ".js");
       s.async = true;
       s.onerror = () => {
         s.remove();

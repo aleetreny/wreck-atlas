@@ -16,7 +16,7 @@
     sheet.appendChild(box);
   }
   if (!META || !DATA || !window.WA_COAST_INDEX || !window.WARender || !window.WACoast) {
-    fail(location.protocol === "file:" ? "The data files of this map did not load. Follow the build instructions in web/README.md, then reload the page." : "The chart could not load. Check your connection and reload this page.");
+    fail(location.protocol === "file:" ? "Could not load the chart data. Check your internet connection or open the latest edition at aleetreny.github.io/wreck-atlas/." : "The chart could not load. Check your connection and reload this page.");
     return;
   }
 
@@ -1974,7 +1974,7 @@
     job.promise = new Promise((resolve) => {
       job.resolve = resolve;
       const s = document.createElement("script");
-      s.src = "data/details/sa" + k + ".js";
+      window.WAData(s, "data/details/sa" + k + ".js");
       s.onload = () => s.remove();
       s.onerror = () => { s.remove(); shared.delete(k); resolve(null); };
       document.head.appendChild(s);
@@ -2002,7 +2002,7 @@
     if (c === "loading") return;
     chunks.set(k, "loading");
     const s = document.createElement("script");
-    s.src = "data/details/d" + k + ".js";
+    window.WAData(s, "data/details/d" + k + ".js");
     s.onload = () => s.remove();
     s.onerror = () => {
       s.remove();

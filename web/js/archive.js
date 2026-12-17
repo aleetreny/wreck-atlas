@@ -45,7 +45,7 @@ window.WAArchive = function (api) {
     if (cache.has(key)) return Promise.resolve(cache.get(key));
     if (pending.has(key)) return pending.get(key).promise;
     const s = document.createElement("script");
-    s.src = "data/plates/" + key + ".js";
+    window.WAData(s, "data/plates/" + key + ".js");
     const job = {};
     const promise = new Promise((resolve, reject) => {
       job.resolve = resolve;
@@ -87,7 +87,7 @@ window.WAArchive = function (api) {
   }
 
   /* ---------- the index of every record ---------- */
-  // Rows follow build_collections.py: [facets, depth, sea, departure, destination, departureId,
+  // Archive row layout: [facets, depth, sea, departure, destination, departureId,
   // destinationId, year, richness, fileName, cause, detectionYear, fileId, place].
   let rows = null, bits = null, indexP = null, gaz = {};
   let nameKeys = null, portList = null, portByName = null, waterList = null, words = null, wordsP = null, originals = null;

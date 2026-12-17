@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 type: software
-message: "Cite WreckAtlas when using the interactive chart. Cite the GlobalWrecks Core dataset listed below when analysing the Zenodo files. Retain the relevant source credits."
+message: "Cite WreckAtlas when using the chart or viewer software. For software include the version and repository URL. Cite the GlobalWrecks Core dataset listed below when analysing the Zenodo files. Retain the relevant source credits."
 title: "WreckAtlas — Shipwrecks of the World"
 authors:
   - family-names: "Treny Ortega"
@@ -9,6 +9,7 @@ authors:
 version: "1.0.0"
 date-released: 2026-12-17
 url: "https://aleetreny.github.io/wreck-atlas/"
+repository-code: "https://github.com/aleetreny/wreck-atlas"
 keywords:
   - maritime history
   - shipwrecks

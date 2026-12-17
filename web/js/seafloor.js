@@ -1,5 +1,5 @@
 /* WreckAtlas · the sea floor beneath the chart.
-   A pyramid of RGBA tiles built from GEBCO 2026 (web/tools/build_sea_floor.py): depth, the share
+   A pyramid of RGBA tiles built from GEBCO 2026: depth, the share
    of the floor measured directly, the share taken from grids of unspecified source, and the share
    of water. Tiles are read only while a sea-floor layer is shown or the sea is sounded, decoded in
    a worker, and handed to the GPU a few at a time, so panning never waits for them.
@@ -163,7 +163,7 @@
       packs.set(key, "loading");
       loadingPacks++;
       const s = document.createElement("script");
-      s.src = base + "p" + key + ".js";
+      window.WAData(s, base + "p" + key + ".js");
       s.async = true;
       s.onload = () => s.remove();
       s.onerror = () => { s.remove(); window.WA_SEA_PACK(key, {}); };
@@ -325,7 +325,7 @@
       if (modelState) return;
       modelState = 1;
       const s = document.createElement("script");
-      s.src = base + "model.js";
+      window.WAData(s, base + "model.js");
       s.onload = () => s.remove();
       s.onerror = () => { s.remove(); modelState = 3; };
       document.head.appendChild(s);
@@ -358,7 +358,7 @@
           resolve({ k, rows, grid, basins: obj.basins, res: obj.res });
         };
         const s = document.createElement("script");
-        s.src = base + "cells.js";
+        window.WAData(s, base + "cells.js");
         s.onload = () => s.remove();
         s.onerror = () => { s.remove(); cellsP = null; reject(new Error("cells")); };
         document.head.appendChild(s);
